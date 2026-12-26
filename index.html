@@ -348,7 +348,7 @@ function saveProtest(){let m=S.matches[+prMatch.value];S.protests.unshift({match
 function applyRole(){let r=sessionStorage.role;document.querySelectorAll("#panel .box").forEach((b,i)=>{b.style.display="block";
  if((r=="Match Reporter"||r=="Referee")&&i!=5&&i!=6)b.style.display="none";
  if(r=="Treasurer"&&i!=2)b.style.display="none"})}
-async function login(){const emails={"Super Admin":"kiizaisaac886@gmail.com","Match Reporter":"k.iizaisaac886@gmail.com",
+const emails={"Super Admin":"kiizaisaac886@gmail.com","Match Reporter":"k.iizaisaac886@gmail.com",
  "Referee":"ki.izaisaac886@gmail.com","Treasurer":"kii.zaisaac886@gmail.com"};
  try{await firebase.auth().signInWithEmailAndPassword(emails[adminRole.value],pass.value)}
  catch(e){return alert("Firebase login failed. Create this user in Authentication: "+emails[adminRole.value])}
