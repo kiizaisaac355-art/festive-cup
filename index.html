@@ -100,7 +100,7 @@ footer{background:linear-gradient(90deg,#0057d9,#00a2ff,#ff7a00);color:#fff;text
 <div class="box"><h3>8. Audit</h3><div id="auditBox"></div>
 <button class="btn btn-red" onclick="firebase.auth().signOut();sessionStorage.clear();location.href=location.pathname">Logout</button></div>
 </div></div>
-<footer><h2>🏆 RUBOROGOTA CHRISTMAS CUP</h2><p>📞 0706594216</p></footer>
+<footer><h2>🏆 RUBOROGOTA CHRISTMAS CUP</h2><p>📞 0706594216 <span onclick="openAdmin()" style="cursor:pointer;opacity:.35;font-size:24px;padding:12px">•</span></p></footer>
 <a class="float" href="https://wa.me/256706594216" target="_blank">💬 WhatsApp</a>
 <script>
 const firebaseConfig={apiKey:"AIzaSyCSPYnhrbqUUDg6nagMbUUOQQUmlXLfQ-0",authDomain:"ruborogota-cup.firebaseapp.com",projectId:"ruborogota-cup",storageBucket:"ruborogota-cup.firebasestorage.app",messagingSenderId:"746800853235",appId:"1:746800853235:web:3b9c033658e7fe0b7c8786",measurementId:"G-QP38PW5M66"};
@@ -118,6 +118,10 @@ nav.innerHTML=pages.map((p,i)=>`<button class="${i==0?'active':''}" onclick="sho
 function showPage(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');scrollTo(0,0)}
 function openAdmin(){showPage("admin");if(sessionStorage.admin=="1"){loginBox.style.display="none";panel.style.display="block";applyRole();if(S)render()}}
 if(location.search.includes("admin=1"))openAdmin();
+let taps=0,tapTimer;
+document.querySelector("header").addEventListener("click",()=>{
+ taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,2000);
+ if(taps>=3){taps=0;openAdmin()}});
 const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 function audit(a){S.audit=S.audit||[];S.audit.unshift({who:sessionStorage.adminName+" ("+sessionStorage.role+")",action:a,time:new Date().toLocaleString()})}
