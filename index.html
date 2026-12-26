@@ -10,7 +10,8 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
 body{background:linear-gradient(180deg,#eaf4ff,#fff3e6);color:#073763;padding-top:215px}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:1000}
-header{background:linear-gradient(90deg,#0057d9,#00a2ff,#ff7a00);color:#fff;text-align:center;padding:12px;border-bottom:5px solid #ff7a00}
+header{background:linear-gradient(90deg,#0057d9,#00a2ff,#ff7a00);color:#fff;text-align:center;padding:12px;border-bottom:5px solid #ff7a00;position:relative}
+#tourneyLogo{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#fff}
 header h1{font-size:31px}header h1 span{background:linear-gradient(90deg,#ff7a00,#ffb347);padding:2px 12px;border-radius:10px}
 header p{font-size:13px;margin-top:6px;font-weight:700}
 nav{background:#fff;padding:10px;display:flex;gap:7px;justify-content:center;flex-wrap:wrap;box-shadow:0 4px 15px #0057d933;border-bottom:4px solid #ff7a00}
@@ -23,6 +24,7 @@ nav button.active{background:linear-gradient(90deg,#ff7a00,#ffb347)}
 .btn-blue{background:linear-gradient(90deg,#0057d9,#00a2ff)}.btn-red{background:linear-gradient(90deg,#ff3d00,#ff7a00)}
 .btn-green{background:linear-gradient(90deg,#00b894,#00d2ff)}.btn-small{padding:7px 14px}
 .link{color:#073763;font-weight:900;cursor:pointer;text-decoration:none}.link:hover{color:#ff7a00}
+.miniLogo{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:5px}
 .title{text-align:center;margin:28px 0 8px;font-size:28px;text-transform:uppercase;color:#0057d9}
 .grid{display:flex;flex-wrap:wrap;gap:15px;justify-content:center}
 .card,.box{background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 22px #0057d922;border-top:6px solid #ff7a00;margin:12px 0}
@@ -47,9 +49,10 @@ th{background:linear-gradient(90deg,#0057d9,#00a2ff);color:#fff}tr.qualify{backg
 .float{position:fixed;right:16px;bottom:16px;background:linear-gradient(90deg,#00b894,#00d2ff);color:#fff;padding:15px 18px;border-radius:50px;font-weight:900;z-index:99;text-decoration:none}
 footer{background:linear-gradient(90deg,#0057d9,#00a2ff,#ff7a00);color:#fff;text-align:center;padding:32px;margin-top:32px}
 .statRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eaf4ff}
-@media(max-width:600px){body{padding-top:285px}header h1{font-size:20px}.hero h2{font-size:27px}}
+@media(max-width:600px){body{padding-top:285px}header h1{font-size:19px;padding-left:58px}header p{padding-left:58px}#tourneyLogo{width:52px;height:52px;left:8px}.hero h2{font-size:27px}}
 </style></head><body>
-<div class="topbar"><header><h1>🏆 RUBOROGOTA <span>CHRISTMAS CUP</span></h1><p>🎄 LIVE • 📞 0706594216</p></header><nav id="nav"></nav></div>
+<div class="topbar"><header><img id="tourneyLogo" src="https://cdn-icons-png.flaticon.com/512/3112/3112946.png" alt="Cup Logo">
+<h1>🏆 RUBOROGOTA <span>CHRISTMAS CUP</span></h1><p>🎄 LIVE • 📞 0706594216</p></header><nav id="nav"></nav></div>
 <div id="home" class="page active"><div class="hero"><div><span class="badge">🏆 8 TEAMS • SEEDED DRAW</span>
 <h2>Every Match.<br>Every Goal. <span>Live.</span></h2>
 <button class="btn" onclick="showPage('fixtures')">FIXTURES</button><button class="btn btn-blue" onclick="showPage('vote')">🗳 FAN VOTE</button></div></div>
@@ -82,20 +85,31 @@ footer{background:linear-gradient(90deg,#0057d9,#00a2ff,#ff7a00);color:#fff;text
 <div id="panel" style="display:none">
 <div class="box" style="display:flex;justify-content:space-between;align-items:center">
 <b id="whoBox">Admin</b><button class="btn btn-red" onclick="logout()">🚪 LOGOUT</button></div>
-<div class="box"><h3>1. Seeded Draw</h3><textarea id="teamsInput" rows="8" placeholder="1 strongest to 8 weakest"></textarea>
+<div class="box"><h3>1. Tournament Logo + Seeded Draw</h3>
+<label>🏆 Ruborogota Cup logo for header left</label><input id="tourneyLogoFile" type="file" accept="image/*">
+<button class="btn btn-blue" onclick="saveTourneyLogo()">Upload Cup Logo</button>
+<textarea id="teamsInput" rows="8" placeholder="1 strongest to 8 weakest"></textarea>
 <input id="start" type="date" value="2026-12-20"><input id="venue" value="Ruborogota Playground">
 <select id="perDay"><option value="2">2 per day</option><option value="1">1 per day</option></select>
 <button class="btn" style="width:100%" onclick="buildAll()">🎲 DRAW + BUILD</button></div>
 <div class="box"><h3>2. Team, Players, Coach, Management, Sponsors, History</h3>
 <select id="pTeam" onchange="loadTeamForm()"></select>
-<label>Logo upload</label><input id="logoFile" type="file" accept="image/*">
-<input id="pCoach" placeholder="Head Coach"><input id="pCaptain" placeholder="Captain">
+<label>Team logo upload</label><input id="logoFile" type="file" accept="image/*">
+<input id="pCoach" placeholder="Head Coach">
+<label>Coach photo upload</label><input id="coachFile" type="file" accept="image/*">
+<input id="pCaptain" placeholder="Captain">
 <input id="pManager" placeholder="Team Manager + phone">
+<label>Manager photo upload</label><input id="managerFile" type="file" accept="image/*">
 <input id="pManagement" placeholder="Management"><input id="pSponsor" placeholder="Sponsors">
 <textarea id="pHistory" placeholder="Team history"></textarea>
-<textarea id="pPlayers" rows="8" placeholder="9 | John Kato | Striker | photo-link"></textarea>
+<textarea id="pPlayers" rows="8" placeholder="9 | John Kato | Striker"></textarea>
 <button class="btn btn-blue" onclick="saveTeam()">Save Team</button>
-<button class="btn btn-red" onclick="toggleLock()">Lock / Unlock</button><p id="lockInfo"></p></div>
+<button class="btn btn-red" onclick="toggleLock()">Lock / Unlock</button><p id="lockInfo"></p>
+<h3 style="margin-top:18px">📸 Player Photo Upload</h3>
+<p><small>First Save Team with squad, then select player, upload photo.</small></p>
+<select id="photoPlayer"></select>
+<input id="playerPhotoFile" type="file" accept="image/*">
+<button class="btn btn-green" onclick="savePlayerPhoto()">Upload Player Photo</button></div>
 <div class="box"><h3>3. Fees & Prizes</h3><select id="feeTeam"></select>
 <input id="feePaid" type="number" placeholder="Paid"><input id="feeTotal" type="number" placeholder="Total">
 <button class="btn" onclick="saveFee()">Save Fee</button><div id="feeBox"></div>
@@ -138,7 +152,8 @@ if(location.search.includes("admin=1"))openAdmin();
 let taps=0,tapTimer;document.querySelector("header").addEventListener("click",()=>{taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,2000);if(taps>=3){taps=0;openAdmin()}});
 const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const enc=s=>encodeURIComponent(s||"");const pct=(a,b)=>b?Math.round(a/b*100):0;
-function teamLink(name){return `<span class="link" onclick="goTeam('${enc(name)}')">${esc(name)}</span>`}
+function miniLogo(name){let info=(S.info||{})[name]||{};return info.logo?`<img class="miniLogo" src="${esc(info.logo)}">`:""}
+function teamLink(name){return `${miniLogo(name)}<span class="link" onclick="goTeam('${enc(name)}')">${esc(name)}</span>`}
 function playerLink(name){return `<span class="link" onclick="goPlayer('${enc(name)}')">${esc(name)}</span>`}
 function goTeam(e){showPage("teams");showTeam(decodeURIComponent(e))}
 function goPlayer(e){let name=decodeURIComponent(e),team=findPlayerTeam(name);showPage("teams");if(team)showTeam(team);showPlayer(team||"",name)}
@@ -165,9 +180,10 @@ function buildAll(){let t=teamsInput.value.split("\n").map(x=>x.trim()).filter(B
  o.push(blank("Semi-Final 2","Winner B","Runner A",sf.toDateString(),"4:00 PM",sf.toISOString().slice(0,10)+"T16:00"));
  o.push(blank("3rd Place","Loser SF1","Loser SF2",fin.toDateString(),"2:00 PM",fin.toISOString().slice(0,10)+"T14:00"));
  o.push(blank("🏆 FINAL","Winner SF1","Winner SF2",fin.toDateString(),"4:00 PM",fin.toISOString().slice(0,10)+"T16:00"));
- S={A,B,matches:o,players:{},info:{},fees:{},news:[],gallery:[],awards:{},audit:[],protests:[],locked:false};audit("Seeded draw");save()}
+ let oldLogo=S?S.tourneyLogo:"";
+ S={A,B,matches:o,players:{},info:{},fees:{},news:[],gallery:[],awards:{},audit:[],protests:[],locked:false,tourneyLogo:oldLogo||""};audit("Seeded draw");save()}
 function parsePlayer(p){let x=String(p).split("|").map(v=>v.trim());
- return x.length>1?{num:x[0],name:x[1],pos:x[2]||"",photo:x[3]||""}:{num:"",name:String(p).split("-")[0].trim(),pos:String(p).split("-")[1]||"",photo:""}}
+ return x.length>1?{num:x[0],name:x[1],pos:x[2]||"",photo:x.slice(3).join("|")||""}:{num:"",name:String(p).split("-")[0].trim(),pos:String(p).split("-")[1]||"",photo:""}}
 function countNames(f){let o={};S.matches.forEach(m=>{let v=f=="mom"?(m.mom?[m.mom]:[]):(m[f]||"").split(",");
  v.map(x=>x.trim()).filter(Boolean).forEach(n=>o[n]=(o[n]||0)+1)});
  return Object.entries(o).sort((a,b)=>b[1]-a[1])}
@@ -187,7 +203,7 @@ function secondHalf(i){let m=S.matches[i];m.status="LIVE";m.minute=46;m.startedA
 function endMatch(i){let m=S.matches[i];m.status="Full Time";m.minute=90;m.startedAt="";
  if(m.hg==="")m.hg=0;if(m.ag==="")m.ag=0;
  m.events=(m.events?m.events+"\n":"")+"90' 🏁 Full Time "+m.home+" "+m.hg+"-"+m.ag+" "+m.away;save(i);alert("⏹ Match ended")}
-function resetMatch(i){if(!confirm("Reset this match to Upcoming? Score, stats, scorers cleared. XI kept."))return;
+function resetMatch(i){if(!confirm("Reset this match to Upcoming?"))return;
  let m=S.matches[i];
  Object.assign(m,{status:"Upcoming",hg:"",ag:"",htHome:"",htAway:"",hp:"",ap:"",pens:"",minute:"",addedTime:"",startedAt:"",scorers:"",assists:"",yellow:"",red:"",mom:"",events:"",subs:"",stats:defaultStats()});
  save(i);alert("♻️ Match reset")}
@@ -262,8 +278,10 @@ function mHTML(m){return `<div class="card"><span class="${["LIVE","Extra Time",
 function showTeam(name){let info=S.info[name]||{},players=S.players[name]||[];
  teamDetail.innerHTML=`<div class="box" style="text-align:center">${info.logo?`<img class="logo" src="${esc(info.logo)}">`:"<h1>👥</h1>"}
  <h2>${esc(name)}</h2><p>${teamForm(name).map(f=>`<span class="form ${f}">${f}</span>`).join("")}</p>
- <p>👔 Coach: ${esc(info.coach||"-")}<br>©️ Captain: ${info.captain?playerLink(info.captain):"-"}<br>
- 🧑‍💼 Manager: ${esc(info.manager||"-")}<br>🏢 Management: ${esc(info.management||"-")}<br>🤝 Sponsors: ${esc(info.sponsor||"-")}</p>
+ <p>${info.coachPhoto?`<img class="logo" style="width:60px;height:60px" src="${esc(info.coachPhoto)}"><br>`:""}👔 Coach: ${esc(info.coach||"-")}<br>
+ ©️ Captain: ${info.captain?playerLink(info.captain):"-"}<br>
+ ${info.managerPhoto?`<img class="logo" style="width:60px;height:60px" src="${esc(info.managerPhoto)}"><br>`:""}🧑‍💼 Manager: ${esc(info.manager||"-")}<br>
+ 🏢 Management: ${esc(info.management||"-")}<br>🤝 Sponsors: ${esc(info.sponsor||"-")}</p>
  <div class="timeline"><h4>📜 History</h4><p>${esc(info.history||"No history yet")}</p></div>
  <h3>Squad (${players.length})</h3>
  ${players.map(p=>{let x=parsePlayer(p),am=playerAppsMins(x.name);return `<p>${x.photo?`<img class="logo" style="width:45px;height:45px" src="${esc(x.photo)}">`:"👤"}
@@ -317,6 +335,7 @@ async function voteMom(){if(localStorage.momVote)return alert("Already voted");
 function renderVotes(){predBox.innerHTML=Object.entries(votes).filter(x=>x[0].startsWith("pred")).map(x=>`<p>${esc(x[0])}: ${x[1]}</p>`).join("");
  momBox.innerHTML=Object.entries(votes).filter(x=>x[0].startsWith("mom_")).sort((a,b)=>b[1]-a[1]).map(x=>`<p>⭐ ${playerLink(x[0].slice(4))}: ${x[1]}</p>`).join("")}
 function render(){if(!S||!S.matches)return;autoKO();
+ if(S.tourneyLogo)tourneyLogo.src=S.tourneyLogo;
  let live=S.matches.find(m=>["LIVE","Extra Time","Penalties"].includes(m.status))||S.matches.find(m=>m.hg==="")||S.matches[15];
  liveBox.innerHTML=`<div class="grid">${mHTML(live)}</div>`;
  nextInfo.innerHTML=teamLink(live.home)+" vs "+teamLink(live.away)+" "+live.date+" "+live.time;
@@ -329,6 +348,7 @@ function render(){if(!S||!S.matches)return;autoKO();
  <button class="btn" onclick="goTeam('${enc(t)}')">VIEW TEAM</button></div>`}).join("");
  let oldTeam=pTeam.value;pTeam.innerHTML=feeTeam.innerHTML=all.map(t=>`<option>${esc(t)}</option>`).join("");
  if(oldTeam)pTeam.value=oldTeam;lockInfo.innerText=S.locked?"🔒 LOCKED":"🔓 Open";
+ photoPlayer.innerHTML=(S.players[pTeam.value]||[]).map(p=>{let x=parsePlayer(p);return `<option>${esc(x.name)}</option>`}).join("");
  feeBox.innerHTML=all.map(t=>{let f=S.fees[t]||{};return `<p>${teamLink(t)} ${f.paid||0}/${f.total||0}</p>`}).join("");
  fixBox.innerHTML=`<div class="grid">${S.matches.map(mHTML).join("")}</div>`;
  koBox.innerHTML=`<div class="grid">${S.matches.slice(12).map(mHTML).join("")}</div>`;
@@ -336,7 +356,7 @@ function render(){if(!S||!S.matches)return;autoKO();
  bracketBox.innerHTML=`<div class="box" style="text-align:center">🏆 FINAL ${teamLink(S.matches[15].home)} vs ${teamLink(S.matches[15].away)}<br><b>${champ?"CHAMPION "+teamLink(champ):""}</b></div>`;
  tableBox.innerHTML=[["GROUP A",S.A],["GROUP B",S.B]].map(g=>`<div class="box"><h3>${g[0]}</h3><table>
  <tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>CS</th><th>Form</th><th>Pts</th></tr>
- ${table(g[1]).map((r,i)=>`<tr class="${i<2?'qualify':''}"><td>${i+1}</td><td>${teamLink(r.name)}</td><td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.GF-r.GA}</td><td>${r.CS}</td>
+ ${table(g[1]).map((r,i)=>`<tr class="${i<2?'qualify':''}"><td>${i+1}</td><td style="text-align:left">${teamLink(r.name)}</td><td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.GF-r.GA}</td><td>${r.CS}</td>
  <td>${teamForm(r.name).map(f=>`<span class="form ${f}">${f}</span>`).join("")}</td><td><b>${r.Pts}</b></td></tr>`).join("")}</table></div>`).join("");
  scorerBox.innerHTML=`<div class="grid"><div class="card"><h3>⚽ Scorers</h3>${countNames("scorers").map((x,i)=>`<p>${i+1}. ${playerLink(x[0])} ${x[1]}</p>`).join("")||"No goals yet"}</div>
  <div class="card"><h3>🎯 Assists</h3>${countNames("assists").map((x,i)=>`<p>${i+1}. ${playerLink(x[0])} ${x[1]}</p>`).join("")||"No assists yet"}</div></div>`;
@@ -396,20 +416,34 @@ function upd(i){let m=S.matches[i],g=id=>document.getElementById(id+i).value,ns=
  save(i);alert("✅ Updated")}
 function upload(file){return new Promise(resolve=>{if(!file)return resolve("");
  let img=new Image(),reader=new FileReader();reader.onload=e=>{img.src=e.target.result};
- img.onload=()=>{let canvas=document.createElement("canvas");let scale=Math.min(1,800/img.width);
+ img.onload=()=>{let canvas=document.createElement("canvas");let scale=Math.min(1,500/img.width);
  canvas.width=img.width*scale;canvas.height=img.height*scale;
  canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
- resolve(canvas.toDataURL("image/jpeg",0.7))};reader.readAsDataURL(file)})}
+ resolve(canvas.toDataURL("image/jpeg",0.65))};reader.readAsDataURL(file)})}
+async function saveTourneyLogo(){let img=await upload(tourneyLogoFile.files[0]);if(!img)return alert("Choose cup logo");
+ S.tourneyLogo=img;tourneyLogo.src=img;save();alert("🏆 Cup logo updated in header")}
 function loadTeamForm(){if(!S)return;let info=S.info[pTeam.value]||{};
  pCoach.value=info.coach||"";pCaptain.value=info.captain||"";pManager.value=info.manager||"";
  pManagement.value=info.management||"";pSponsor.value=info.sponsor||"";pHistory.value=info.history||"";
- pPlayers.value=(S.players[pTeam.value]||[]).join("\n")}
+ pPlayers.value=(S.players[pTeam.value]||[]).map(p=>{let x=parsePlayer(p);return `${x.num} | ${x.name} | ${x.pos}`}).join("\n");
+ photoPlayer.innerHTML=(S.players[pTeam.value]||[]).map(p=>{let x=parsePlayer(p);return `<option>${esc(x.name)}</option>`}).join("")}
 async function saveTeam(){if(S.locked)return alert("Locked");
- let logo=await upload(logoFile.files[0])||(S.info[pTeam.value]||{}).logo||"";
- S.players[pTeam.value]=pPlayers.value.split("\n").filter(Boolean);
- S.info[pTeam.value]={logo,coach:pCoach.value,captain:pCaptain.value,manager:pManager.value,
+ let old=S.info[pTeam.value]||{};
+ let logo=await upload(logoFile.files[0])||old.logo||"";
+ let coachPhoto=await upload(coachFile.files[0])||old.coachPhoto||"";
+ let managerPhoto=await upload(managerFile.files[0])||old.managerPhoto||"";
+ let oldPhotos={};(S.players[pTeam.value]||[]).forEach(p=>{let x=parsePlayer(p);oldPhotos[x.name.toLowerCase()]=x.photo});
+ S.players[pTeam.value]=pPlayers.value.split("\n").filter(Boolean).map(line=>{
+  let x=parsePlayer(line);let photo=x.photo||oldPhotos[x.name.toLowerCase()]||"";
+  return `${x.num} | ${x.name} | ${x.pos} | ${photo}`});
+ S.info[pTeam.value]={logo,coach:pCoach.value,coachPhoto,captain:pCaptain.value,manager:pManager.value,managerPhoto,
  management:pManagement.value,sponsor:pSponsor.value,history:pHistory.value};
- audit("Saved team "+pTeam.value);save()}
+ audit("Saved team "+pTeam.value);await save();loadTeamForm();alert("✅ Team saved")}
+async function savePlayerPhoto(){let img=await upload(playerPhotoFile.files[0]);if(!img)return alert("Choose player photo");
+ let team=pTeam.value,name=photoPlayer.value;if(!name)return alert("Save squad first, then select player");
+ S.players[team]=(S.players[team]||[]).map(p=>{let x=parsePlayer(p);
+  return x.name==name?`${x.num} | ${x.name} | ${x.pos} | ${img}`:p});
+ await save();alert("📸 Photo saved for "+name)}
 function toggleLock(){S.locked=!S.locked;save()}
 function saveFee(){S.fees[feeTeam.value]={paid:+feePaid.value||0,total:+feeTotal.value||0};save()}
 function saveAwards(){S.awards={prize1:prize1.value,prize2:prize2.value,bestPlayer:bestPlayer.value,bestKeeper:bestKeeper.value};save()}
