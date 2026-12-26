@@ -37,21 +37,20 @@ th{background:#0a1931;color:#f6d365}tr.qualify{background:#fff7d6;font-weight:70
 .gallery{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.gallery-item{width:250px;max-width:48%;border-radius:16px;overflow:hidden;position:relative}
 .gallery-item img{width:100%;height:180px;object-fit:cover;display:block}.gallery-item p{position:absolute;bottom:0;left:0;right:0;color:#fff;padding:25px 10px 8px;background:linear-gradient(transparent,#000a);font-weight:700}
 .float{position:fixed;right:16px;bottom:16px;background:#25D366;color:#fff;padding:15px 18px;border-radius:50px;font-weight:900;z-index:99;text-decoration:none}
-footer{background:#050d24;color:#fff;text-align:center;padding:32px;margin-top:32px;border-top:4px solid #c9a227;line-height:1.8}
+footer{background:#050d24;color:#fff;text-align:center;padding:32px;margin-top:32px;border-top:4px solid #c9a227}
 @media(max-width:600px){body{padding-top:285px}nav{top:132px}header h1{font-size:20px}.hero h2{font-size:26px}}
 </style></head><body>
 <header><h1>🏆 RUBOROGOTA <span>CHRISTMAS CUP</span></h1><p>🎄 LIVE • 📞 0706594216 • 📧 kiizaisaac886@gmail.com</p></header>
 <nav id="nav"></nav>
-<div id="home" class="page active"><div class="hero"><div><span class="badge">🏆 8 TEAMS • SEEDED DRAW • 1 CHAMPION</span>
+<div id="home" class="page active"><div class="hero"><div><span class="badge">🏆 8 TEAMS • SEEDED DRAW</span>
 <h2>Every Match.<br>Every Goal. <span>Live.</span></h2>
 <button class="btn" onclick="showPage('fixtures')">FIXTURES</button><button class="btn btn-navy" onclick="showPage('teams')">TEAMS</button></div></div>
-<div class="box"><h3>🔍 Search</h3><input id="searchBox" oninput="searchAll()" placeholder="Team or player"><div id="searchResult"></div></div>
+<div class="box"><h3>🔍 Search</h3><input id="searchBox" oninput="searchAll()"><div id="searchResult"></div></div>
 <div class="box" style="text-align:center"><h3>⏳ Countdown</h3><div class="count" id="countdown">--</div><p id="nextInfo"></p>
 <button class="btn btn-navy" onclick="printReport('fixtures')">🖨 Fixtures</button>
 <button class="btn btn-navy" onclick="printReport('table')">🖨 Table</button>
 <button class="btn" onclick="printReport('report')">🖨 Report</button></div>
-<h2 class="title">🔴 Live / Next</h2><div id="liveBox"></div>
-<h2 class="title">📢 News</h2><div id="newsBox"></div>
+<h2 class="title">🔴 Live / Next</h2><div id="liveBox"></div><h2 class="title">📢 News</h2><div id="newsBox"></div>
 <h2 class="title">🏆 Groups</h2><div class="grid" id="groupsBox"></div></div>
 <div id="teams" class="page"><h2 class="title">👥 Teams</h2><div class="grid" id="teamsBox"></div><div id="teamDetail"></div></div>
 <div id="fixtures" class="page"><h2 class="title">📅 Match Centre</h2><div id="fixBox"></div></div>
@@ -61,19 +60,17 @@ footer{background:#050d24;color:#fff;text-align:center;padding:32px;margin-top:3
 <div id="awards" class="page"><h2 class="title">🏅 Awards</h2><div id="awardBox"></div></div>
 <div id="gallery" class="page"><h2 class="title">📸 Gallery</h2><div class="gallery" id="galleryBox"></div></div>
 
-<div id="admin" class="page"><h2 class="title">🔐 Admin Dashboard</h2>
-<div id="loginBox" class="box" style="text-align:center"><p>kiizaisaac886@gmail.com</p>
-<input id="adminName" placeholder="Your name">
+<div id="admin" class="page"><h2 class="title">🔐 Admin</h2>
+<div id="loginBox" class="box" style="text-align:center"><input id="adminName" placeholder="Your name">
 <select id="adminRole"><option>Super Admin</option><option>Match Reporter</option><option>Referee</option><option>Treasurer</option></select>
 <input id="pass" type="password" placeholder="Password"><button class="btn" style="width:100%" onclick="login()">LOGIN</button></div>
 <div id="panel" style="display:none">
-<div class="box"><h3>1. Seeded Draw</h3><p>Put teams in strength order: 1 strongest, 8 weakest.<br>Pot1:1,2 Pot2:3,4 Pot3:5,6 Pot4:7,8</p>
-<textarea id="teamsInput" rows="8" placeholder="1 strongest team&#10;2&#10;3&#10;4&#10;5&#10;6&#10;7&#10;8 weakest"></textarea>
-<input id="start" type="date" value="2026-12-20"><input id="venue" value="Ruborogota Playground">
-<select id="perDay"><option value="2">2 per day</option><option value="1">1 per day</option></select>
-<button class="btn" style="width:100%" onclick="buildAll()">🎲 SEEDED DRAW + BUILD</button></div>
+<div class="box"><h3>1. Seeded Draw</h3><p>1 strongest to 8 weakest</p>
+<textarea id="teamsInput" rows="8"></textarea><input id="start" type="date" value="2026-12-20">
+<input id="venue" value="Ruborogota Playground"><select id="perDay"><option value="2">2 per day</option><option value="1">1 per day</option></select>
+<button class="btn" style="width:100%" onclick="buildAll()">🎲 DRAW + BUILD</button></div>
 <div class="box"><h3>2. Registration</h3><select id="pTeam"></select>
-<input id="pLogo" placeholder="Logo"><input id="pCoach" placeholder="Coach"><input id="pCaptain" placeholder="Captain"><input id="pManager" placeholder="Manager phone">
+<input id="pLogo" placeholder="Logo"><input id="pCoach" placeholder="Coach"><input id="pCaptain" placeholder="Captain"><input id="pManager" placeholder="Manager">
 <textarea id="pPlayers" rows="7" placeholder="Player - Age - Position"></textarea>
 <button class="btn btn-navy" onclick="saveTeam()">Save Team</button>
 <button class="btn btn-red" id="lockBtn" onclick="toggleLock()">Lock</button><p id="lockInfo"></p></div>
@@ -83,21 +80,19 @@ footer{background:#050d24;color:#fff;text-align:center;padding:32px;margin-top:3
 <input id="prize1" placeholder="Winner prize"><input id="prize2" placeholder="Runner-up prize">
 <input id="bestPlayer" placeholder="Best Player"><input id="bestKeeper" placeholder="Golden Glove">
 <button class="btn btn-navy" onclick="saveAwards()">Save Prizes</button></div>
-<div class="box"><h3>4. News & Gallery</h3><input id="nTitle" placeholder="News title"><textarea id="nText"></textarea>
-<button class="btn" onclick="addNews()">Post News</button>
-<input id="gImg" placeholder="Photo"><input id="gCap" placeholder="Caption"><button class="btn btn-navy" onclick="addGallery()">Add Photo</button></div>
+<div class="box"><h3>4. News & Gallery</h3><input id="nTitle" placeholder="News"><textarea id="nText"></textarea>
+<button class="btn" onclick="addNews()">Post</button><input id="gImg" placeholder="Photo"><input id="gCap" placeholder="Caption">
+<button class="btn btn-navy" onclick="addGallery()">Add Photo</button></div>
 <div class="box"><h3>5. Protest / Forfeit</h3><select id="prMatch"></select>
-<input id="prTeam" placeholder="Team"><textarea id="prReason" placeholder="Reason"></textarea>
+<input id="prTeam" placeholder="Team"><textarea id="prReason"></textarea>
 <select id="prDecision"><option>Pending</option><option>Accepted</option><option>Rejected</option><option>Forfeit 3-0</option></select>
-<button class="btn btn-red" onclick="saveProtest()">Save Decision</button><div id="protestBox"></div></div>
-<div class="box"><h3>6. Live Stats Dropdown</h3><p>Select match, tap + / - . Fans see live.</p>
-<select id="statMatch" onchange="renderStatEditor()"></select><div id="statEditor"></div></div>
+<button class="btn btn-red" onclick="saveProtest()">Save</button><div id="protestBox"></div></div>
+<div class="box"><h3>6. Live Stats Dropdown</h3><select id="statMatch" onchange="renderStatEditor()"></select><div id="statEditor"></div></div>
 <div class="box"><h3>7. Live Match Centre</h3><div id="adminMatches"></div></div>
-<div class="box"><h3>8. Audit Log</h3><div id="auditBox"></div>
-<button class="btn btn-navy" onclick="navigator.clipboard.writeText(JSON.stringify(S));alert('Backup copied')">Export Backup</button>
+<div class="box"><h3>8. Audit</h3><div id="auditBox"></div>
 <button class="btn btn-red" onclick="firebase.auth().signOut();sessionStorage.clear();location.href=location.pathname">Logout</button></div>
 </div></div>
-<footer><h2>🏆 RUBOROGOTA CHRISTMAS CUP</h2><p>📞 0706594216 • 📧 kiizaisaac886@gmail.com</p></footer>
+<footer><h2>🏆 RUBOROGOTA CHRISTMAS CUP</h2><p>📞 0706594216</p></footer>
 <a class="float" href="https://wa.me/256706594216" target="_blank">💬 WhatsApp</a>
 <script>
 const firebaseConfig={apiKey:"AIzaSyCSPYnhrbqUUDg6nagMbUUOQQUmlXLfQ-0",authDomain:"ruborogota-cup.firebaseapp.com",projectId:"ruborogota-cup",storageBucket:"ruborogota-cup.firebasestorage.app",messagingSenderId:"746800853235",appId:"1:746800853235:web:3b9c033658e7fe0b7c8786",measurementId:"G-QP38PW5M66"};
@@ -111,13 +106,13 @@ function openAdmin(){showPage("admin");if(sessionStorage.admin=="1"){loginBox.st
 if(location.search.includes("admin=1"))openAdmin();
 document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="a")openAdmin()});
 const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=(a,b)=>b?Math.round(a/b*100):0;
 function audit(a){S.audit=S.audit||[];S.audit.unshift({who:(sessionStorage.adminName||"Admin")+" ("+(sessionStorage.role||"")+")",action:a,time:new Date().toLocaleString()})}
-function save(){localStorage.setItem("cup",JSON.stringify(S));
- db.collection("cup").doc("main").set(S).catch(e=>alert("Firebase save failed: "+e.message));render()}
+function save(){localStorage.setItem("cup",JSON.stringify(S));db.collection("cup").doc("main").set(S).catch(e=>alert("Firebase: "+e.message));render()}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function defaultStats(){return{possessionHome:50,shotsHome:0,shotsAway:0,targetHome:0,targetAway:0,cornersHome:0,cornersAway:0,foulsHome:0,foulsAway:0,offsidesHome:0,offsidesAway:0,savesHome:0,savesAway:0,crossesHome:0,crossesAway:0,freeKicksHome:0,freeKicksAway:0,bigChancesHome:0,bigChancesAway:0}}
+function defaultStats(){return{possessionHome:50,shotsHome:0,shotsAway:0,targetHome:0,targetAway:0,bigChancesHome:0,bigChancesAway:0,cornersHome:0,cornersAway:0,foulsHome:0,foulsAway:0,offsidesHome:0,offsidesAway:0,savesHome:0,savesAway:0,crossesHome:0,crossesAway:0,crossesOkHome:0,crossesOkAway:0,freeKicksHome:0,freeKicksAway:0,touchesBoxHome:0,touchesBoxAway:0,passesHome:0,passesAway:0,passesOkHome:0,passesOkAway:0,tacklesHome:0,tacklesAway:0,tacklesWonHome:0,tacklesWonAway:0,clearancesHome:0,clearancesAway:0,interceptionsHome:0,interceptionsAway:0,throwInsHome:0,throwInsAway:0}}
 function blank(stage,home,away,date,time,iso){return{stage,home,away,date,time,iso,hg:"",ag:"",htHome:"",htAway:"",hp:"",ap:"",minute:"",addedTime:"",startedAt:"",status:"Upcoming",scorers:"",assists:"",yellow:"",red:"",mom:"",referee:"",refConfirmed:false,venue:venue.value,attendance:"",weather:"",events:"",subs:"",lineupHome:"",lineupAway:"",stats:defaultStats()}}
-function buildAll(){let t=teamsInput.value.split("\n").map(x=>x.trim()).filter(Boolean);if(t.length!=8)return alert("8 teams in strength order");
+function buildAll(){let t=teamsInput.value.split("\n").map(x=>x.trim()).filter(Boolean);if(t.length!=8)return alert("8 teams strength order");
  let pots=[[t[0],t[1]],[t[2],t[3]],[t[4],t[5]],[t[6],t[7]]],A=[],B=[];
  pots.forEach(p=>{p=shuffle([...p]);A.push(p[0]);B.push(p[1])});
  let ms=[];function gr(g,n){[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]].forEach(p=>ms.push(blank(n,g[p[0]],g[p[1]],"","","")))}
@@ -130,20 +125,20 @@ function buildAll(){let t=teamsInput.value.split("\n").map(x=>x.trim()).filter(B
  o.push(blank("3rd Place","Loser SF1","Loser SF2",fin.toDateString(),"2:00 PM",fin.toISOString().slice(0,10)+"T14:00"));
  o.push(blank("🏆 FINAL","Winner SF1","Winner SF2",fin.toDateString(),"4:00 PM",fin.toISOString().slice(0,10)+"T16:00"));
  S={A,B,matches:o,players:{},info:{},fees:{},news:[],gallery:[],awards:{},audit:[],protests:[],locked:false};
- audit("Seeded draw built");save();alert("Seeded draw done! Final "+fin.toDateString())}
-function fairPlay(team){let players=((S.players||{})[team]||[]).map(p=>p.split("-")[0].trim().toLowerCase()),pts=0;
- S.matches.forEach(m=>{(m.yellow||"").split(",").forEach(n=>{if(players.includes(n.trim().toLowerCase()))pts+=1});
- (m.red||"").split(",").forEach(n=>{if(players.includes(n.trim().toLowerCase()))pts+=3})});return pts}
+ audit("Seeded draw");save();alert("Built Final "+fin.toDateString())}
+function fairPlay(team){let pl=((S.players||{})[team]||[]).map(p=>p.split("-")[0].trim().toLowerCase()),pts=0;
+ S.matches.forEach(m=>{(m.yellow||"").split(",").forEach(n=>{if(pl.includes(n.trim().toLowerCase()))pts++});
+ (m.red||"").split(",").forEach(n=>{if(pl.includes(n.trim().toLowerCase()))pts+=3})});return pts}
 function table(g){let r=g.map(name=>({name,P:0,W:0,D:0,L:0,GF:0,GA:0,Pts:0}));
  S.matches.filter(m=>m.stage.startsWith("Group")&&m.hg!==""&&m.ag!=="").forEach(m=>{
  let h=r.find(x=>x.name==m.home),a=r.find(x=>x.name==m.away);if(!h||!a)return;
  h.P++;a.P++;h.GF+=+m.hg;h.GA+=+m.ag;a.GF+=+m.ag;a.GA+=+m.hg;
  if(+m.hg>+m.ag){h.W++;a.L++;h.Pts+=3}else if(+m.hg<+m.ag){a.W++;h.L++;a.Pts+=3}else{h.D++;a.D++;h.Pts++;a.Pts++}});
  return r.sort((x,y)=>{if(y.Pts!=x.Pts)return y.Pts-x.Pts;
-  let h=S.matches.find(m=>(m.home==x.name&&m.away==y.name)||(m.home==y.name&&m.away==x.name));
-  if(h&&h.hg!==""){let xg=h.home==x.name?+h.hg:+h.ag,yg=h.home==y.name?+h.hg:+h.ag;if(xg!=yg)return yg-xg}
-  if((y.GF-y.GA)!=(x.GF-x.GA))return(y.GF-y.GA)-(x.GF-x.GA);
-  if(y.GF!=x.GF)return y.GF-x.GF;return fairPlay(x.name)-fairPlay(y.name)})}
+ let h=S.matches.find(m=>(m.home==x.name&&m.away==y.name)||(m.home==y.name&&m.away==x.name));
+ if(h&&h.hg!==""){let xg=h.home==x.name?+h.hg:+h.ag,yg=h.home==y.name?+h.hg:+h.ag;if(xg!=yg)return yg-xg}
+ if((y.GF-y.GA)!=(x.GF-x.GA))return(y.GF-y.GA)-(x.GF-x.GA);
+ if(y.GF!=x.GF)return y.GF-x.GF;return fairPlay(x.name)-fairPlay(y.name)})}
 function winner(m){if(m.hg==="")return null;if(+m.hg>+m.ag)return m.home;if(+m.ag>+m.hg)return m.away;
  if(m.hp!==""&&m.ap!=="")return +m.hp>+m.ap?m.home:m.away;return null}
 function autoKO(){if(S.matches.slice(0,12).every(m=>m.hg!=="")){let A=table(S.A),B=table(S.B);
@@ -156,103 +151,108 @@ function countNames(f){let o={};S.matches.forEach(m=>(m[f]||"").split(",").map(x
  return Object.entries(o).sort((a,b)=>b[1]-a[1])}
 function suspended(){let s=new Set();countNames("yellow").forEach(x=>{if(x[1]>=2)s.add(x[0].toLowerCase())});
  countNames("red").forEach(x=>s.add(x[0].toLowerCase()));return s}
-function statsHTML(m){let s=m.stats||defaultStats();
- let rows=[["Possession %",s.possessionHome,100-s.possessionHome],["Shots",s.shotsHome,s.shotsAway],
- ["On Target",s.targetHome,s.targetAway],["Big Chances",s.bigChancesHome,s.bigChancesAway],
- ["Corners",s.cornersHome,s.cornersAway],["Fouls",s.foulsHome,s.foulsAway],
- ["Offsides",s.offsidesHome,s.offsidesAway],["Saves",s.savesHome,s.savesAway],
- ["Crosses",s.crossesHome,s.crossesAway],["Free Kicks",s.freeKicksHome,s.freeKicksAway]];
+function statsHTML(m){let s=Object.assign(defaultStats(),m.stats||{});
+ let xgH=(s.bigChancesHome*0.35+s.targetHome*0.12).toFixed(2),xgA=(s.bigChancesAway*0.35+s.targetAway*0.12).toFixed(2);
+ let rows=[["Possession %",s.possessionHome,100-s.possessionHome],["Expected Goals xG",xgH,xgA],
+ ["Shots",s.shotsHome,s.shotsAway],["On Target",s.targetHome,s.targetAway],
+ ["Shot Accuracy %",pct(s.targetHome,s.shotsHome),pct(s.targetAway,s.shotsAway)],
+ ["Goal Rate %",pct(+m.hg||0,s.shotsHome),pct(+m.ag||0,s.shotsAway)],
+ ["Big Chances",s.bigChancesHome,s.bigChancesAway],["Touches In Opp Box",s.touchesBoxHome,s.touchesBoxAway],
+ ["Corners",s.cornersHome,s.cornersAway],["Passes",s.passesHome,s.passesAway],
+ ["Pass Accuracy %",pct(s.passesOkHome,s.passesHome),pct(s.passesOkAway,s.passesAway)],
+ ["Crosses",s.crossesHome,s.crossesAway],["Cross Accuracy %",pct(s.crossesOkHome,s.crossesHome),pct(s.crossesOkAway,s.crossesAway)],
+ ["Tackles",s.tacklesHome,s.tacklesAway],["Tackle Success %",pct(s.tacklesWonHome,s.tacklesHome),pct(s.tacklesWonAway,s.tacklesAway)],
+ ["Clearances",s.clearancesHome,s.clearancesAway],["Interceptions",s.interceptionsHome,s.interceptionsAway],
+ ["Saves",s.savesHome,s.savesAway],["Save %",pct(s.savesHome,s.targetAway),pct(s.savesAway,s.targetHome)],
+ ["Fouls",s.foulsHome,s.foulsAway],["Offsides",s.offsidesHome,s.offsidesAway],
+ ["Free Kicks",s.freeKicksHome,s.freeKicksAway],["Throw Ins",s.throwInsHome,s.throwInsAway]];
  return `<div style="margin:12px 0"><h4>📊 Match Stats</h4>`+rows.map(r=>{
-  let total=(+r[1]||0)+(+r[2]||0),pct=total?r[1]/total*100:50;
-  return `<p><b>${r[1]||0}</b> <span class="bar"><span style="width:${pct}%"></span></span> <b>${r[2]||0}</b><br><small>${r[0]}</small></p>`}).join("")+"</div>"}
+ let total=(+r[1]||0)+(+r[2]||0),p=total?r[1]/total*100:50;
+ return `<p><b>${r[1]}</b> <span class="bar"><span style="width:${p}%"></span></span> <b>${r[2]}</b><br><small>${r[0]}</small></p>`}).join("")+"</div>"}
 function mHTML(m){return `<div class="card"><span class="${m.status=='LIVE'?'live':'badge'}">${m.status=='LIVE'?"🔴 LIVE <span class='liveClock' data-start='"+(m.startedAt||"")+"'>"+esc(m.minute)+"'</span>"+(m.addedTime?" +"+esc(m.addedTime):""):m.stage+" • "+m.status}</span>
  ${m.refConfirmed?'<span class="ok">✅ Referee Confirmed</span>':""}
- <p>${m.date} • ${m.time}<br>📍 ${esc(m.venue)} ${m.referee?"• Ref "+esc(m.referee):""}<br>
- ${m.attendance?"👥 Attendance "+esc(m.attendance)+" ":""}${m.weather?"🌦 "+esc(m.weather):""}</p>
+ <p>${m.date} • ${m.time}<br>📍 ${esc(m.venue)} ${m.attendance?"👥 "+esc(m.attendance):""} ${m.weather?"🌦 "+esc(m.weather):""}</p>
  <h3>${esc(m.home)} <span class="vs">VS</span> ${esc(m.away)}</h3><div class="score">${m.hg===""?"-":m.hg} : ${m.ag===""?"-":m.ag}</div>
- ${m.htHome!==""?`<p>Half Time: ${m.htHome} - ${m.htAway}</p>`:""}${m.hp!==""?`<p>Penalties ${m.hp}-${m.ap}</p>`:""}
+ ${m.htHome!==""?`<p>HT ${m.htHome}-${m.htAway}</p>`:""}${m.hp!==""?`<p>Pens ${m.hp}-${m.ap}</p>`:""}
  <p>${m.scorers?"⚽ "+esc(m.scorers)+"<br>":""}${m.assists?"🎯 "+esc(m.assists)+"<br>":""}${m.mom?"⭐ "+esc(m.mom):""}</p>
  ${statsHTML(m)}
- ${m.events?`<div class="timeline"><h4>Match Centre</h4>${m.events.split("\n").map(e=>`<p>${esc(e)}</p>`).join("")}</div>`:""}
- ${m.subs?`<div class="timeline"><h4>🔄 Substitutions</h4>${m.subs.split("\n").map(e=>`<p>${esc(e)}</p>`).join("")}</div>`:""}
+ ${m.events?`<div class="timeline">${m.events.split("\n").map(e=>`<p>${esc(e)}</p>`).join("")}</div>`:""}
+ ${m.subs?`<div class="timeline"><h4>🔄 Subs</h4>${m.subs.split("\n").map(e=>`<p>${esc(e)}</p>`).join("")}</div>`:""}
  ${m.lineupHome||m.lineupAway?`<div style="text-align:left"><b>${esc(m.home)}</b><br>${esc(m.lineupHome).replace(/\n/g,"<br>")}<br><b>${esc(m.away)}</b><br>${esc(m.lineupAway).replace(/\n/g,"<br>")}</div>`:""}</div>`}
 function showTeam(name){let info=(S.info||{})[name]||{},players=(S.players||{})[name]||[];
  teamDetail.innerHTML=`<div class="box">${info.logo?`<img class="logo" src="${esc(info.logo)}">`:""}<h2>${esc(name)}</h2>
- <p>Coach ${esc(info.coach||"-")} • Captain ${esc(info.captain||"-")}</p>${players.map(p=>`<p>⚽ ${esc(p)}</p>`).join("")||"No players"}</div>`;
+ <p>Coach ${esc(info.coach||"-")} Captain ${esc(info.captain||"-")}</p>${players.map(p=>`<p>⚽ ${esc(p)}</p>`).join("")}</div>`;
  teamDetail.scrollIntoView({behavior:"smooth"})}
-function searchAll(){let q=searchBox.value.toLowerCase().trim();if(!q||!S){searchResult.innerHTML="";return}
+function searchAll(){let q=searchBox.value.toLowerCase();if(!q||!S){searchResult.innerHTML="";return}
  let teams=[...S.A,...S.B].filter(t=>t.toLowerCase().includes(q)),players=[];
- Object.entries(S.players||{}).forEach(([team,list])=>list.forEach(p=>{if(p.toLowerCase().includes(q))players.push(p+" — "+team)}));
- searchResult.innerHTML=teams.map(t=>`<p>👥 <b>${esc(t)}</b> <button class="btn" onclick="showPage('teams');showTeam('${esc(t)}')">View</button></p>`).join("")+
- players.map(p=>`<p>⚽ ${esc(p)}</p>`).join("")+(!teams.length&&!players.length?"Not found":"")}
-function printReport(type){if(!S)return;let html="<h1>🏆 Ruborogota Christmas Cup</h1>";
- if(type=="fixtures")html+=S.matches.map(m=>`<p>${m.stage}: ${m.home} vs ${m.away} ${m.date} ${m.hg===""?"":m.hg+"-"+m.ag}</p>`).join("");
- if(type=="table")html+=tableBox.innerHTML;
- if(type=="report")html+=`<p>Champion: ${winner(S.matches[15])||"-"}</p>`+tableBox.innerHTML+scorerBox.innerHTML;
- let w=open("","_blank");w.document.write(html+"<p>Referee: ______ Organizer: ______</p>");w.document.close();w.print()}
+ Object.entries(S.players||{}).forEach(([t,list])=>list.forEach(p=>{if(p.toLowerCase().includes(q))players.push(p+" — "+t)}));
+ searchResult.innerHTML=teams.map(t=>`<p>👥 ${esc(t)}</p>`).join("")+players.map(p=>`<p>⚽ ${esc(p)}</p>`).join("")}
+function printReport(type){let html="<h1>🏆 Ruborogota Cup</h1>";
+ if(type=="fixtures")html+=S.matches.map(m=>`<p>${m.stage} ${m.home} vs ${m.away} ${m.hg===""?"":m.hg+"-"+m.ag}</p>`).join("");
+ if(type=="table")html+=tableBox.innerHTML;if(type=="report")html+=tableBox.innerHTML+scorerBox.innerHTML;
+ let w=open("","_blank");w.document.write(html);w.document.close();w.print()}
 const STATS=[["possessionHome","Possession Home %"],["shotsHome","Shots Home"],["shotsAway","Shots Away"],
 ["targetHome","On Target Home"],["targetAway","On Target Away"],["bigChancesHome","Big Chances Home"],["bigChancesAway","Big Chances Away"],
-["cornersHome","Corners Home"],["cornersAway","Corners Away"],["foulsHome","Fouls Home"],["foulsAway","Fouls Away"],
-["offsidesHome","Offsides Home"],["offsidesAway","Offsides Away"],["savesHome","Saves Home"],["savesAway","Saves Away"],
-["crossesHome","Crosses Home"],["crossesAway","Crosses Away"],["freeKicksHome","Free Kicks Home"],["freeKicksAway","Free Kicks Away"]];
-function renderStatEditor(){if(!S)return;let i=+statMatch.value||0,m=S.matches[i];m.stats=m.stats||defaultStats();
+["touchesBoxHome","Touches Opp Box Home"],["touchesBoxAway","Touches Opp Box Away"],
+["cornersHome","Corners Home"],["cornersAway","Corners Away"],["passesHome","Passes Home"],["passesAway","Passes Away"],
+["passesOkHome","Passes Completed Home"],["passesOkAway","Passes Completed Away"],
+["crossesHome","Crosses Home"],["crossesAway","Crosses Away"],["crossesOkHome","Crosses OK Home"],["crossesOkAway","Crosses OK Away"],
+["tacklesHome","Tackles Home"],["tacklesAway","Tackles Away"],["tacklesWonHome","Tackles Won Home"],["tacklesWonAway","Tackles Won Away"],
+["clearancesHome","Clearances Home"],["clearancesAway","Clearances Away"],["interceptionsHome","Interceptions Home"],["interceptionsAway","Interceptions Away"],
+["savesHome","Saves Home"],["savesAway","Saves Away"],["foulsHome","Fouls Home"],["foulsAway","Fouls Away"],
+["offsidesHome","Offsides Home"],["offsidesAway","Offsides Away"],["freeKicksHome","Free Kicks Home"],["freeKicksAway","Free Kicks Away"],
+["throwInsHome","Throw Ins Home"],["throwInsAway","Throw Ins Away"]];
+function renderStatEditor(){if(!S)return;let i=+statMatch.value||0,m=S.matches[i];m.stats=Object.assign(defaultStats(),m.stats||{});
  statEditor.innerHTML=`<h4>${esc(m.home)} vs ${esc(m.away)}</h4>`+STATS.map(s=>`
  <p>${s[1]} <button class="btn btn-small" onclick="changeStat(${i},'${s[0]}',-1)">-</button>
  <b>${m.stats[s[0]]||0}</b> <button class="btn btn-small" onclick="changeStat(${i},'${s[0]}',1)">+</button></p>`).join("")}
-function changeStat(i,key,delta){let m=S.matches[i];m.stats=m.stats||defaultStats();
- m.stats[key]=Math.max(0,(+m.stats[key]||0)+delta);
- if(key=="possessionHome")m.stats[key]=Math.min(100,m.stats[key]);
- audit("Stat "+key+"="+m.stats[key]+" "+m.home+" vs "+m.away);save();statMatch.value=i;renderStatEditor()}
-function render(){if(!S){liveBox.innerHTML="<div class='box'>Admin: ?admin=1</div>";return}autoKO();
- S.matches.forEach(m=>{m.stats=m.stats||defaultStats()});
+function changeStat(i,key,d){let m=S.matches[i];m.stats=Object.assign(defaultStats(),m.stats||{});
+ m.stats[key]=Math.max(0,(+m.stats[key]||0)+d);if(key=="possessionHome")m.stats[key]=Math.min(100,m.stats[key]);
+ audit("Stat "+key+"="+m.stats[key]);save();statMatch.value=i;renderStatEditor()}
+function render(){if(!S){liveBox.innerHTML="<div class='box'>Admin ?admin=1</div>";return}autoKO();
  let live=S.matches.find(m=>m.status=="LIVE")||S.matches.find(m=>m.hg==="")||S.matches[15];
- liveBox.innerHTML=`<div class="grid">${mHTML(live)}</div>`;nextInfo.innerText=live.home+" vs "+live.away+" "+live.date+" "+live.time;
+ liveBox.innerHTML=`<div class="grid">${mHTML(live)}</div>`;nextInfo.innerText=live.home+" vs "+live.away+" "+live.date;
  newsBox.innerHTML=((S.news||[]).map(n=>`<div class="box"><h3>📢 ${esc(n.title)}</h3><p>${esc(n.text)}</p></div>`).join("")+
- (S.protests||[]).map(p=>`<div class="box">⚖️ <b>${esc(p.decision)}</b> ${esc(p.match)}<br>${esc(p.team)}: ${esc(p.reason)}</div>`).join(""))||"<div class='box'>No news</div>";
+ (S.protests||[]).map(p=>`<div class="box">⚖️ ${esc(p.decision)} ${esc(p.match)}</div>`).join(""))||"<div class='box'>No news</div>";
  groupsBox.innerHTML=[["GROUP A",S.A],["GROUP B",S.B]].map(g=>`<div class="card"><h2>${g[0]}</h2>${g[1].map((t,i)=>`<p>${i+1}. ${esc(t)}</p>`).join("")}</div>`).join("");
  let all=[...S.A,...S.B];
  teamsBox.innerHTML=all.map(t=>{let r=table(S.A.includes(t)?S.A:S.B).find(x=>x.name==t),info=(S.info||{})[t]||{};
- return `<div class="card">${info.logo?`<img class="logo" src="${esc(info.logo)}">`:"<h1>👥</h1>"}<h2>${esc(t)}</h2>
- <span class="badge">${S.A.includes(t)?"GROUP A":"GROUP B"}</span><p>${r.Pts} Points</p>
- <button class="btn" onclick="showTeam('${esc(t)}')">VIEW TEAM</button></div>`}).join("");
+ return `<div class="card">${info.logo?`<img class="logo" src="${esc(info.logo)}">`:"<h1>👥</h1>"}<h2>${esc(t)}</h2><p>${r.Pts} Points</p>
+ <button class="btn" onclick="showTeam('${esc(t)}')">VIEW</button></div>`}).join("");
  pTeam.innerHTML=feeTeam.innerHTML=all.map(t=>`<option>${esc(t)}</option>`).join("");
- lockInfo.innerText=S.locked?"🔒 LOCKED":"🔓 Open";lockBtn.innerText=S.locked?"🔓 Unlock":"🔒 Lock";
- feeBox.innerHTML=all.map(t=>{let f=(S.fees||{})[t]||{};return `<p>${esc(t)}: ${f.paid||0}/${f.total||0} Bal ${(f.total||0)-(f.paid||0)}</p>`}).join("");
+ lockInfo.innerText=S.locked?"🔒 LOCKED":"🔓 Open";
+ feeBox.innerHTML=all.map(t=>{let f=(S.fees||{})[t]||{};return `<p>${esc(t)} ${f.paid||0}/${f.total||0}</p>`}).join("");
  fixBox.innerHTML=`<div class="grid">${S.matches.map(mHTML).join("")}</div>`;
  koBox.innerHTML=`<div class="grid">${S.matches.slice(12).map(mHTML).join("")}</div>`;
  let champ=winner(S.matches[15]);
- bracketBox.innerHTML=`<div class="bracket"><div class="card"><h3>Semi 1</h3><p>${esc(S.matches[12].home)} vs ${esc(S.matches[12].away)}</p></div><div class="arrow">➜</div>
- <div class="card" style="background:#0a1931;color:#fff"><h1>🏆</h1><p>${esc(S.matches[15].home)} vs ${esc(S.matches[15].away)}</p><h3 style="color:#f6d365">${champ?"CHAMPION "+esc(champ):""}</h3></div>
- <div class="arrow">⬅</div><div class="card"><h3>Semi 2</h3><p>${esc(S.matches[13].home)} vs ${esc(S.matches[13].away)}</p></div></div>`;
+ bracketBox.innerHTML=`<div class="bracket"><div class="card">Semi 1<br>${esc(S.matches[12].home)} vs ${esc(S.matches[12].away)}</div><div class="arrow">➜</div>
+ <div class="card" style="background:#0a1931;color:#fff">🏆 FINAL<br>${esc(S.matches[15].home)} vs ${esc(S.matches[15].away)}<br>${champ?"CHAMPION "+esc(champ):""}</div>
+ <div class="arrow">⬅</div><div class="card">Semi 2<br>${esc(S.matches[13].home)} vs ${esc(S.matches[13].away)}</div></div>`;
  tableBox.innerHTML=[["GROUP A",S.A],["GROUP B",S.B]].map(g=>`<div class="box"><h3>${g[0]}</h3><table>
- <tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Fair</th><th>Pts</th></tr>
- ${table(g[1]).map((r,i)=>`<tr class="${i<2?'qualify':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.GF-r.GA}</td><td>${fairPlay(r.name)}</td><td><b>${r.Pts}</b></td></tr>`).join("")}</table></div>`).join("");
- scorerBox.innerHTML=`<div class="grid"><div class="card"><h3>⚽ Scorers</h3>${countNames("scorers").map((x,i)=>`<p>${i+1}. ${esc(x[0])} <b>${x[1]}</b></p>`).join("")||"-"}</div>
- <div class="card"><h3>🎯 Assists</h3>${countNames("assists").map((x,i)=>`<p>${i+1}. ${esc(x[0])} <b>${x[1]}</b></p>`).join("")||"-"}</div></div>`;
- cardBox.innerHTML=`<div class="box">${countNames("yellow").map(x=>`<p>🟨 ${esc(x[0])} x${x[1]} ${x[1]>=2?"<b style='color:red'>SUSPENDED</b>":""}</p>`).join("")}
- ${countNames("red").map(x=>`<p>🟥 ${esc(x[0])} <b style="color:red">SUSPENDED</b></p>`).join("")}</div>`;
+ <tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr>
+ ${table(g[1]).map((r,i)=>`<tr class="${i<2?'qualify':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.GF-r.GA}</td><td><b>${r.Pts}</b></td></tr>`).join("")}</table></div>`).join("");
+ scorerBox.innerHTML=`<div class="grid"><div class="card"><h3>⚽ Scorers</h3>${countNames("scorers").map((x,i)=>`<p>${i+1}. ${esc(x[0])} ${x[1]}</p>`).join("")}</div>
+ <div class="card"><h3>🎯 Assists</h3>${countNames("assists").map((x,i)=>`<p>${i+1}. ${esc(x[0])} ${x[1]}</p>`).join("")}</div></div>`;
+ cardBox.innerHTML=`<div class="box">${countNames("yellow").map(x=>`<p>🟨 ${esc(x[0])} x${x[1]} ${x[1]>=2?"SUSPENDED":""}</p>`).join("")}
+ ${countNames("red").map(x=>`<p>🟥 ${esc(x[0])} SUSPENDED</p>`).join("")}</div>`;
  let boot=countNames("scorers")[0],aw=S.awards||{};
- awardBox.innerHTML=`<div class="grid"><div class="card"><h1>🏆</h1><p>${champ?esc(champ):"-"}<br>${esc(aw.prize1||"")}</p></div>
- <div class="card"><h1>🥈</h1><p>${esc(aw.prize2||"-")}</p></div><div class="card"><h1>⚽</h1><p>${boot?esc(boot[0])+" "+boot[1]:"-"}</p></div>
- <div class="card"><h1>⭐</h1><p>${esc(aw.bestPlayer||"-")}</p></div><div class="card"><h1>🧤</h1><p>${esc(aw.bestKeeper||"-")}</p></div></div>`;
- galleryBox.innerHTML=(S.gallery||[]).map(g=>`<div class="gallery-item"><img src="${esc(g.img)}"><p>${esc(g.cap)}</p></div>`).join("")||"No photos";
- prMatch.innerHTML=S.matches.map((m,i)=>`<option value="${i}">${m.stage}: ${esc(m.home)} vs ${esc(m.away)}</option>`).join("");
- let oldStat=statMatch.value;
- statMatch.innerHTML=S.matches.map((m,i)=>`<option value="${i}">${m.stage}: ${esc(m.home)} vs ${esc(m.away)}</option>`).join("");
- if(oldStat)statMatch.value=oldStat;renderStatEditor();
+ awardBox.innerHTML=`<div class="grid"><div class="card">🏆<p>${champ?esc(champ):"-"} ${esc(aw.prize1||"")}</p></div>
+ <div class="card">⚽<p>${boot?esc(boot[0])+" "+boot[1]:"-"}</p></div><div class="card">⭐<p>${esc(aw.bestPlayer||"-")}</p></div>
+ <div class="card">🧤<p>${esc(aw.bestKeeper||"-")}</p></div></div>`;
+ galleryBox.innerHTML=(S.gallery||[]).map(g=>`<div class="gallery-item"><img src="${esc(g.img)}"><p>${esc(g.cap)}</p></div>`).join("");
+ prMatch.innerHTML=S.matches.map((m,i)=>`<option value="${i}">${m.stage} ${esc(m.home)} vs ${esc(m.away)}</option>`).join("");
+ let old=statMatch.value;statMatch.innerHTML=prMatch.innerHTML;if(old)statMatch.value=old;renderStatEditor();
  protestBox.innerHTML=(S.protests||[]).map(p=>`<p>⚖️ ${esc(p.decision)} ${esc(p.match)}</p>`).join("");
  auditBox.innerHTML=(S.audit||[]).map(a=>`<p><b>${esc(a.who)}</b> ${esc(a.action)}<br><small>${a.time}</small></p>`).join("");
  adminMatches.innerHTML=S.matches.map((m,i)=>`<div class="box"><b>${m.stage}: ${esc(m.home)} vs ${esc(m.away)}</b>
  <input id="hg${i}" type="number" placeholder="Home goals" value="${m.hg}"><input id="ag${i}" type="number" placeholder="Away goals" value="${m.ag}">
  <input id="hth${i}" type="number" placeholder="HT home" value="${m.htHome||""}"><input id="hta${i}" type="number" placeholder="HT away" value="${m.htAway||""}">
- <input id="hp${i}" type="number" placeholder="Home pens" value="${m.hp}"><input id="ap${i}" type="number" placeholder="Away pens" value="${m.ap}">
- <input id="min${i}" type="number" placeholder="Minute start e.g. 1 or 46" value="${m.minute}">
- <input id="add${i}" type="number" placeholder="Added time e.g. 4" value="${m.addedTime||""}">
+ <input id="hp${i}" type="number" placeholder="Pens home" value="${m.hp}"><input id="ap${i}" type="number" placeholder="Pens away" value="${m.ap}">
+ <input id="min${i}" type="number" placeholder="Minute" value="${m.minute}"><input id="add${i}" type="number" placeholder="Added time" value="${m.addedTime||""}">
  <select id="st${i}"><option ${m.status=="Upcoming"?"selected":""}>Upcoming</option><option ${m.status=="LIVE"?"selected":""}>LIVE</option><option ${m.status=="Half Time"?"selected":""}>Half Time</option><option ${m.status=="Full Time"?"selected":""}>Full Time</option></select>
  <input id="sc${i}" placeholder="Scorers" value="${esc(m.scorers)}"><input id="as${i}" placeholder="Assists" value="${esc(m.assists)}">
  <input id="yc${i}" placeholder="Yellow" value="${esc(m.yellow)}"><input id="rc${i}" placeholder="Red" value="${esc(m.red)}">
- <textarea id="ev${i}" placeholder="Timeline">${esc(m.events)}</textarea>
- <textarea id="subs${i}" placeholder="Subs: 60' John OUT, Peter IN">${esc(m.subs||"")}</textarea>
+ <textarea id="ev${i}" placeholder="Timeline">${esc(m.events)}</textarea><textarea id="subs${i}" placeholder="Subs">${esc(m.subs||"")}</textarea>
  <textarea id="lh${i}" placeholder="Home lineup">${esc(m.lineupHome)}</textarea><textarea id="la${i}" placeholder="Away lineup">${esc(m.lineupAway)}</textarea>
  <input id="mom${i}" placeholder="Man of Match" value="${esc(m.mom)}"><input id="ref${i}" placeholder="Referee" value="${esc(m.referee)}">
  <input id="att${i}" placeholder="Attendance" value="${esc(m.attendance||"")}"><input id="wea${i}" placeholder="Weather" value="${esc(m.weather||"")}">
@@ -262,42 +262,32 @@ function render(){if(!S){liveBox.innerHTML="<div class='box'>Admin: ?admin=1</di
 setInterval(()=>{document.querySelectorAll(".liveClock").forEach(el=>{let st=+el.dataset.start;
  if(st){let min=Math.floor((Date.now()-st)/60000)+1;el.innerText=(min>90?"90+":min)+"'"}});
  if(!S)return;let n=S.matches.find(m=>m.hg===""&&m.iso);if(!n)return;let d=new Date(n.iso)-new Date();
- countdown.innerText=d<0?"🔴 Match Time":Math.floor(d/864e5)+"d "+Math.floor(d/36e5)%24+"h "+Math.floor(d/6e4)%60+"m "+Math.floor(d/1e3)%60+"s"},1000);
+ countdown.innerText=d<0?"🔴 Match Time":Math.floor(d/864e5)+"d "+Math.floor(d/36e5)%24+"h "+Math.floor(d/6e4)%60+"m"},1000);
 function upd(i){let m=S.matches[i],g=id=>document.getElementById(id+i).value;
- let blocked=[...suspended()].filter(n=>(g("lh")+" "+g("la")).toLowerCase().includes(n));
- if(blocked.length)return alert("⛔ Suspended: "+blocked.join(", "));
- let old=m.hg+"-"+m.ag,newStatus=g("st");
- if(newStatus=="LIVE"&&m.status!="LIVE")m.startedAt=Date.now()-((+g("min")||1)-1)*60000;
- if(newStatus=="Half Time"||newStatus=="Full Time")m.startedAt="";
+ if([...suspended()].some(n=>(g("lh")+" "+g("la")).toLowerCase().includes(n)))return alert("Suspended in lineup");
+ let ns=g("st");if(ns=="LIVE"&&m.status!="LIVE")m.startedAt=Date.now()-((+g("min")||1)-1)*60000;
+ if(ns=="Half Time"||ns=="Full Time")m.startedAt="";
  Object.assign(m,{hg:g("hg"),ag:g("ag"),htHome:g("hth"),htAway:g("hta"),hp:g("hp"),ap:g("ap"),minute:g("min"),addedTime:g("add"),
- status:newStatus,scorers:g("sc"),assists:g("as"),yellow:g("yc"),red:g("rc"),events:g("ev"),subs:g("subs"),
+ status:ns,scorers:g("sc"),assists:g("as"),yellow:g("yc"),red:g("rc"),events:g("ev"),subs:g("subs"),
  lineupHome:g("lh"),lineupAway:g("la"),mom:g("mom"),referee:g("ref"),attendance:g("att"),weather:g("wea"),
  refConfirmed:document.getElementById("refc"+i).checked});
- audit("Changed "+m.stage+" "+old+" to "+m.hg+"-"+m.ag+" "+m.status);save();alert("✅ Updated live")}
-function saveTeam(){if(S.locked)return alert("🔒 Locked");
- S.players[pTeam.value]=pPlayers.value.split("\n").filter(Boolean);
- S.info[pTeam.value]={logo:pLogo.value,coach:pCoach.value,captain:pCaptain.value,manager:pManager.value};
- audit("Saved team "+pTeam.value);save()}
-function toggleLock(){S.locked=!S.locked;audit(S.locked?"Locked":"Unlocked");save()}
-function saveFee(){S.fees[feeTeam.value]={paid:+feePaid.value||0,total:+feeTotal.value||0};audit("Fee "+feeTeam.value);save()}
+ audit("Update "+m.stage+" "+m.hg+"-"+m.ag);save();alert("✅ Live updated")}
+function saveTeam(){if(S.locked)return alert("Locked");S.players[pTeam.value]=pPlayers.value.split("\n").filter(Boolean);
+ S.info[pTeam.value]={logo:pLogo.value,coach:pCoach.value,captain:pCaptain.value,manager:pManager.value};save()}
+function toggleLock(){S.locked=!S.locked;save()}
+function saveFee(){S.fees[feeTeam.value]={paid:+feePaid.value||0,total:+feeTotal.value||0};save()}
 function saveAwards(){S.awards={prize1:prize1.value,prize2:prize2.value,bestPlayer:bestPlayer.value,bestKeeper:bestKeeper.value};save()}
 function addNews(){S.news.unshift({title:nTitle.value,text:nText.value});save()}
 function addGallery(){S.gallery.unshift({img:gImg.value,cap:gCap.value});save()}
-function saveProtest(){S.protests=S.protests||[];let m=S.matches[+prMatch.value];
- let p={match:m.stage+" "+m.home+" vs "+m.away,team:prTeam.value,reason:prReason.value,decision:prDecision.value};
- S.protests.unshift(p);
- if(p.decision=="Forfeit 3-0"){if(prTeam.value.toLowerCase()==m.home.toLowerCase()){m.hg=0;m.ag=3}else{m.hg=3;m.ag=0}m.status="Full Time"}
- audit("Protest "+p.decision);save()}
-function applyRole(){let r=sessionStorage.role;
- document.querySelectorAll("#panel .box").forEach((b,i)=>{b.style.display="block";
+function saveProtest(){let m=S.matches[+prMatch.value];S.protests.unshift({match:m.stage+" "+m.home+" vs "+m.away,team:prTeam.value,reason:prReason.value,decision:prDecision.value});
+ if(prDecision.value=="Forfeit 3-0"){if(prTeam.value.toLowerCase()==m.home.toLowerCase()){m.hg=0;m.ag=3}else{m.hg=3;m.ag=0}m.status="Full Time"}save()}
+function applyRole(){let r=sessionStorage.role;document.querySelectorAll("#panel .box").forEach((b,i)=>{b.style.display="block";
  if((r=="Match Reporter"||r=="Referee")&&i!=5&&i!=6)b.style.display="none";
  if(r=="Treasurer"&&i!=2)b.style.display="none"})}
 async function login(){const pw={"Match Reporter":"REPORT2026","Referee":"REF2026","Treasurer":"MONEY2026"};
- if(adminRole.value=="Super Admin"){
-  try{await firebase.auth().signInWithEmailAndPassword("kiizaisaac886@gmail.com",pass.value)}
-  catch(e){return alert("Firebase login failed: "+e.message)}
- }else if(pass.value!==pw[adminRole.value])return alert("Wrong password");
+ if(adminRole.value=="Super Admin"){try{await firebase.auth().signInWithEmailAndPassword("kiizaisaac886@gmail.com",pass.value)}
+ catch(e){return alert(e.message)}}else if(pass.value!==pw[adminRole.value])return alert("Wrong password");
  sessionStorage.admin="1";sessionStorage.adminName=adminName.value||adminRole.value;sessionStorage.role=adminRole.value;
- loginBox.style.display="none";panel.style.display="block";applyRole();render();alert("Welcome "+adminRole.value)}
+ loginBox.style.display="none";panel.style.display="block";applyRole();render()}
 render();
 </script></body></html>
