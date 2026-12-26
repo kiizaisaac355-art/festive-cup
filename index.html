@@ -8,51 +8,66 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
-body{background:linear-gradient(180deg,#eaf4ff,#fff3e6);color:#073763;padding-top:215px}
-.topbar{position:fixed;top:0;left:0;right:0;z-index:1000}
-header{background:linear-gradient(90deg,#0057d9,#00a2ff,#ff7a00);color:#fff;text-align:center;padding:12px;border-bottom:5px solid #ff7a00;position:relative}
-#tourneyLogo{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#fff}
-header h1{font-size:31px}header h1 span{background:linear-gradient(90deg,#ff7a00,#ffb347);padding:2px 12px;border-radius:10px}
-header p{font-size:13px;margin-top:6px;font-weight:700}
-nav{background:#fff;padding:10px;display:flex;gap:7px;justify-content:center;flex-wrap:wrap;box-shadow:0 4px 15px #0057d933;border-bottom:4px solid #ff7a00}
-nav button{border:0;padding:11px 13px;border-radius:20px;background:linear-gradient(90deg,#0057d9,#00a2ff);color:#fff;font-weight:900;cursor:pointer}
-nav button.active{background:linear-gradient(90deg,#ff7a00,#ffb347)}
+body{background:#eaf6ff;color:#12002e;padding-top:225px;font-size:16px}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:10px 10px 0}
+header{background:linear-gradient(90deg,#5ee7df,#3a8dff,#2b2be4);color:#fff;border-radius:22px 22px 0 0;padding:16px 20px;display:flex;align-items:center;gap:18px}
+#tourneyLogo{width:92px;height:92px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88;background:#12002e;flex-shrink:0}
+header h1{font-size:32px;letter-spacing:.5px}
+header p{font-size:20px;margin-top:4px;font-weight:800}
+.adminDot{cursor:pointer;opacity:.45;font-size:28px;padding:8px 14px}
+nav{background:#ff2e88;padding:12px;display:flex;gap:9px;flex-wrap:wrap;border-radius:0 0 22px 22px}
+nav button{background:#fff;color:#2b0035;border:0;padding:12px 18px;border-radius:14px;font-weight:900;cursor:pointer;font-size:15px}
+nav button.active{background:#ff7a00;color:#fff}
 .page{display:none;max-width:1150px;margin:auto;padding:15px}.page.active{display:block}
-.hero{min-height:330px;border-radius:24px;background:linear-gradient(rgba(0,87,217,.25),rgba(255,122,0,.88)),url('https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=1200') center/cover;display:flex;align-items:flex-end;color:#fff}
-.hero div{padding:30px}.hero h2{font-size:38px}.hero span{color:#ffe1b3}
+.hero{min-height:320px;border-radius:24px;background:linear-gradient(rgba(43,43,228,.25),rgba(255,46,136,.85)),url('https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=1200') center/cover;display:flex;align-items:flex-end;color:#fff}
+.hero div{padding:28px}.hero h2{font-size:36px}.hero span{color:#ffe1b3}
 .btn{display:inline-block;background:linear-gradient(90deg,#ff7a00,#ffb347);color:#fff;border:0;padding:12px 18px;border-radius:20px;font-weight:900;cursor:pointer;margin:6px 5px 0 0}
-.btn-blue{background:linear-gradient(90deg,#0057d9,#00a2ff)}.btn-red{background:linear-gradient(90deg,#ff3d00,#ff7a00)}
+.btn-blue{background:linear-gradient(90deg,#2b2be4,#3a8dff)}.btn-red{background:linear-gradient(90deg,#ff2e88,#ff7a00)}
 .btn-green{background:linear-gradient(90deg,#00b894,#00d2ff)}.btn-small{padding:7px 14px}
-.link{color:#073763;font-weight:900;cursor:pointer;text-decoration:none}.link:hover{color:#ff7a00}
+.link{color:#12002e;font-weight:900;cursor:pointer;text-decoration:none}.link:hover{color:#ff2e88}
 .miniLogo{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:5px}
-.title{text-align:center;margin:28px 0 8px;font-size:28px;text-transform:uppercase;color:#0057d9}
+.title{text-align:center;margin:26px 0 8px;font-size:27px;text-transform:uppercase;color:#2b2be4}
 .grid{display:flex;flex-wrap:wrap;gap:15px;justify-content:center}
-.card,.box{background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 22px #0057d922;border-top:6px solid #ff7a00;margin:12px 0}
-.card{width:360px;max-width:100%;text-align:center}.logo{width:90px;height:90px;border-radius:50%;object-fit:cover;border:4px solid #ff7a00}
-.badge{display:inline-block;background:linear-gradient(90deg,#0057d9,#00a2ff);color:#fff;padding:6px 13px;border-radius:20px;font-size:12px;font-weight:900}
-.live{background:linear-gradient(90deg,#ff3d00,#ff7a00);color:#fff;padding:6px 13px;border-radius:20px;font-weight:900}
-.score{font-size:44px;font-weight:900;color:#0057d9}.vs{color:#ff7a00}.count{font-size:32px;font-weight:900;color:#ff7a00;text-align:center}
+.card,.box{background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 22px #2b2be422;border-top:6px solid #ff2e88;margin:12px 0}
+.card{width:360px;max-width:100%;text-align:center}.logo{width:90px;height:90px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88}
+.badge{display:inline-block;background:linear-gradient(90deg,#2b2be4,#3a8dff);color:#fff;padding:6px 13px;border-radius:20px;font-size:12px;font-weight:900}
+.live{background:linear-gradient(90deg,#ff2e88,#ff7a00);color:#fff;padding:6px 13px;border-radius:20px;font-weight:900}
+.score{font-size:42px;font-weight:900;color:#2b2be4}.vs{color:#ff2e88}.count{font-size:30px;font-weight:900;color:#ff7a00;text-align:center}
 .bar{display:inline-block;width:42%;background:#dbeeff;border-radius:10px;overflow:hidden;vertical-align:middle}
-.bar span{display:block;height:11px;background:linear-gradient(90deg,#0057d9,#ff7a00)}
-input,select,textarea{width:100%;padding:12px;border:2px solid #bfe0ff;border-radius:12px;margin:6px 0;font-family:inherit}
+.bar span{display:block;height:11px;background:linear-gradient(90deg,#2b2be4,#ff2e88)}
+input,select,textarea{width:100%;padding:12px;border:2px solid #bfe0ff;border-radius:12px;margin:6px 0;font-family:inherit;font-size:16px}
 table{width:100%;border-collapse:collapse}th,td{padding:10px 7px;border-bottom:1px solid #dbeeff;text-align:center;font-size:14px}
-th{background:linear-gradient(90deg,#0057d9,#00a2ff);color:#fff}tr.qualify{background:#fff0dd;font-weight:700}
-.timeline{border-left:4px solid #ff7a00;padding-left:16px;margin:14px 0;text-align:left}
+th{background:linear-gradient(90deg,#2b2be4,#3a8dff);color:#fff}tr.qualify{background:#ffe6f2;font-weight:700}
+.timeline{border-left:4px solid #ff2e88;padding-left:16px;margin:14px 0;text-align:left}
 .pitch{background:linear-gradient(180deg,#00b894,#00916e);border-radius:18px;min-height:360px;position:relative;color:#fff;margin:12px 0;overflow:hidden}
 .pitch:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:3px solid #ffffffaa}
 .playerDot{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:11px;font-weight:900;width:74px;cursor:pointer}
-.playerDot b{display:block;width:34px;height:34px;line-height:34px;margin:auto;border-radius:50%;background:#ff7a00;border:2px solid #fff}
+.playerDot b{display:block;width:34px;height:34px;line-height:34px;margin:auto;border-radius:50%;background:#ff2e88;border:2px solid #fff}
 .form{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;color:#fff;font-weight:900;margin:2px}
-.W{background:#00b894}.D{background:#ffb347}.L{background:#ff3d00}
+.W{background:#00b894}.D{background:#ffb347}.L{background:#ff2e88}
 .gallery{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.gallery-item{width:250px;max-width:48%;border-radius:16px;overflow:hidden;position:relative}
-.gallery-item img{width:100%;height:180px;object-fit:cover}.gallery-item p{position:absolute;bottom:0;left:0;right:0;color:#fff;padding:25px 10px 8px;background:linear-gradient(transparent,#0057d9)}
-.float{position:fixed;right:16px;bottom:16px;background:linear-gradient(90deg,#00b894,#00d2ff);color:#fff;padding:15px 18px;border-radius:50px;font-weight:900;z-index:99;text-decoration:none}
-footer{background:linear-gradient(90deg,#0057d9,#00a2ff,#ff7a00);color:#fff;text-align:center;padding:32px;margin-top:32px}
+.gallery-item img{width:100%;height:180px;object-fit:cover}.gallery-item p{position:absolute;bottom:0;left:0;right:0;color:#fff;padding:25px 10px 8px;background:linear-gradient(transparent,#2b2be4)}
+.float{position:fixed;right:16px;bottom:16px;background:linear-gradient(90deg,#00b894,#00d2ff);color:#fff;padding:14px 17px;border-radius:50px;font-weight:900;z-index:99;text-decoration:none}
 .statRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eaf4ff}
-@media(max-width:600px){body{padding-top:285px}header h1{font-size:19px;padding-left:58px}header p{padding-left:58px}#tourneyLogo{width:52px;height:52px;left:8px}.hero h2{font-size:27px}}
+@media(max-width:600px){
+ body{padding-top:255px;font-size:15px}
+ .topbar{padding:6px 6px 0}
+ header{padding:12px;gap:12px;border-radius:18px 18px 0 0}
+ #tourneyLogo{width:58px;height:58px;border-width:3px}
+ header h1{font-size:18px;line-height:1.2}
+ header p{font-size:14px}
+ nav{padding:9px;gap:7px;border-radius:0 0 18px 18px;overflow-x:auto;flex-wrap:nowrap}
+ nav button{padding:9px 12px;font-size:13px;white-space:nowrap;border-radius:11px}
+ .hero{min-height:260px}.hero h2{font-size:25px}.hero div{padding:20px}
+ .title{font-size:21px}.card,.box{padding:14px}
+ th,td{padding:8px 4px;font-size:12px}
+ .score{font-size:34px}
+}
 </style></head><body>
-<div class="topbar"><header><img id="tourneyLogo" src="https://cdn-icons-png.flaticon.com/512/3112/3112946.png" alt="Cup Logo">
-<h1>🏆 RUBOROGOTA <span>CHRISTMAS CUP</span></h1><p>🎄 LIVE • 📞 0706594216</p></header><nav id="nav"></nav></div>
+<div class="topbar"><header>
+<img id="tourneyLogo" src="https://cdn-icons-png.flaticon.com/512/3112/3112946.png" alt="Cup Logo">
+<div><h1>RUBOROGOTA CHRISTMAS CUP</h1><p>2026/2027 <span class="adminDot" onclick="openAdmin()">•</span></p></div>
+</header><nav id="nav"></nav></div>
 <div id="home" class="page active"><div class="hero"><div><span class="badge">🏆 8 TEAMS • SEEDED DRAW</span>
 <h2>Every Match.<br>Every Goal. <span>Live.</span></h2>
 <button class="btn" onclick="showPage('fixtures')">FIXTURES</button><button class="btn btn-blue" onclick="showPage('vote')">🗳 FAN VOTE</button></div></div>
@@ -86,7 +101,7 @@ footer{background:linear-gradient(90deg,#0057d9,#00a2ff,#ff7a00);color:#fff;text
 <div class="box" style="display:flex;justify-content:space-between;align-items:center">
 <b id="whoBox">Admin</b><button class="btn btn-red" onclick="logout()">🚪 LOGOUT</button></div>
 <div class="box"><h3>1. Tournament Logo + Seeded Draw</h3>
-<label>🏆 Ruborogota Cup logo for header left</label><input id="tourneyLogoFile" type="file" accept="image/*">
+<label>🏆 Cup logo for header left</label><input id="tourneyLogoFile" type="file" accept="image/*">
 <button class="btn btn-blue" onclick="saveTourneyLogo()">Upload Cup Logo</button>
 <textarea id="teamsInput" rows="8" placeholder="1 strongest to 8 weakest"></textarea>
 <input id="start" type="date" value="2026-12-20"><input id="venue" value="Ruborogota Playground">
@@ -106,7 +121,6 @@ footer{background:linear-gradient(90deg,#0057d9,#00a2ff,#ff7a00);color:#fff;text
 <button class="btn btn-blue" onclick="saveTeam()">Save Team</button>
 <button class="btn btn-red" onclick="toggleLock()">Lock / Unlock</button><p id="lockInfo"></p>
 <h3 style="margin-top:18px">📸 Player Photo Upload</h3>
-<p><small>First Save Team with squad, then select player, upload photo.</small></p>
 <select id="photoPlayer"></select>
 <input id="playerPhotoFile" type="file" accept="image/*">
 <button class="btn btn-green" onclick="savePlayerPhoto()">Upload Player Photo</button></div>
@@ -129,7 +143,6 @@ footer{background:linear-gradient(90deg,#0057d9,#00a2ff,#ff7a00);color:#fff;text
 <div class="box"><h3>7. Match Centre - XI + Subs 60' Out > In</h3><div id="adminMatches"></div></div>
 <div class="box"><h3>8. Audit</h3><div id="auditBox"></div></div>
 </div></div>
-<footer><h2>🏆 RUBOROGOTA CHRISTMAS CUP</h2><p>📞 0706594216 <span onclick="openAdmin()" style="cursor:pointer;opacity:.35;font-size:24px;padding:12px">•</span></p></footer>
 <a class="float" href="https://wa.me/256706594216" target="_blank">💬 WhatsApp</a>
 <script>
 const firebaseConfig={apiKey:"AIzaSyCSPYnhrbqUUDg6nagMbUUOQQUmlXLfQ-0",authDomain:"ruborogota-cup.firebaseapp.com",projectId:"ruborogota-cup",storageBucket:"ruborogota-cup.firebasestorage.app",messagingSenderId:"746800853235",appId:"1:746800853235:web:3b9c033658e7fe0b7c8786",measurementId:"G-QP38PW5M66"};
@@ -144,12 +157,13 @@ function merge(){if(!mainData)return;
  else S={...mainData,matches:Object.keys(matchDocs).sort((a,b)=>a-b).map(k=>matchDocs[k])};
  S.players=S.players||{};S.info=S.info||{};S.fees=S.fees||{};S.news=S.news||[];S.gallery=S.gallery||[];S.protests=S.protests||[];S.audit=S.audit||[];
  if(S.matches){S.matches=S.matches.map(normalize);render()}}
-const pages=[["home","🏠 HOME"],["teams","👥 TEAMS"],["fixtures","📅 FIXTURES"],["table","📊 TABLE"],["knockout","🏆 BRACKET"],["stats","⚽ STATS"],["vote","🗳 VOTE"],["awards","🏅 AWARDS"],["gallery","📸 GALLERY"]];
+const pages=[["home","HOME"],["teams","TEAMS"],["fixtures","FIXTURES"],["table","TABLE"],["knockout","BRACKET"],["stats","STATS"],["vote","VOTE"],["awards","AWARDS"],["gallery","GALLERY"]];
 nav.innerHTML=pages.map((p,i)=>`<button class="${i==0?'active':''}" onclick="showPage('${p[0]}',this)">${p[1]}</button>`).join("");
 function showPage(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');scrollTo(0,0)}
 function openAdmin(){showPage("admin");if(sessionStorage.admin=="1"){loginBox.style.display="none";panel.style.display="block";applyRole();if(S)render()}}
 if(location.search.includes("admin=1"))openAdmin();
-let taps=0,tapTimer;document.querySelector("header").addEventListener("click",()=>{taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,2000);if(taps>=3){taps=0;openAdmin()}});
+let taps=0,tapTimer;document.querySelector("header").addEventListener("click",e=>{if(e.target.classList.contains("adminDot"))return;
+ taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,2000);if(taps>=3){taps=0;openAdmin()}});
 const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const enc=s=>encodeURIComponent(s||"");const pct=(a,b)=>b?Math.round(a/b*100):0;
 function miniLogo(name){let info=(S.info||{})[name]||{};return info.logo?`<img class="miniLogo" src="${esc(info.logo)}">`:""}
@@ -262,7 +276,7 @@ function pitchHTML(m){let home=(m.lineupHome||"").split("\n").filter(Boolean).sl
  let pos=[[50,92],[15,78],[38,82],[62,82],[85,78],[25,62],[50,65],[75,62],[20,42],[50,38],[80,42]];
  return `<div class="pitch"><p style="text-align:center"><b>${esc(m.home)} ${esc(m.formationHome)} vs ${esc(m.away)}</b></p>
  ${home.map((p,i)=>`<div class="playerDot" onclick="goPlayer('${enc(p)}')" style="left:${pos[i][0]}%;top:${pos[i][1]}%"><b>${i+1}</b>${esc(p)}</div>`).join("")}
- ${away.map((p,i)=>`<div class="playerDot" onclick="goPlayer('${enc(p)}')" style="left:${pos[i][0]}%;top:${100-pos[i][1]}%"><b style="background:#0057d9">${i+1}</b>${esc(p)}</div>`).join("")}</div>`}
+ ${away.map((p,i)=>`<div class="playerDot" onclick="goPlayer('${enc(p)}')" style="left:${pos[i][0]}%;top:${100-pos[i][1]}%"><b style="background:#2b2be4">${i+1}</b>${esc(p)}</div>`).join("")}</div>`}
 function nameLinks(text){return (text||"").split(",").map(x=>x.trim()).filter(Boolean).map(playerLink).join(", ")}
 function mHTML(m){return `<div class="card"><span class="${["LIVE","Extra Time","Penalties"].includes(m.status)?'live':'badge'}">
  ${["LIVE","Extra Time","Penalties"].includes(m.status)?"🔴 "+m.status+" <span class='liveClock' data-start='"+(m.startedAt||"")+"' data-ht='"+(m.htHome===""?"0":"1")+"'>"+clockText(m)+"</span>":m.stage+" • "+m.status}</span>
@@ -421,7 +435,7 @@ function upload(file){return new Promise(resolve=>{if(!file)return resolve("");
  canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
  resolve(canvas.toDataURL("image/jpeg",0.65))};reader.readAsDataURL(file)})}
 async function saveTourneyLogo(){let img=await upload(tourneyLogoFile.files[0]);if(!img)return alert("Choose cup logo");
- S.tourneyLogo=img;tourneyLogo.src=img;save();alert("🏆 Cup logo updated in header")}
+ S.tourneyLogo=img;tourneyLogo.src=img;save();alert("🏆 Cup logo updated")}
 function loadTeamForm(){if(!S)return;let info=S.info[pTeam.value]||{};
  pCoach.value=info.coach||"";pCaptain.value=info.captain||"";pManager.value=info.manager||"";
  pManagement.value=info.management||"";pSponsor.value=info.sponsor||"";pHistory.value=info.history||"";
@@ -440,7 +454,7 @@ async function saveTeam(){if(S.locked)return alert("Locked");
  management:pManagement.value,sponsor:pSponsor.value,history:pHistory.value};
  audit("Saved team "+pTeam.value);await save();loadTeamForm();alert("✅ Team saved")}
 async function savePlayerPhoto(){let img=await upload(playerPhotoFile.files[0]);if(!img)return alert("Choose player photo");
- let team=pTeam.value,name=photoPlayer.value;if(!name)return alert("Save squad first, then select player");
+ let team=pTeam.value,name=photoPlayer.value;if(!name)return alert("Save squad first");
  S.players[team]=(S.players[team]||[]).map(p=>{let x=parsePlayer(p);
   return x.name==name?`${x.num} | ${x.name} | ${x.pos} | ${img}`:p});
  await save();alert("📸 Photo saved for "+name)}
