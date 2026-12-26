@@ -6,7 +6,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
 body{background:linear-gradient(180deg,#eaf4ff,#fff3e6);color:#073763;padding-top:245px}
@@ -105,7 +104,7 @@ footer{background:linear-gradient(90deg,#0057d9,#00a2ff,#ff7a00);color:#fff;text
 <a class="float" href="https://wa.me/256706594216" target="_blank">💬 WhatsApp</a>
 <script>
 const firebaseConfig={apiKey:"AIzaSyCSPYnhrbqUUDg6nagMbUUOQQUmlXLfQ-0",authDomain:"ruborogota-cup.firebaseapp.com",projectId:"ruborogota-cup",storageBucket:"ruborogota-cup.firebasestorage.app",messagingSenderId:"746800853235",appId:"1:746800853235:web:3b9c033658e7fe0b7c8786",measurementId:"G-QP38PW5M66"};
-firebase.initializeApp(firebaseConfig);const db=firebase.firestore(),storage=firebase.storage();
+firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
 let S=null,mainData=null,matchDocs={},votes={};
 db.collection("cup").doc("main").onSnapshot(d=>{if(d.exists){mainData=d.data();merge()}});
 db.collection("cupMatches").onSnapshot(q=>{matchDocs={};q.forEach(d=>matchDocs[d.id]=d.data());merge()});
@@ -117,15 +116,16 @@ function merge(){if(!mainData)return;
 const pages=[["home","🏠 HOME"],["teams","👥 TEAMS"],["fixtures","📅 FIXTURES"],["table","📊 TABLE"],["knockout","🏆 BRACKET"],["stats","⚽ STATS"],["vote","🗳 VOTE"],["awards","🏅 AWARDS"],["gallery","📸 GALLERY"]];
 nav.innerHTML=pages.map((p,i)=>`<button class="${i==0?'active':''}" onclick="showPage('${p[0]}',this)">${p[1]}</button>`).join("");
 function showPage(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');scrollTo(0,0)}
-function openAdmin(){showPage("admin");if(sessionStorage.admin=="1"){loginBox.style.display="none";panel.style.display="block";applyRole();render()}}
+function openAdmin(){showPage("admin");if(sessionStorage.admin=="1"){loginBox.style.display="none";panel.style.display="block";applyRole();if(S)render()}}
 if(location.search.includes("admin=1"))openAdmin();
 const esc=s=>(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 function audit(a){S.audit=S.audit||[];S.audit.unshift({who:sessionStorage.adminName+" ("+sessionStorage.role+")",action:a,time:new Date().toLocaleString()})}
-async function save(i){let main={...S};delete main.matches;
+async function save(i){
+ if(i!==undefined){await db.collection("cupMatches").doc(String(i)).set(S.matches[i]).catch(e=>alert(e.message));render();return}
+ let main={...S};delete main.matches;
  await db.collection("cup").doc("main").set(main).catch(e=>alert(e.message));
- if(i!==undefined)await db.collection("cupMatches").doc(String(i)).set(S.matches[i]).catch(e=>alert(e.message));
- else for(let j=0;j<S.matches.length;j++)await db.collection("cupMatches").doc(String(j)).set(S.matches[j]);
+ for(let j=0;j<S.matches.length;j++)await db.collection("cupMatches").doc(String(j)).set(S.matches[j]).catch(e=>alert(e.message));
  render()}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function defaultStats(){return{possessionHome:50,shotsHome:0,shotsAway:0,targetHome:0,targetAway:0,bigChancesHome:0,bigChancesAway:0,cornersHome:0,cornersAway:0,foulsHome:0,foulsAway:0,offsidesHome:0,offsidesAway:0,savesHome:0,savesAway:0,crossesHome:0,crossesAway:0,crossesOkHome:0,crossesOkAway:0,freeKicksHome:0,freeKicksAway:0,touchesBoxHome:0,touchesBoxAway:0,passesHome:0,passesAway:0,passesOkHome:0,passesOkAway:0,tacklesHome:0,tacklesAway:0,tacklesWonHome:0,tacklesWonAway:0,clearancesHome:0,clearancesAway:0,interceptionsHome:0,interceptionsAway:0,throwInsHome:0,throwInsAway:0}}
@@ -224,7 +224,7 @@ function changeStat(i,key,d){let m=S.matches[i];m.stats=Object.assign(defaultSta
  let text={corners:"🚩 Corner for ",shots:"🎯 Shot by ",target:"🧤 On target by ",fouls:"⚠️ Foul by ",
  offsides:"🚩 Offside ",saves:"🧤 Save by ",bigChances:"🔥 Big chance for ",touchesBox:"📦 Touch in box by "}[label];
  if(text)m.events=(m.events?m.events+"\n":"")+liveMinute(m)+"' "+text+team}
- audit("Stat "+key);save(i);statMatch.value=i;renderStatEditor()}
+ save(i);statMatch.value=i;renderStatEditor()}
 async function predict(){let key="pred"+voteMatch.value;if(localStorage[key])return alert("Already predicted");
  let val=predHome.value+"-"+predAway.value;
  await db.collection("cup").doc("votes").set({[key+"_"+val]:firebase.firestore.FieldValue.increment(1)},{merge:true});
@@ -300,28 +300,33 @@ function upd(i){let m=S.matches[i],g=id=>document.getElementById(id+i).value,ns=
  minute:g("min"),addedTime:g("add"),status:ns,scorers:g("sc"),assists:g("as"),yellow:g("yc"),red:g("rc"),
  events:g("ev"),subs:g("subs"),formationHome:g("fh"),formationAway:g("fa"),lineupHome:g("lh"),lineupAway:g("la"),
  mom:g("mom"),referee:g("ref"),attendance:g("att"),weather:g("wea"),refConfirmed:document.getElementById("refc"+i).checked});
- audit("Update match "+i);save(i);alert("✅ Updated")}
-async function upload(file,path){if(!file)return"";let ref=storage.ref(path+"/"+Date.now()+"_"+file.name);
- await ref.put(file);return await ref.getDownloadURL()}
+ save(i);alert("✅ Updated")}
+function upload(file){return new Promise(resolve=>{if(!file)return resolve("");
+ let img=new Image(),reader=new FileReader();reader.onload=e=>{img.src=e.target.result};
+ img.onload=()=>{let canvas=document.createElement("canvas");let scale=Math.min(1,800/img.width);
+ canvas.width=img.width*scale;canvas.height=img.height*scale;
+ canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+ resolve(canvas.toDataURL("image/jpeg",0.7))};reader.readAsDataURL(file)})}
 async function saveTeam(){if(S.locked)return alert("Locked");
- let logo=await upload(logoFile.files[0],"logos")||(S.info[pTeam.value]||{}).logo||"";
+ let logo=await upload(logoFile.files[0])||(S.info[pTeam.value]||{}).logo||"";
  S.players[pTeam.value]=pPlayers.value.split("\n").filter(Boolean);
  S.info[pTeam.value]={logo,coach:pCoach.value,captain:pCaptain.value,manager:pManager.value};save()}
 function toggleLock(){S.locked=!S.locked;save()}
 function saveFee(){S.fees[feeTeam.value]={paid:+feePaid.value||0,total:+feeTotal.value||0};save()}
 function saveAwards(){S.awards={prize1:prize1.value,prize2:prize2.value,bestPlayer:bestPlayer.value,bestKeeper:bestKeeper.value};save()}
 function addNews(){S.news.unshift({title:nTitle.value,text:nText.value});save()}
-async function addGallery(){let img=await upload(galleryFile.files[0],"gallery");if(!img)return alert("Choose photo");
+async function addGallery(){let img=await upload(galleryFile.files[0]);if(!img)return alert("Choose photo");
  S.gallery.unshift({img,cap:gCap.value});save()}
 function saveProtest(){let m=S.matches[+prMatch.value];S.protests.unshift({match:m.stage,team:prTeam.value,reason:prReason.value,decision:prDecision.value});
  if(prDecision.value=="Forfeit 3-0"){if(prTeam.value.toLowerCase()==m.home.toLowerCase()){m.hg=0;m.ag=3}else{m.hg=3;m.ag=0}m.status="Full Time";save(+prMatch.value)}else save()}
 function applyRole(){let r=sessionStorage.role;document.querySelectorAll("#panel .box").forEach((b,i)=>{b.style.display="block";
  if((r=="Match Reporter"||r=="Referee")&&i!=5&&i!=6)b.style.display="none";
  if(r=="Treasurer"&&i!=2)b.style.display="none"})}
-async function login(){const emails={"Super Admin":"kiizaisaac886@gmail.com","Match Reporter":"k.iizaisaac886@gmail.com",
+async function login(){
+ const emails={"Super Admin":"kiizaisaac886@gmail.com","Match Reporter":"k.iizaisaac886@gmail.com",
  "Referee":"ki.izaisaac886@gmail.com","Treasurer":"kii.zaisaac886@gmail.com"};
  try{await firebase.auth().signInWithEmailAndPassword(emails[adminRole.value],pass.value)}
  catch(e){return alert("Login failed for "+emails[adminRole.value]+" : "+e.message)}
  sessionStorage.admin="1";sessionStorage.adminName=adminName.value||adminRole.value;sessionStorage.role=adminRole.value;
- loginBox.style.display="none";panel.style.display="block";applyRole();render()}
+ loginBox.style.display="none";panel.style.display="block";applyRole();if(S)render();alert("Welcome "+adminRole.value)}
 </script></body></html>
