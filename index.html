@@ -104,6 +104,8 @@ background:linear-gradient(90deg,rgba(43,43,228,.82) 0%,rgba(43,43,228,.55) 58%,
 .dots{text-align:center;padding:10px;background:#fff}
 .dot,.hdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#ccc;margin:0 4px;cursor:pointer}
 .dot.active,.hdot.active{background:#ff2e88}
+.meterRow{margin:10px 0}.meterBar{height:16px;background:#e6eef7;border-radius:20px;overflow:hidden}
+.meterFill{height:100%;border-radius:20px}
 @media(min-width:601px) and (max-width:999px){
  body{padding-top:295px}
  header h1{font-size:23px}#tourneyLogo{width:68px;height:68px}
@@ -174,7 +176,7 @@ background:linear-gradient(90deg,rgba(43,43,228,.82) 0%,rgba(43,43,228,.55) 58%,
 <div id="stats" class="page"><div id="scorerBox"></div><div id="assistBox"></div><div id="motmBox"></div><div id="cleanBox"></div><div id="cardBox"></div></div>
 <div id="vote" class="page"><div class="box"><h3>🔮 Predict Score</h3><select id="voteMatch"></select><input id="predHome" type="number" placeholder="Home goals"><input id="predAway" type="number" placeholder="Away goals">
 <button class="btn" onclick="predict()">Predict</button><div id="predBox"></div></div>
-<div class="box"><h3>⭐ Vote MOTM</h3><select id="momVote"></select><button class="btn btn-blue" onclick="voteMom()">Vote MOTM</button><div id="momBox"></div></div></div>
+<div id="box" class="box"><h3>⭐ Vote MOTM</h3><select id="momVote"></select><button class="btn btn-blue" onclick="voteMom()">Vote MOTM</button><div id="momBox"></div></div></div>
 <div id="awards" class="page"><div id="awardBox"></div></div>
 <div id="gallery" class="page"><div class="gallery" id="galleryBox"></div></div>
 
@@ -183,13 +185,14 @@ background:linear-gradient(90deg,rgba(43,43,228,.82) 0%,rgba(43,43,228,.55) 58%,
 <div id="panel" style="display:none">
 <div class="box" style="display:flex;justify-content:space-between"><b id="whoBox"></b><button class="btn btn-red" onclick="logout()">LOGOUT</button></div>
 <div class="box"><h3>0. Backup / Archive Season</h3>
+<div id="storageMeter">⏳ Calculating size...</div>
 <input id="seasonYear" type="number" value="2027" placeholder="Season year e.g. 2027">
 <button class="btn btn-green" onclick="exportBackup()">⬇️ Export Backup JSON</button>
 <input id="importFile" type="file" accept=".json,application/json">
 <button class="btn btn-blue" onclick="importBackup()">⬆️ Import Backup JSON</button>
 <button class="btn" onclick="archiveSeason()">🏆 Archive This Season</button>
 <button class="btn btn-blue" onclick="carryForward()">➡️ Carry Teams/Players to Next Season</button>
-<p>Export before DRAW. Archive at end of season, then Carry Forward or DRAW new season. Archive viewing is read-only.</p></div>
+<p>Green under 600 KB, yellow 600-800 KB, red over 800 KB. Limit 1024 KB per document.</p></div>
 <div class="box"><h3>1. Draw</h3><input id="tourneyLogoFile" type="file" accept="image/*"><button class="btn btn-blue" onclick="saveTourneyLogo()">Cup Logo</button>
 <textarea id="teamsInput" rows="8"></textarea><input id="start" type="date" value="2027-12-20"><input id="venue" value="Ruborogota Playground">
 <select id="perDay"><option value="2">2/day</option><option value="1">1/day</option></select>
@@ -258,7 +261,8 @@ db.collection("cup").doc("votes").onSnapshot(d=>{
  if(sig==voteSig)return;voteSig=sig;liveVotes=next;
  if(!viewingArchive){votes=next;if(S&&S.matches.length>=16)renderVotes()}});
 db.collection("cupArchive").onSnapshot(q=>{
- archiveList=[];q.forEach(d=>{let x=d.data();archiveList.push({year:d.id,champion:x.champion||"",archivedAt:x.archivedAt||0})});
+ archiveList=[];q.forEach(d=>{if(!/^\d{4}$/.test(d.id))return;
+  let x=d.data();archiveList.push({year:d.id,champion:x.champion||"",archivedAt:x.archivedAt||0})});
  archiveList.sort((a,b)=>b.year-a.year);
  let cur=seasonSelect.value;
  seasonSelect.innerHTML='<option value="live">Live</option>'+
@@ -298,11 +302,44 @@ async function changeSeason(v){
   votes=liveVotes;dataSig="";photoSig="";merge();return}
  try{let d=await db.collection("cupArchive").doc(String(v)).get();
   if(!d.exists)return alert("Archive not found");
-  let x=d.data();viewingArchive=String(v);
+  let x=d.data(),matches=x.matches||[];
+  if(!matches.length){
+   let md=await db.collection("cupArchive").doc(String(v)+"-matches").get();
+   if(md.exists)matches=md.data().matches||[]}
+  viewingArchive=String(v);
   archiveNote.innerText="📜 Read-only archive";seasonTitle.innerText=v;
   votes=x.votes||{};photoSig="";
-  setS({...x.main,matches:x.matches||[]});render();showPage("home")}
+  setS({...x.main,matches});render();showPage("home")}
  catch(e){alert(e.message)}}
+function kbOf(x){return Math.round(new Blob([JSON.stringify(x||{})]).size/1024)}
+function meterRow(label,kb){
+ let color=kb<600?"#00b894":kb<=800?"#ffb347":"#ff2e88";
+ let icon=kb<600?"🟢":kb<=800?"🟡":"🔴";
+ let pct=Math.min(100,Math.round(kb/1024*100));
+ return `<div class="meterRow"><b>${icon} ${label}: ${kb} KB / 1024 KB (${pct}%)</b>
+ <div class="meterBar"><div class="meterFill" style="width:${pct}%;background:${color}"></div></div></div>`}
+function renderStorageMeter(){
+ if(!S||!storageMeter)return;
+ let main={...S};delete main.matches;
+ let liveMain=kbOf(main);
+ let biggestMatch=Math.max(0,...S.matches.map(m=>kbOf(m)));
+ let archiveMain=kbOf({year:S.seasonYear||"2027",champion:"",main,votes});
+ let archiveMatches=kbOf({matches:S.matches});
+ let photos=0,playerPhotos=0;
+ Object.values(S.info||{}).forEach(info=>{
+  if(info.logo)photos++;if(info.coachPhoto)photos++;if(info.managerPhoto)photos++;
+  photos+=(info.photos||[]).length});
+ photos+=(S.gallery||[]).length;
+ Object.values(S.players||{}).flat().forEach(p=>{if(parsePlayer(p).photo)playerPhotos++});
+ storageMeter.innerHTML=
+  meterRow("Live main cup/main",liveMain)+
+  meterRow("Archive main cupArchive/year",archiveMain)+
+  meterRow("Archive matches cupArchive/year-matches",archiveMatches)+
+  `<p>Biggest live match doc: <b>${biggestMatch} KB</b> | Votes: <b>${kbOf(votes)} KB</b></p>
+  <p>Photos: team/gallery/officials <b>${photos}</b>, player photos <b>${playerPhotos}</b></p>
+  ${liveMain>800?'<p style="color:#c2183f"><b>🔴 Stop adding photos, delete gallery/team photos first.</b></p>'
+  :liveMain>600?'<p style="color:#b26a00"><b>🟡 Careful, few photos left.</b></p>'
+  :'<p style="color:#087a2e"><b>🟢 Safe to add photos.</b></p>'}`}
 function exportBackup(){
  if(!S)return alert("No data loaded");
  let year=seasonYear.value||S.seasonYear||"2027";
@@ -327,14 +364,17 @@ async function archiveSeason(){
  if(!S)return alert("No data loaded");
  let year=String(seasonYear.value||S.seasonYear||"").trim();
  if(!/^\d{4}$/.test(year))return alert("Enter season year e.g. 2027");
- if(!confirm("Archive "+year+"? Live data stays, archive is read-only copy."))return;
  let main={...S,seasonYear:year};delete main.matches;
- try{await db.collection("cupArchive").doc(year).set({
-  year,champion:winner(S.matches[15])||"",archivedAt:Date.now(),
-  main,matches:S.matches,votes});
+ if(kbOf(main)>950)return alert("🔴 Main data "+kbOf(main)+" KB too large, delete photos first");
+ if(!confirm("Archive "+year+"? Split archive: main + matches separate documents."))return;
+ try{
+  await db.collection("cupArchive").doc(year).set({
+   year,champion:winner(S.matches[15])||"",archivedAt:Date.now(),main,votes});
+  await db.collection("cupArchive").doc(year+"-matches").set({
+   year,matches:S.matches});
   S.seasonYear=year;await save();
-  alert("🏆 "+year+" archived. Fans can select it in Season menu.")}
- catch(e){alert("Archive failed, maybe photos too many / document too large: "+e.message)}}
+  alert("🏆 "+year+" archived split. Fans can select it in Season menu.")}
+ catch(e){alert("Archive failed: "+e.message)}}
 async function carryForward(){
  if(viewingArchive)return alert("Switch to Live season first");
  if(!S||S.A.length!=4||S.B.length!=4)return alert("Need current 8 teams first");
@@ -380,10 +420,12 @@ function findPlayerTeam(n){for(let t in S.players)if((S.players[t]||[]).map(pars
 function playerKey(t,n){return t+"|"+String(n).toLowerCase()}
 async function save(i){
  if(viewingArchive)return alert("Archive is read-only, switch to Live");
+ let main={...S};delete main.matches;
+ if(i===undefined&&kbOf(main)>950)
+  return alert("🔴 Save blocked: main data "+kbOf(main)+" KB over safe limit. Delete gallery/team photos first.");
  let batch=db.batch();
  if(i!==undefined)batch.set(db.collection("cupMatches").doc(String(i)),S.matches[i]);
- else{let main={...S};delete main.matches;
-  batch.set(db.collection("cup").doc("main"),main);
+ else{batch.set(db.collection("cup").doc("main"),main);
   S.matches.forEach((m,j)=>batch.set(db.collection("cupMatches").doc(String(j)),m))}
  render();
  if(!navigator.onLine)alert("💾 Saved on phone, will sync when internet returns");
@@ -927,6 +969,7 @@ function feesHTML(all){
  <td><b>${(f.total||0)-(f.paid||0)}</b></td></tr>`}).join("")}</table></div>`}
 function renderAdmin(all){
  if(panel.style.display!="block"||viewingArchive){adminMatches.innerHTML="";statEditor.innerHTML="";return}
+ renderStorageMeter();
  if(adminTyping())return;
  let old=pTeam.value,oldFee=feeTeam.value,oldProfile=profilePlayer.value;
  pTeam.innerHTML=feeTeam.innerHTML=all.map(t=>`<option>${esc(t)}</option>`).join("");
@@ -1024,12 +1067,12 @@ function upd(i){let m=S.matches[i],g=id=>document.getElementById(id+i).value,ns=
  formationHome:g("fh"),formationAway:g("fa"),
  lineupHome:lh.join("\n"),lineupAway:la.join("\n"),mom:g("mom")});
  document.activeElement.blur();save(i);alert("✅")}
-function upload(file){return new Promise(r=>{if(!file)return r("");
+function upload(file,maxW=500,quality=.55){return new Promise(r=>{if(!file)return r("");
  let img=new Image(),reader=new FileReader();reader.onload=e=>img.src=e.target.result;img.onerror=()=>r("");
- img.onload=()=>{let c=document.createElement("canvas"),sc=Math.min(1,500/img.width);
+ img.onload=()=>{let c=document.createElement("canvas"),sc=Math.min(1,maxW/img.width);
  c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
- r(c.toDataURL("image/jpeg",.55))};reader.readAsDataURL(file)})}
-async function saveTourneyLogo(){let img=await upload(tourneyLogoFile.files[0]);if(img){S.tourneyLogo=img;save()}}
+ r(c.toDataURL("image/jpeg",quality))};reader.readAsDataURL(file)})}
+async function saveTourneyLogo(){let img=await upload(tourneyLogoFile.files[0],300,.6);if(img){S.tourneyLogo=img;save()}}
 function renderTeamPhotoAdmin(){let photos=(S.info[pTeam.value]||{}).photos||[];
  teamPhotoAdmin.innerHTML=photos.map((p,i)=>`<p><img src="${esc(p.img)}" style="width:55px;height:55px;object-fit:cover">
  <button class="btn btn-red btn-small" onclick="deleteTeamPhoto(${i})">Delete</button></p>`).join("")}
@@ -1045,16 +1088,16 @@ function loadPlayerProfile(){let info=S.playerInfo[playerKey(pTeam.value,profile
  plAge.value=info.age||"";plDob.value=info.dob||"";plHeight.value=info.height||"";
  plFoot.value=info.foot||"";plFormer.value=info.former||"";plHistory.value=info.history||""}
 async function savePlayerProfile(){let name=profilePlayer.value;if(!name)return;
- let img=await upload(playerPhotoFile.files[0]);
+ let img=await upload(playerPhotoFile.files[0],300,.5);
  if(img)S.players[pTeam.value]=S.players[pTeam.value].map(p=>{let x=parsePlayer(p);
  return x.name==name?`${x.num} | ${x.name} | ${x.pos} | ${img}`:p});
  S.playerInfo[playerKey(pTeam.value,name)]={age:plAge.value,dob:plDob.value,height:plHeight.value,
  foot:plFoot.value,former:plFormer.value,history:plHistory.value};
  document.activeElement.blur();await save();alert("👤 Saved")}
 async function saveTeam(){let old=S.info[pTeam.value]||{};
- let logo=await upload(logoFile.files[0])||old.logo||"",
- coachPhoto=await upload(coachFile.files[0])||old.coachPhoto||"",
- managerPhoto=await upload(managerFile.files[0])||old.managerPhoto||"";
+ let logo=await upload(logoFile.files[0],300,.6)||old.logo||"",
+ coachPhoto=await upload(coachFile.files[0],300,.5)||old.coachPhoto||"",
+ managerPhoto=await upload(managerFile.files[0],300,.5)||old.managerPhoto||"";
  let oldP={};(S.players[pTeam.value]||[]).forEach(p=>{let x=parsePlayer(p);oldP[x.name.toLowerCase()]=x.photo});
  S.players[pTeam.value]=pPlayers.value.split("\n").filter(Boolean).map(line=>{let x=parsePlayer(line);
  return `${x.num} | ${x.name} | ${x.pos} | ${x.photo||oldP[x.name.toLowerCase()]||""}`});
@@ -1062,13 +1105,13 @@ async function saveTeam(){let old=S.info[pTeam.value]||{};
  captain:parsePlayer(pCaptain.value).name,manager:pManager.value,managerPhoto,managerHistory:pManagerHistory.value,
  management:pManagement.value,sponsor:pSponsor.value,history:pHistory.value,photos:old.photos||[]};
  document.activeElement.blur();await save();loadTeamForm();alert("✅ Saved")}
-async function addTeamPhoto(){let img=await upload(teamPhotoFile.files[0]);if(!img)return;
+async function addTeamPhoto(){let img=await upload(teamPhotoFile.files[0],500,.55);if(!img)return;
  let info=S.info[pTeam.value]=S.info[pTeam.value]||{};info.photos=info.photos||[];
  info.photos.unshift({img,cap:teamPhotoCap.value});document.activeElement.blur();await save();loadTeamForm()}
 async function deleteTeamPhoto(i){S.info[pTeam.value].photos.splice(i,1);await save();loadTeamForm()}
 function saveFee(){S.fees[feeTeam.value]={paid:+feePaid.value,total:+feeTotal.value};document.activeElement.blur();save()}
 function addNews(){S.news.unshift({title:nTitle.value,text:nText.value});document.activeElement.blur();save()}
-async function addGallery(){let img=await upload(galleryFile.files[0]);if(img){S.gallery.unshift({img,cap:gCap.value});document.activeElement.blur();save()}}
+async function addGallery(){let img=await upload(galleryFile.files[0],500,.55);if(img){S.gallery.unshift({img,cap:gCap.value});document.activeElement.blur();save()}}
 function logout(){firebase.auth().signOut();sessionStorage.clear();location.reload()}
 async function login(){const emails={"Super Admin":"kiizaisaac886@gmail.com","Match Reporter":"k.iizaisaac886@gmail.com","Referee":"ki.izaisaac886@gmail.com","Treasurer":"kii.zaisaac886@gmail.com"};
  try{await firebase.auth().signInWithEmailAndPassword(emails[adminRole.value],pass.value)}catch(e){return alert(e.message)}
