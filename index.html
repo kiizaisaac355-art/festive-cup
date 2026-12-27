@@ -100,6 +100,10 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 .slidePrev{left:14px}.slideNext{right:14px}.dots{text-align:center;padding:10px;background:#fff}
 .dot,.hdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#ccc;margin:0 4px;cursor:pointer}
 .dot.active,.hdot.active{background:#ff2e88}.meterRow{margin:10px 0}
+.sponsorGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.sponsorCard{background:#fff;border-radius:18px;padding:16px;text-align:center;border-top:6px solid #ffb347;box-shadow:0 8px 22px #2b2be422}
+.sponsorCard img{width:90px;height:90px;border-radius:50%;object-fit:cover;cursor:pointer}
+.sponsorCard h3{margin:10px 0 4px;color:#2b2be4}
 .meterBar{height:16px;background:#e6eef7;border-radius:20px;overflow:hidden}.meterFill{height:100%;border-radius:20px}
 @media(min-width:601px) and (max-width:999px){body{padding-top:295px}header h1{font-size:23px}header p{font-size:23px}#tourneyLogo{width:68px;height:68px}nav button{font-size:12px}.page{padding:14px}.hslide img{height:300px}.slide img{height:290px}.heroOverlay{width:62%;padding:22px 16px 50px 22px}.heroOverlay h2{font-size:34px}.heroOverlay small{font-size:11px}.title{font-size:24px}body{font-size:15px}.matchCard{width:560px}.bigScore{font-size:44px}}
 @media(max-width:600px){body{font-size:14px;padding-top:245px}header{padding:9px 11px;gap:9px}header h1{font-size:16px}header p{font-size:14px}#tourneyLogo{width:50px;height:50px;border-width:3px}nav{gap:4px;padding:8px}nav button{font-size:9px;padding:9px 1px;border-radius:9px;min-height:40px}#netStatus{font-size:11px;padding:4px}#seasonBar{font-size:12px;padding:4px}#seasonBar select{padding:5px 8px;font-size:12px}.page{padding:10px}.hslide img{height:240px}.slide img{height:215px}.heroOverlay{width:86%;padding:16px 14px 48px 16px;gap:7px;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.15) 70%,transparent)}.heroOverlay h2{font-size:25px}.heroOverlay small{font-size:9px;letter-spacing:1px;max-width:280px}.heroOverlay .btn{padding:9px 18px;font-size:12px;min-height:38px}.slideBtn{bottom:46px;width:36px;height:36px}.slide p{font-size:13px;padding:28px 10px 9px}.hslide p{font-size:11px;padding:30px 56px 10px 12px}.title{font-size:19px;margin:20px 0 6px}.box,.card{padding:13px;border-radius:16px}.count{font-size:25px}th,td{font-size:12.5px;padding:8px 5px}.btn{font-size:13px;padding:10px 14px;min-height:42px}input,select,textarea{font-size:14px;padding:10px}.bigScore{font-size:32px}.teamSide h3{font-size:14px}.teamSide img{width:52px;height:52px}.teamHero{padding:15px}.teamHero img{width:68px;height:68px}.teamHero h2{font-size:20px}.float{font-size:13px;padding:10px 12px;right:10px;bottom:10px}.gallery-item img{height:130px}table{min-width:700px}.statTable,.fixTable,.teamTable{min-width:0}}
@@ -114,6 +118,7 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 <div class="box"><label>🔍 Search Team / Player</label><input id="searchBox" oninput="searchAll()" placeholder="Type name"><div id="searchResult"></div></div>
 <div class="box" style="text-align:center"><div class="count" id="countdown">Loading...</div><p id="nextInfo"></p></div>
 <h2 class="title">🔴 Live / Next</h2><div id="liveBox"></div><h2 class="title">📊 Live Table</h2><div id="homeTable"></div>
+<h2 class="title">🤝 Our Sponsors</h2><div id="sponsorBox"></div>
 <h2 class="title">📢 News</h2><div id="newsBox"></div></div>
 <div id="teams" class="page"><div id="teamsBox"></div><div id="teamDetail"></div><div id="staffDetail"></div><div id="playerDetail"></div></div>
 <div id="fixtures" class="page"><div id="fixBox"></div></div>
@@ -199,9 +204,16 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 <label>Best Coach</label><input id="awCoach" placeholder="Coach name">
 <label>Best Captain</label><input id="awCaptain" placeholder="Captain name">
 <button class="btn" onclick="saveAwards()">Save Awards</button></div>
-<div class="box"><h3>8. Deployment / Testing</h3>
+<div class="box"><h3>8. Sponsors / Advertising Dashboard</h3>
+<div id="sponsorAdmin"></div>
+<button class="btn btn-blue" onclick="saveSponsors()">Save 5 Sponsors</button>
+<label>Dashboard Date</label><input id="analyticsDate" type="date">
+<button class="btn btn-green" onclick="loadSponsorDashboard()">📊 Load Sponsor Dashboard</button>
+<div id="sponsorDashboard"><p>Select date and load dashboard. Unique phone counted once per day, refresh does not recount.</p></div></div>
+<div class="box"><h3>9. Deployment / Testing</h3>
 <p>Super Admin email kiiz.aisaac886@gmail.com must match Firebase Auth user and Rules isSuper().</p>
-<p>True Save: Saved alert appears only after Firebase confirms. Offline shows Saved on phone only.</p></div>
+<p>True Save: Saved alert appears only after Firebase confirms. Offline shows Saved on phone only.</p>
+<p>Sponsor analytics rules must be published, dashboard read isSuper() only.</p></div>
 </div></div>
 <a class="float" href="https://wa.me/256706594216">💬 WhatsApp</a>
 <script>
@@ -252,7 +264,7 @@ function fillMatches(base){const KO=[["Semi-Final 1","Winner A","Runner B","2:00
  for(let i=0;i<16;i++)if(!base[i]){let k=KO[i-12]||["Group","TBD","TBD","2:00 PM"];
  base[i]=normalize({stage:k[0],home:k[1],away:k[2],time:k[3],venue:"Ruborogota Playground",stats:defaultStats()})}return base}
 function setS(next){S=next;S.A=S.A||[];S.B=S.B||[];S.players=S.players||{};S.info=S.info||{};S.playerInfo=S.playerInfo||{};
- S.fees=S.fees||{};S.feeStatus=S.feeStatus||{};S.news=S.news||[];S.gallery=S.gallery||[];S.awards=S.awards||{};
+ S.fees=S.fees||{};S.feeStatus=S.feeStatus||{};S.news=S.news||[];S.gallery=S.gallery||[];S.awards=S.awards||{};S.sponsors=S.sponsors||[];
  S.matches=fillMatches((S.matches||[]).map(normalize))}
 function merge(){if(!mainData||!matchesLoaded||viewingArchive)return;
  let base=(mainData.matches||[]).map(normalize);Object.keys(matchDocs).forEach(k=>base[+k]=normalize(matchDocs[k]));
@@ -309,7 +321,8 @@ async function carryForward(){if(viewingArchive)return alert("Switch Live first"
 const pages=[["home","HOME"],["teams","TEAMS"],["fixtures","FIXTURES"],["table","TABLE"],["knockout","BRACKET"],["stats","STATS"],["vote","VOTE"],["awards","AWARDS"],["gallery","GALLERY"]];
 nav.innerHTML=pages.map((p,i)=>`<button class="${i==0?'active':''}" onclick="showPage('${p[0]}',this)">${p[1]}</button>`).join("");netBanner();fitTop();
 function showPage(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');
- document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');scrollTo(0,0);fitTop()}
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');scrollTo(0,0);fitTop();
+ if(typeof trackPage=="function")trackPage(id);if(id=="home"&&typeof trackSponsorImpressions=="function")trackSponsorImpressions()}
 function openAdmin(){showPage("admin");if(sessionStorage.admin=="1"){loginBox.style.display="none";panel.style.display="block";if(S){render();loadTeamForm();loadFinance()}}}
 let taps=0,timer;document.querySelector("header").onclick=e=>{if(e.target.classList.contains("adminDot")||e.target.id=="tourneyLogo")return;
  taps++;clearTimeout(timer);timer=setTimeout(()=>taps=0,2000);if(taps>=3)openAdmin()};
@@ -355,7 +368,7 @@ async function buildAll(){if(viewingArchive)return alert("Archive read-only");
  m.date=d.toDateString();m.time=i%2?"4:00 PM":"2:00 PM";m.iso=d.toISOString().slice(0,10)+(i%2?"T16:00":"T14:00")});
  o.push(blank("Semi-Final 1","Winner A","Runner B","","2:00 PM",""),blank("Semi-Final 2","Winner B","Runner A","","4:00 PM",""),
  blank("3rd Place","Loser SF1","Loser SF2","","2:00 PM",""),blank("🏆 FINAL","Winner SF1","Winner SF2","","4:00 PM",""));
- S={seasonYear:seasonYear.value||"2027",A,B,matches:o,players:{},info:{},playerInfo:{},fees:{},feeStatus:{},news:[],gallery:[],awards:{},tourneyLogo:S?S.tourneyLogo||"":""};
+ S={seasonYear:seasonYear.value||"2027",A,B,matches:o,players:{},info:{},playerInfo:{},fees:{},feeStatus:{},news:[],gallery:[],awards:{},sponsors:S?S.sponsors||[]:[],tourneyLogo:S?S.tourneyLogo||"":""};
  dataSig="";try{let ok=await save();logAudit("DRAW",A.concat(B).join(","));alert(ok?"🎲 Draw saved and confirmed by Firebase":"💾 Draw saved on phone only, waiting sync")}catch(e){}}
 function clearMatch(m){Object.assign(m,{status:"Upcoming",hg:"",ag:"",htHome:"",htAway:"",hp:"",ap:"",startedAt:"",scorers:"",assists:"",yellow:"",red:"",mom:"",events:"",subs:"",stats:defaultStats()})}
 async function resetAllMatches(){if(confirm("RESET ALL?")){S.matches.forEach(clearMatch);
@@ -768,9 +781,97 @@ async function saveFee(){let team=feeTeam.value,paid=+feePaid.value||0,total=+fe
  document.activeElement.blur();let ok=await save();logAudit("FEE",team+" "+paid+"/"+total);
  alert(ok?"🔒 Private fee saved and confirmed by Firebase":"💾 Fee saved on phone only, waiting sync")}
  catch(e){alert("❌ Fee NOT saved: "+e.message)}}
+const SAMPLE_SPONSORS=[
+ {name:"Ruborogota Traders Association",business:"General Trade",phone:"0700000001",link:"",logo:""},
+ {name:"RGT Mobile Money Services",business:"Mobile Money and Airtime",phone:"0700000002",link:"",logo:""},
+ {name:"Lions Agro Supplies",business:"Seeds, Fertilizer and Farm Inputs",phone:"0700000003",link:"",logo:""},
+ {name:"Star General Merchandise",business:"Household Goods and Groceries",phone:"0700000004",link:"",logo:""},
+ {name:"Firefire Sounds and Events",business:"Music, Tents and Events",phone:"0700000005",link:"",logo:""}];
+function sponsorsList(){
+ if(!S.sponsors||S.sponsors.length<5)S.sponsors=SAMPLE_SPONSORS.map((x,i)=>({...x,...((S.sponsors||[])[i]||{})}));
+ return S.sponsors.slice(0,5)}
+function kampalaDate(){
+ return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Kampala",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+function deviceId(){
+ let id=localStorage.getItem("rccDeviceId");
+ if(!id){id="d"+Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+ localStorage.setItem("rccDeviceId",id)}return id}
+function trackOnce(collection,key,data){
+ let localKey="tracked_"+collection+"_"+key;
+ if(localStorage.getItem(localKey))return;
+ localStorage.setItem(localKey,"1");
+ db.collection(collection).doc(key).set({...data,date:kampalaDate(),deviceId:deviceId(),
+ createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})}
+function trackVisitor(){let d=kampalaDate();trackOnce("analyticsVisitors",d+"_"+deviceId(),{})}
+function trackPage(page){let d=kampalaDate();trackOnce("analyticsPages",d+"_"+deviceId()+"_"+page,{page})}
+function trackSponsorImpressions(){
+ if(!document.getElementById("home").classList.contains("active"))return;
+ let d=kampalaDate();
+ sponsorsList().forEach((s,i)=>trackOnce("sponsorImpressions",d+"_"+deviceId()+"_s"+i,{sponsor:String(i)}))}
+function sponsorClick(i){
+ let s=sponsorsList()[i],d=kampalaDate();
+ trackOnce("sponsorClicks",d+"_"+deviceId()+"_s"+i,{sponsor:String(i)});
+ let phone=String(s.phone||"").replace(/\D/g,"");
+ if(phone.startsWith("0"))phone="256"+phone.slice(1);
+ window.open(s.link||("https://wa.me/"+phone),"_blank")}
+function renderSponsors(){
+ if(!sponsorBox)return;
+ sponsorBox.innerHTML=`<div class="sponsorGrid">${sponsorsList().map((s,i)=>`
+ <div class="sponsorCard">${s.logo?`<img src="${esc(s.logo)}" onclick="openPhoto(this.src,'${esc(s.name)}')">`:"🤝"}
+ <h3>${esc(s.name)}</h3><p>${esc(s.business||"")}</p><p><b>${esc(s.phone||"")}</b></p>
+ <button class="btn btn-green btn-small" onclick="sponsorClick(${i})">💬 Contact Sponsor</button></div>`).join("")}</div>`;
+ trackVisitor();trackPage("home");trackSponsorImpressions()}
+function renderSponsorAdmin(){
+ if(!sponsorAdmin||sponsorAdmin.dataset.built)return;
+ sponsorAdmin.dataset.built="1";
+ if(!analyticsDate.value)analyticsDate.value=kampalaDate();
+ sponsorAdmin.innerHTML=sponsorsList().map((s,i)=>`
+ <div class="box"><h4>Sponsor ${i+1}</h4>
+ <label>Sponsor / Business Name</label><input id="spName${i}" value="${esc(s.name)}">
+ <label>Business Type</label><input id="spBusiness${i}" value="${esc(s.business||"")}">
+ <label>Phone / WhatsApp</label><input id="spPhone${i}" value="${esc(s.phone||"")}">
+ <label>Website / Facebook Link</label><input id="spLink${i}" value="${esc(s.link||"")}">
+ <label>Sponsor Logo Photo</label><input id="spLogo${i}" type="file" accept="image/*"></div>`).join("")}
+async function saveSponsors(){
+ let old=sponsorsList(),next=[];
+ for(let i=0;i<5;i++){
+  let logo=await upload(document.getElementById("spLogo"+i).files[0],300,.6)||old[i].logo||"";
+  next.push({name:document.getElementById("spName"+i).value,
+   business:document.getElementById("spBusiness"+i).value,
+   phone:document.getElementById("spPhone"+i).value,
+   link:document.getElementById("spLink"+i).value,logo})}
+ S.sponsors=next;document.activeElement.blur();
+ try{let ok=await save();logAudit("SPONSORS",next.map(s=>s.name).join(","));
+ alert(ok?"🤝 Sponsors saved and confirmed by Firebase":"💾 Sponsors saved on phone only, waiting sync")}
+ catch(e){}}
+async function loadSponsorDashboard(){
+ let date=analyticsDate.value||kampalaDate();
+ sponsorDashboard.innerHTML="⏳ Loading dashboard...";
+ try{
+  let [visitors,pages,impressions,clicks]=await Promise.all([
+   db.collection("analyticsVisitors").where("date","==",date).get(),
+   db.collection("analyticsPages").where("date","==",date).get(),
+   db.collection("sponsorImpressions").where("date","==",date).get(),
+   db.collection("sponsorClicks").where("date","==",date).get()]);
+  let pageCounts={},seen=[0,0,0,0,0],clicked=[0,0,0,0,0];
+  pages.forEach(d=>{let p=d.data().page;pageCounts[p]=(pageCounts[p]||0)+1});
+  impressions.forEach(d=>{let i=+d.data().sponsor;if(seen[i]!==undefined)seen[i]++});
+  clicks.forEach(d=>{let i=+d.data().sponsor;if(clicked[i]!==undefined)clicked[i]++});
+  sponsorDashboard.innerHTML=`
+  <h3>📊 ${esc(date)}</h3>
+  <p><b>Unique phones visited: ${visitors.size}</b></p>
+  <h4>Unique phones per page</h4>
+  ${Object.entries(pageCounts).sort((a,b)=>b[1]-a[1]).map(x=>`<p>${esc(x[0])}: <b>${x[1]}</b></p>`).join("")||"<p>No page data</p>"}
+  <h4>Sponsor advertising</h4>
+  <div class="tableWrap"><table class="teamTable">
+  <tr><th>Sponsor</th><th>Seen by phones</th><th>Clicked by phones</th><th>Click rate</th></tr>
+  ${sponsorsList().map((s,i)=>`<tr><td><b>${esc(s.name)}</b><br>${esc(s.business||"")}</td>
+  <td>${seen[i]}</td><td>${clicked[i]}</td><td>${seen[i]?Math.round(clicked[i]/seen[i]*100):0}%</td></tr>`).join("")}
+  </table></div>`;
+ }catch(e){sponsorDashboard.innerHTML="❌ Dashboard not loaded: "+esc(e.message)}}
 function renderAdmin(all){
  if(panel.style.display!="block"||viewingArchive){adminMatches.innerHTML="";statEditor.innerHTML="";return}
- renderStorageMeter();if(adminTyping())return;
+ renderStorageMeter();renderSponsorAdmin();if(adminTyping())return;
  let old=pTeam.value,oldFee=feeTeam.value,oldProfile=profilePlayer.value;
  pTeam.innerHTML=feeTeam.innerHTML=all.map(t=>`<option>${esc(t)}</option>`).join("");
  if(all.includes(old))pTeam.value=old;if(all.includes(oldFee))feeTeam.value=oldFee;
@@ -834,7 +935,7 @@ function render(){uid=0;fitTop();if(!S)return;
  if(oldVote)voteMatch.value=oldVote;
  momVote.innerHTML=Object.entries(S.players).flatMap(([t,ps])=>ps.map(p=>`<option value="${esc(parsePlayer(p).name)}">${esc(parsePlayer(p).name)} (${esc(t)})</option>`)).join("");
  if([...momVote.options].some(o=>o.value==oldMom))momVote.value=oldMom;
- renderVotes();renderAdmin(all);tickClocks();fitTop()}
+ renderVotes();renderSponsors();renderAdmin(all);tickClocks();fitTop()}
 async function upd(i){let m=S.matches[i],g=id=>document.getElementById(id+i).value,ns=g("st");
  let lh=Array.from({length:11},(_,n)=>document.getElementById(`lh${i}_${n}`).value).filter(Boolean);
  let la=Array.from({length:11},(_,n)=>document.getElementById(`la${i}_${n}`).value).filter(Boolean);
@@ -890,7 +991,7 @@ async function saveTeam(){let old=S.info[pTeam.value]||{};
  captain:parsePlayer(pCaptain.value).name,manager:pManager.value,managerPhoto,managerHistory:pManagerHistory.value,
  management:pManagement.value,sponsor:pSponsor.value,history:pHistory.value,photos:old.photos||[]};
  document.activeElement.blur();
- try{let ok=await save();logAudit("TEAM",pTeam.value);
+ try{let ok=awaitsave();logAudit("TEAM",pTeam.value);
  alert(ok?"✅ Team saved and confirmed by Firebase":"💾 Team saved on phone only, waiting sync");
  if(ok)loadTeamForm()}catch(e){}}
 async function addTeamPhoto(){let img=await upload(teamPhotoFile.files[0],500,.55);if(!img)return;
