@@ -862,7 +862,7 @@ function addNews(){S.news.unshift({title:nTitle.value,text:nText.value});documen
 async function addGallery(){let img=await upload(galleryFile.files[0],500,.55);
  if(img){S.gallery.unshift({img,cap:gCap.value});document.activeElement.blur();save();logAudit("GALLERY",gCap.value)}}
 function logout(){firebase.auth().signOut();sessionStorage.clear();location.reload()}
-async function login(){const emails={"Super Admin":"kiizaisaac886@gmail.com","Match Reporter":"k.iizaisaac886@gmail.com","Referee":"ki.izaisaac886@gmail.com","Treasurer":"kii.zaisaac886@gmail.com"};
+async function login(){const emails={"Super Admin":"kiiz.aisaac886@gmail.com","Match Reporter":"k.iizaisaac886@gmail.com","Referee":"ki.izaisaac886@gmail.com","Treasurer":"kii.zaisaac886@gmail.com"};
  try{await firebase.auth().signInWithEmailAndPassword(emails[adminRole.value],pass.value)}catch(e){return alert(e.message)}
  sessionStorage.admin="1";sessionStorage.adminName=adminName.value;sessionStorage.role=adminRole.value;
  loginBox.style.display="none";panel.style.display="block";whoBox.innerText=adminName.value;
