@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kiizaisaac355-art.github.io/festive-cup/sitemap.xml
