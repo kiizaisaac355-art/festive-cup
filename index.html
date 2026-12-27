@@ -6,7 +6,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
-body{background:#eaf6ff;color:#12002e;padding-top:225px;font-size:16px}
+body{background:#eaf6ff;color:#12002e;padding-top:305px;font-size:16px}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:10px 10px 0}
 header{background:linear-gradient(90deg,#5ee7df,#3a8dff,#2b2be4);color:#fff;border-radius:22px 22px 0 0;padding:16px 20px;display:flex;gap:18px;align-items:center}
 #tourneyLogo{width:92px;height:92px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88;background:#fff;cursor:pointer}
@@ -103,6 +103,7 @@ background:linear-gradient(90deg,rgba(43,43,228,.82) 0%,rgba(43,43,228,.55) 58%,
 .dot,.hdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#ccc;margin:0 4px;cursor:pointer}
 .dot.active,.hdot.active{background:#ff2e88}
 @media(min-width:601px) and (max-width:999px){
+ body{padding-top:255px}
  header h1{font-size:23px}#tourneyLogo{width:68px;height:68px}
  nav button{font-size:12px}.page{padding:14px}
  .hslide img{height:300px}.slide img{height:290px}
@@ -111,7 +112,7 @@ background:linear-gradient(90deg,rgba(43,43,228,.82) 0%,rgba(43,43,228,.55) 58%,
  .title{font-size:24px}body{font-size:15px}
  .matchCard{width:560px}.bigScore{font-size:44px}}
 @media(max-width:600px){
- body{font-size:14px}
+ body{font-size:14px;padding-top:205px}
  header{padding:9px 11px;gap:9px}
  header h1{font-size:16px}header p{font-size:14px}
  #tourneyLogo{width:50px;height:50px;border-width:3px}
@@ -141,6 +142,7 @@ background:linear-gradient(90deg,rgba(43,43,228,.82) 0%,rgba(43,43,228,.55) 58%,
  .gallery-item img{height:130px}
  table{min-width:700px}.statTable,.fixTable,.teamTable{min-width:0}}
 @media(max-width:380px){
+ body{padding-top:195px}
  header h1{font-size:14px}nav button{font-size:8px}
  .heroOverlay h2{font-size:22px}.heroOverlay{width:92%}
  .hslide img{height:220px}.slide img{height:190px}}
@@ -209,7 +211,7 @@ background:linear-gradient(90deg,rgba(43,43,228,.82) 0%,rgba(43,43,228,.55) 58%,
 const firebaseConfig={apiKey:"AIzaSyCSPYnhrbqUUDg6nagMbUUOQQUmlXLfQ-0",authDomain:"ruborogota-cup.firebaseapp.com",projectId:"ruborogota-cup",storageBucket:"ruborogota-cup.firebasestorage.app",messagingSenderId:"746800853235",appId:"1:746800853235:web:3b9c033658e7fe0b7c8786"};
 firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(e=>console.log(e.code));
-let S=null,mainData=null,matchDocs={},votes={},uid=0,mainLoaded=false,matchesLoaded=false,allPhotos=[],koSavedSig="",photoSig="";
+let S=null,mainData=null,matchDocs={},votes={},uid=0,mainLoaded=false,matchesLoaded=false,allPhotos=[],koSavedSig="",photoSig="",dataSig="",voteSig="";
 const SAMPLE_PHOTOS=[
  {img:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=800",cap:"⚽ Sample • Match Day"},
  {img:"https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=800",cap:"🏟️ Sample • Stadium"},
@@ -219,7 +221,7 @@ const SAMPLE_PHOTOS=[
  {img:"https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=800",cap:"🏆 Sample • Trophy"}];
 function fitTop(){let b=document.querySelector(".topbar");if(b)document.body.style.paddingTop=(b.offsetHeight+15)+"px"}
 addEventListener("resize",fitTop);addEventListener("load",fitTop);
-[100,500,1000,2000].forEach(t=>setTimeout(fitTop,t));
+[100,500,1000].forEach(t=>setTimeout(fitTop,t));
 function netBanner(){
  netStatus.innerText=navigator.onLine?"🟢 Online":"🔴 Offline, changes saved on phone, will sync";
  netStatus.style.background=navigator.onLine?"#d9f7df":"#ffe0e6";fitTop()}
@@ -235,15 +237,30 @@ db.collection("cup").doc("main").onSnapshot(d=>{mainLoaded=true;
  e=>netStatus.innerText="⚠️ "+e.message);
 db.collection("cupMatches").onSnapshot(q=>{matchesLoaded=true;matchDocs={};q.forEach(d=>matchDocs[d.id]=d.data());merge()},
  e=>netStatus.innerText="⚠️ "+e.message);
-db.collection("cup").doc("votes").onSnapshot(d=>{votes=d.exists?d.data():{};if(S&&S.matches.length>=16)renderVotes()});
+db.collection("cup").doc("votes").onSnapshot(d=>{
+ let next=d.exists?d.data():{},sig=JSON.stringify(next);
+ if(sig==voteSig)return;voteSig=sig;votes=next;
+ if(S&&S.matches.length>=16)renderVotes()});
 function normalize(m){m=Object.assign({stage:"Match",home:"TBD",away:"TBD",date:"",time:"",iso:"",hg:"",ag:"",htHome:"",htAway:"",hp:"",ap:"",startedAt:"",status:"Upcoming",scorers:"",assists:"",yellow:"",red:"",mom:"",venue:"",events:"",subs:"",lineupHome:"",lineupAway:"",formationHome:"4-3-3",formationAway:"4-3-3",stats:{}},m||{});
  if(m.iso)m.iso=String(m.iso).replace("2026-","2027-");
  if(m.date)m.date=String(m.date).replace("2026","2027");
  return m}
+function defaultStats(){return{shotsHome:0,shotsAway:0,targetHome:0,targetAway:0,cornersHome:0,cornersAway:0,foulsHome:0,foulsAway:0,offsidesHome:0,offsidesAway:0,savesHome:0,savesAway:0,passesHome:0,passesAway:0,passesOkHome:0,passesOkAway:0}}
 function merge(){if(!mainData||!matchesLoaded)return;
  let base=(mainData.matches||[]).map(normalize);
  Object.keys(matchDocs).forEach(k=>{base[+k]=normalize(matchDocs[k])});
- S={...mainData,matches:base};
+ const KO=[["Semi-Final 1","Winner A","Runner B","2:00 PM"],
+ ["Semi-Final 2","Winner B","Runner A","4:00 PM"],
+ ["3rd Place","Loser SF1","Loser SF2","2:00 PM"],
+ ["🏆 FINAL","Winner SF1","Winner SF2","4:00 PM"]];
+ for(let i=0;i<16;i++)if(!base[i]){
+  let k=KO[i-12]||["Group","TBD","TBD","2:00 PM"];
+  base[i]=normalize({stage:k[0],home:k[1],away:k[2],time:k[3],
+  venue:"Ruborogota Playground",stats:defaultStats()})}
+ let next={...mainData,matches:base};
+ let sig=JSON.stringify(next);
+ if(sig==dataSig)return;
+ dataSig=sig;S=next;
  S.A=S.A||[];S.B=S.B||[];S.players=S.players||{};S.info=S.info||{};
  S.playerInfo=S.playerInfo||{};S.fees=S.fees||{};S.news=S.news||[];S.gallery=S.gallery||[];S.awards=S.awards||{};
  try{render()}catch(e){console.log(e);netStatus.innerText="⚠️ "+e.message}}
@@ -278,7 +295,6 @@ async function save(i){
  if(!navigator.onLine)alert("💾 Saved on phone, will sync when internet returns");
  batch.commit().catch(e=>{if(navigator.onLine)alert(e.message)})}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function defaultStats(){return{shotsHome:0,shotsAway:0,targetHome:0,targetAway:0,cornersHome:0,cornersAway:0,foulsHome:0,foulsAway:0,offsidesHome:0,offsidesAway:0,savesHome:0,savesAway:0,passesHome:0,passesAway:0,passesOkHome:0,passesOkAway:0}}
 function blank(stage,home,away,date,time,iso){return normalize({stage,home,away,date,time,iso,venue:venue.value,stats:defaultStats()})}
 function buildAll(){let t=teamsInput.value.split("\n").map(x=>x.trim()).filter(Boolean);if(t.length!=8)return alert("8 teams");
  let A=[],B=[];[[t[0],t[1]],[t[2],t[3]],[t[4],t[5]],[t[6],t[7]]].forEach(p=>{p=shuffle([...p]);A.push(p[0]);B.push(p[1])});
@@ -288,7 +304,7 @@ function buildAll(){let t=teamsInput.value.split("\n").map(x=>x.trim()).filter(B
  m.date=d.toDateString();m.time=i%2?"4:00 PM":"2:00 PM";m.iso=d.toISOString().slice(0,10)+(i%2?"T16:00":"T14:00")});
  o.push(blank("Semi-Final 1","Winner A","Runner B","","2:00 PM",""),blank("Semi-Final 2","Winner B","Runner A","","4:00 PM",""),
  blank("3rd Place","Loser SF1","Loser SF2","","2:00 PM",""),blank("🏆 FINAL","Winner SF1","Winner SF2","","4:00 PM",""));
- S={A,B,matches:o,players:{},info:{},playerInfo:{},fees:{},news:[],gallery:[],awards:{},tourneyLogo:S?S.tourneyLogo||"":""};save()}
+ S={A,B,matches:o,players:{},info:{},playerInfo:{},fees:{},news:[],gallery:[],awards:{},tourneyLogo:S?S.tourneyLogo||"":""};dataSig="";save()}
 function clearMatch(m){Object.assign(m,{status:"Upcoming",hg:"",ag:"",htHome:"",htAway:"",hp:"",ap:"",startedAt:"",scorers:"",assists:"",yellow:"",red:"",mom:"",events:"",subs:"",stats:defaultStats()})}
 async function resetAllMatches(){if(confirm("RESET ALL?")){S.matches.forEach(clearMatch);await save()}}
 function parsePlayer(p){let x=String(p).split("|").map(v=>v.trim());
@@ -331,27 +347,30 @@ function playerMatchStats(name,team){
    if(outName&&outName.toLowerCase()==n)end=Math.min(end,+min)});
   if(start!==null&&start<=end){apps++;mins+=Math.max(0,end-start)}});
  return{apps,mins}}
+let lastCountSig="";
 function tickClocks(){
  document.querySelectorAll(".liveClock").forEach(el=>{
   if(el.dataset.status=="Half Time"){el.innerText="HT 45:00";return}
   if(el.dataset.status!="LIVE")return;
   el.innerText=fmtClock(clockSeconds(+el.dataset.start,el.dataset.ht=="1"),el.dataset.ht=="1")});
  if(!S||S.matches.length<16)return;
- let live=S.matches.find(isLive);
- if(live){countdown.innerHTML="🔴 LIVE "+clockSpan(live);
-  nextInfo.innerHTML=teamLink(live.home)+" <b>"+live.hg+"-"+live.ag+"</b> "+teamLink(live.away);return}
- let upcoming=S.matches.filter(m=>m.status=="Upcoming"&&m.iso)
-  .sort((a,b)=>a.iso.localeCompare(b.iso));
- let n=upcoming.find(m=>new Date(m.iso)>=new Date())||upcoming[0];
- if(!n){countdown.innerText="🏆 Done";nextInfo.innerHTML="";return}
- if(new Date(n.iso)<new Date()){
-  countdown.innerText="⏳ Awaiting Kick Off";
-  nextInfo.innerHTML=teamLink(n.home)+" vs "+teamLink(n.away)
-   +"<br>"+esc(n.date)+" "+esc(n.time);return}
- let d=new Date(n.iso)-new Date();
- countdown.innerText=Math.floor(d/864e5)+"d "+Math.floor(d/36e5)%24+"h "+Math.floor(d/6e4)%60+"m "+Math.floor(d/1e3)%60+"s";
- nextInfo.innerHTML=teamLink(n.home)+" vs "+teamLink(n.away)+"<br>"+esc(n.date)+" "+esc(n.time)}
-setInterval(tickClocks,250);
+ let live=S.matches.find(isLive),html="",info="";
+ if(live){html="🔴 LIVE "+clockSpan(live);
+  info=teamLink(live.home)+" <b>"+live.hg+"-"+live.ag+"</b> "+teamLink(live.away)}
+ else{
+  let upcoming=S.matches.filter(m=>m.status=="Upcoming"&&m.iso)
+   .sort((a,b)=>a.iso.localeCompare(b.iso));
+  let n=upcoming.find(m=>new Date(m.iso)>=new Date())||upcoming[0];
+  if(!n){html="🏆 Done"}
+  else if(new Date(n.iso)<new Date()){
+   html="⏳ Awaiting Kick Off";
+   info=teamLink(n.home)+" vs "+teamLink(n.away)+"<br>"+esc(n.date)+" "+esc(n.time)}
+  else{let d=new Date(n.iso)-new Date();
+   html=Math.floor(d/864e5)+"d "+Math.floor(d/36e5)%24+"h "+Math.floor(d/6e4)%60+"m "+Math.floor(d/1e3)%60+"s";
+   info=teamLink(n.home)+" vs "+teamLink(n.away)+"<br>"+esc(n.date)+" "+esc(n.time)}}
+ let sig=html+"|"+info;
+ if(sig!=lastCountSig){lastCountSig=sig;countdown.innerHTML=html;nextInfo.innerHTML=info}}
+setInterval(tickClocks,1000);
 function lineupCount(t){return String(t||"").split("\n").map(x=>x.trim()).filter(Boolean).length}
 function startMatch(i){let m=S.matches[i];if(m.status=="LIVE")return;
  let h=lineupCount(m.lineupHome),a=lineupCount(m.lineupAway);
@@ -720,7 +739,7 @@ function renderVotes(){
  let preds=Object.entries(votes).filter(x=>x[0].startsWith("pred_")).sort((a,b)=>b[1]-a[1]);
  predBox.innerHTML=preds.length?preds.map(x=>{let p=x[0].split("_"),m=S.matches[+p[1]];
   return `<p>🔮 ${m?esc(m.home)+" vs "+esc(m.away):""} <b>${esc(p[2])}</b> (${x[1]})</p>`}).join(""):"<p>No predictions yet</p>"}
-function saveAwards(){S.awards={player:awPlayer.value,coach:awCoach.value,captain:awCaptain.value};save();alert("🏆 Awards saved")}
+function saveAwards(){S.awards={player:awPlayer.value,coach:awCoach.value,captain:awCaptain.value};document.activeElement.blur();save();alert("🏆 Awards saved")}
 function statTable(title,rows,label,linkFn){
  return `<div class="box"><h3>${title}</h3><div class="tableWrap">
  <table class="statTable"><tr><th>#</th><th class="teamCell">Name</th><th>${label}</th></tr>
