@@ -6,7 +6,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
-body{background:#eaf6ff;color:#12002e;padding-top:305px;font-size:16px}
+body{background:#eaf6ff;color:#12002e;padding-top:345px;font-size:16px}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:10px 10px 0}
 header{background:linear-gradient(90deg,#5ee7df,#3a8dff,#2b2be4);color:#fff;border-radius:22px 22px 0 0;padding:16px 20px;display:flex;gap:18px;align-items:center}
 #tourneyLogo{width:92px;height:92px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88;background:#fff;cursor:pointer}
@@ -14,7 +14,9 @@ header h1{font-size:32px;line-height:1.15}header p{font-size:20px;font-weight:80
 nav{background:#ff2e88;padding:12px;display:flex;gap:9px;flex-wrap:nowrap}
 nav button{flex:1 1 0;background:#fff;border:0;padding:12px 4px;border-radius:14px;font-weight:900;cursor:pointer;font-size:16px;white-space:nowrap;min-height:44px}
 nav button.active{background:#ff7a00;color:#fff}
-#netStatus{text-align:center;font-weight:900;padding:6px;border-radius:0 0 22px 22px;font-size:14px}
+#netStatus{text-align:center;font-weight:900;padding:6px;font-size:14px}
+#seasonBar{background:#fff;text-align:center;padding:6px 10px;border-radius:0 0 22px 22px;font-weight:900}
+#seasonBar select{width:auto;display:inline-block;padding:7px 12px;margin:0 0 0 8px}
 .page{display:none;max-width:1200px;margin:auto;padding:18px}.page.active{display:block}
 .btn{display:inline-block;background:linear-gradient(90deg,#ff7a00,#ffb347);color:#fff;border:0;padding:12px 18px;border-radius:20px;font-weight:900;cursor:pointer;margin:6px 5px 0 0;min-height:44px}
 .btn-blue{background:linear-gradient(90deg,#2b2be4,#3a8dff)}.btn-red{background:linear-gradient(90deg,#ff2e88,#ff7a00)}
@@ -103,7 +105,7 @@ background:linear-gradient(90deg,rgba(43,43,228,.82) 0%,rgba(43,43,228,.55) 58%,
 .dot,.hdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#ccc;margin:0 4px;cursor:pointer}
 .dot.active,.hdot.active{background:#ff2e88}
 @media(min-width:601px) and (max-width:999px){
- body{padding-top:255px}
+ body{padding-top:295px}
  header h1{font-size:23px}#tourneyLogo{width:68px;height:68px}
  nav button{font-size:12px}.page{padding:14px}
  .hslide img{height:300px}.slide img{height:290px}
@@ -112,13 +114,15 @@ background:linear-gradient(90deg,rgba(43,43,228,.82) 0%,rgba(43,43,228,.55) 58%,
  .title{font-size:24px}body{font-size:15px}
  .matchCard{width:560px}.bigScore{font-size:44px}}
 @media(max-width:600px){
- body{font-size:14px;padding-top:205px}
+ body{font-size:14px;padding-top:245px}
  header{padding:9px 11px;gap:9px}
  header h1{font-size:16px}header p{font-size:14px}
  #tourneyLogo{width:50px;height:50px;border-width:3px}
  nav{gap:4px;padding:8px}
  nav button{font-size:9px;padding:9px 1px;border-radius:9px;min-height:40px}
  #netStatus{font-size:11px;padding:4px}
+ #seasonBar{font-size:12px;padding:4px}
+ #seasonBar select{padding:5px 8px;font-size:12px}
  .page{padding:10px}
  .hslide img{height:240px}.slide img{height:215px}
  .heroOverlay{width:86%;padding:16px 14px 48px 16px;gap:7px;
@@ -142,15 +146,19 @@ background:linear-gradient(90deg,rgba(43,43,228,.82) 0%,rgba(43,43,228,.55) 58%,
  .gallery-item img{height:130px}
  table{min-width:700px}.statTable,.fixTable,.teamTable{min-width:0}}
 @media(max-width:380px){
- body{padding-top:195px}
+ body{padding-top:235px}
  header h1{font-size:14px}nav button{font-size:8px}
  .heroOverlay h2{font-size:22px}.heroOverlay{width:92%}
  .hslide img{height:220px}.slide img{height:190px}}
 </style></head><body>
 <div id="photoModal" onclick="closePhoto(event)"><button id="photoClose">×</button><img id="photoFull"><p id="photoCap"></p></div>
 <div class="topbar"><header><img id="tourneyLogo" onload="fitTop()" onclick="openPhoto(this.src,'Tournament')" src="https://cdn-icons-png.flaticon.com/512/3112/3112946.png">
-<div><h1>RUBOROGOTA CHRISTMAS FESTIVE TOURNAMENT</h1><p>2027 <span class="adminDot" onclick="openAdmin()">•</span></p></div></header>
-<nav id="nav"></nav><div id="netStatus">⏳ Loading...</div></div>
+<div><h1>RUBOROGOTA CHRISTMAS FESTIVE TOURNAMENT</h1><p><span id="seasonTitle">2027</span> <span class="adminDot" onclick="openAdmin()">•</span></p></div></header>
+<nav id="nav"></nav><div id="netStatus">⏳ Loading...</div>
+<div id="seasonBar">Season:
+<select id="seasonSelect" onchange="changeSeason(this.value)">
+<option value="live">Live</option></select>
+<span id="archiveNote"></span></div></div>
 
 <div id="home" class="page active">
 <div id="homeSlider"></div>
@@ -174,6 +182,14 @@ background:linear-gradient(90deg,rgba(43,43,228,.82) 0%,rgba(43,43,228,.55) 58%,
 <input id="pass" type="password"><button class="btn" style="width:100%" onclick="login()">LOGIN</button></div>
 <div id="panel" style="display:none">
 <div class="box" style="display:flex;justify-content:space-between"><b id="whoBox"></b><button class="btn btn-red" onclick="logout()">LOGOUT</button></div>
+<div class="box"><h3>0. Backup / Archive Season</h3>
+<input id="seasonYear" type="number" value="2027" placeholder="Season year e.g. 2027">
+<button class="btn btn-green" onclick="exportBackup()">⬇️ Export Backup JSON</button>
+<input id="importFile" type="file" accept=".json,application/json">
+<button class="btn btn-blue" onclick="importBackup()">⬆️ Import Backup JSON</button>
+<button class="btn" onclick="archiveSeason()">🏆 Archive This Season</button>
+<button class="btn btn-blue" onclick="carryForward()">➡️ Carry Teams/Players to Next Season</button>
+<p>Export before DRAW. Archive at end of season, then Carry Forward or DRAW new season. Archive viewing is read-only.</p></div>
 <div class="box"><h3>1. Draw</h3><input id="tourneyLogoFile" type="file" accept="image/*"><button class="btn btn-blue" onclick="saveTourneyLogo()">Cup Logo</button>
 <textarea id="teamsInput" rows="8"></textarea><input id="start" type="date" value="2027-12-20"><input id="venue" value="Ruborogota Playground">
 <select id="perDay"><option value="2">2/day</option><option value="1">1/day</option></select>
@@ -211,7 +227,7 @@ background:linear-gradient(90deg,rgba(43,43,228,.82) 0%,rgba(43,43,228,.55) 58%,
 const firebaseConfig={apiKey:"AIzaSyCSPYnhrbqUUDg6nagMbUUOQQUmlXLfQ-0",authDomain:"ruborogota-cup.firebaseapp.com",projectId:"ruborogota-cup",storageBucket:"ruborogota-cup.firebasestorage.app",messagingSenderId:"746800853235",appId:"1:746800853235:web:3b9c033658e7fe0b7c8786"};
 firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(e=>console.log(e.code));
-let S=null,mainData=null,matchDocs={},votes={},uid=0,mainLoaded=false,matchesLoaded=false,allPhotos=[],koSavedSig="",photoSig="",dataSig="",voteSig="";
+let S=null,mainData=null,matchDocs={},votes={},liveVotes={},uid=0,mainLoaded=false,matchesLoaded=false,allPhotos=[],koSavedSig="",photoSig="",dataSig="",voteSig="",viewingArchive="",archiveList=[];
 const SAMPLE_PHOTOS=[
  {img:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=800",cap:"⚽ Sample • Match Day"},
  {img:"https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=800",cap:"🏟️ Sample • Stadium"},
@@ -232,23 +248,30 @@ function openPhoto(src,cap){if(src){photoFull.src=src;photoCap.innerText=cap||""
 function openPhotoIdx(i){let p=allPhotos[i];if(p)openPhoto(p.img,p.cap)}
 function closePhoto(e){if(e.target.id=="photoModal"||e.target.id=="photoClose")photoModal.style.display="none"}
 db.collection("cup").doc("main").onSnapshot(d=>{mainLoaded=true;
- if(d.exists){mainData=d.data();merge()}
+ if(d.exists){mainData=d.data();if(!viewingArchive)merge()}
  else netStatus.innerText="⚠️ No tournament data yet, admin must Draw first"},
  e=>netStatus.innerText="⚠️ "+e.message);
-db.collection("cupMatches").onSnapshot(q=>{matchesLoaded=true;matchDocs={};q.forEach(d=>matchDocs[d.id]=d.data());merge()},
+db.collection("cupMatches").onSnapshot(q=>{matchesLoaded=true;matchDocs={};q.forEach(d=>matchDocs[d.id]=d.data());if(!viewingArchive)merge()},
  e=>netStatus.innerText="⚠️ "+e.message);
 db.collection("cup").doc("votes").onSnapshot(d=>{
  let next=d.exists?d.data():{},sig=JSON.stringify(next);
- if(sig==voteSig)return;voteSig=sig;votes=next;
- if(S&&S.matches.length>=16)renderVotes()});
+ if(sig==voteSig)return;voteSig=sig;liveVotes=next;
+ if(!viewingArchive){votes=next;if(S&&S.matches.length>=16)renderVotes()}});
+db.collection("cupArchive").onSnapshot(q=>{
+ archiveList=[];q.forEach(d=>{let x=d.data();archiveList.push({year:d.id,champion:x.champion||"",archivedAt:x.archivedAt||0})});
+ archiveList.sort((a,b)=>b.year-a.year);
+ let cur=seasonSelect.value;
+ seasonSelect.innerHTML='<option value="live">Live</option>'+
+  archiveList.map(a=>`<option value="${esc(a.year)}">${esc(a.year)} Archive</option>`).join("");
+ seasonSelect.value=[...seasonSelect.options].some(o=>o.value==cur)?cur:"live";
+ if(S&&S.matches.length>=16&&!viewingArchive)render()},
+ e=>console.log(e.message));
 function normalize(m){m=Object.assign({stage:"Match",home:"TBD",away:"TBD",date:"",time:"",iso:"",hg:"",ag:"",htHome:"",htAway:"",hp:"",ap:"",startedAt:"",status:"Upcoming",scorers:"",assists:"",yellow:"",red:"",mom:"",venue:"",events:"",subs:"",lineupHome:"",lineupAway:"",formationHome:"4-3-3",formationAway:"4-3-3",stats:{}},m||{});
  if(m.iso)m.iso=String(m.iso).replace("2026-","2027-");
  if(m.date)m.date=String(m.date).replace("2026","2027");
  return m}
 function defaultStats(){return{shotsHome:0,shotsAway:0,targetHome:0,targetAway:0,cornersHome:0,cornersAway:0,foulsHome:0,foulsAway:0,offsidesHome:0,offsidesAway:0,savesHome:0,savesAway:0,passesHome:0,passesAway:0,passesOkHome:0,passesOkAway:0}}
-function merge(){if(!mainData||!matchesLoaded)return;
- let base=(mainData.matches||[]).map(normalize);
- Object.keys(matchDocs).forEach(k=>{base[+k]=normalize(matchDocs[k])});
+function fillMatches(base){
  const KO=[["Semi-Final 1","Winner A","Runner B","2:00 PM"],
  ["Semi-Final 2","Winner B","Runner A","4:00 PM"],
  ["3rd Place","Loser SF1","Loser SF2","2:00 PM"],
@@ -257,13 +280,83 @@ function merge(){if(!mainData||!matchesLoaded)return;
   let k=KO[i-12]||["Group","TBD","TBD","2:00 PM"];
   base[i]=normalize({stage:k[0],home:k[1],away:k[2],time:k[3],
   venue:"Ruborogota Playground",stats:defaultStats()})}
- let next={...mainData,matches:base};
+ return base}
+function setS(next){
+ S=next;S.A=S.A||[];S.B=S.B||[];S.players=S.players||{};S.info=S.info||{};
+ S.playerInfo=S.playerInfo||{};S.fees=S.fees||{};S.news=S.news||[];S.gallery=S.gallery||[];S.awards=S.awards||{};
+ S.matches=fillMatches((S.matches||[]).map(normalize))}
+function merge(){if(!mainData||!matchesLoaded||viewingArchive)return;
+ let base=(mainData.matches||[]).map(normalize);
+ Object.keys(matchDocs).forEach(k=>{base[+k]=normalize(matchDocs[k])});
+ let next={...mainData,matches:fillMatches(base)};
  let sig=JSON.stringify(next);
  if(sig==dataSig)return;
- dataSig=sig;S=next;
- S.A=S.A||[];S.B=S.B||[];S.players=S.players||{};S.info=S.info||{};
- S.playerInfo=S.playerInfo||{};S.fees=S.fees||{};S.news=S.news||[];S.gallery=S.gallery||[];S.awards=S.awards||{};
+ dataSig=sig;setS(next);
  try{render()}catch(e){console.log(e);netStatus.innerText="⚠️ "+e.message}}
+async function changeSeason(v){
+ if(v=="live"){viewingArchive="";archiveNote.innerText="";seasonTitle.innerText=(mainData&&mainData.seasonYear)||"2027";
+  votes=liveVotes;dataSig="";photoSig="";merge();return}
+ try{let d=await db.collection("cupArchive").doc(String(v)).get();
+  if(!d.exists)return alert("Archive not found");
+  let x=d.data();viewingArchive=String(v);
+  archiveNote.innerText="📜 Read-only archive";seasonTitle.innerText=v;
+  votes=x.votes||{};photoSig="";
+  setS({...x.main,matches:x.matches||[]});render();showPage("home")}
+ catch(e){alert(e.message)}}
+function exportBackup(){
+ if(!S)return alert("No data loaded");
+ let year=seasonYear.value||S.seasonYear||"2027";
+ let data={year,exportedAt:new Date().toISOString(),main:{...S},matches:S.matches,votes};
+ delete data.main.matches;
+ let blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="ruborogota-"+year+"-backup.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+async function importBackup(){
+ if(viewingArchive)return alert("Switch to Live season first");
+ let f=importFile.files[0];if(!f)return alert("Choose backup JSON file");
+ if(!confirm("IMPORT backup? This replaces LIVE data. Export current first if unsure."))return;
+ try{let x=JSON.parse(await f.text());
+  setS({...x.main,matches:x.matches||x.main.matches||[]});
+  votes=x.votes||{};dataSig="";
+  await db.collection("cup").doc("votes").set(votes);
+  await save();alert("✅ Backup imported")}
+ catch(e){alert("Import failed: "+e.message)}}
+async function archiveSeason(){
+ if(viewingArchive)return alert("Switch to Live season first");
+ if(!S)return alert("No data loaded");
+ let year=String(seasonYear.value||S.seasonYear||"").trim();
+ if(!/^\d{4}$/.test(year))return alert("Enter season year e.g. 2027");
+ if(!confirm("Archive "+year+"? Live data stays, archive is read-only copy."))return;
+ let main={...S,seasonYear:year};delete main.matches;
+ try{await db.collection("cupArchive").doc(year).set({
+  year,champion:winner(S.matches[15])||"",archivedAt:Date.now(),
+  main,matches:S.matches,votes});
+  S.seasonYear=year;await save();
+  alert("🏆 "+year+" archived. Fans can select it in Season menu.")}
+ catch(e){alert("Archive failed, maybe photos too many / document too large: "+e.message)}}
+async function carryForward(){
+ if(viewingArchive)return alert("Switch to Live season first");
+ if(!S||S.A.length!=4||S.B.length!=4)return alert("Need current 8 teams first");
+ let year=String(seasonYear.value||"").trim();
+ if(!/^\d{4}$/.test(year))return alert("Enter NEW season year in Box 0, e.g. 2028");
+ if(!confirm("Carry teams/players/photos to "+year+"? Matches, fees, news, votes, awards reset. Archive old season first!"))return;
+ let A=[...S.A],B=[...S.B],ms=[];
+ function gr(g,n){[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]].forEach(p=>ms.push(blank(n,g[p[0]],g[p[1]],"","","")))}
+ gr(A,"Group A");gr(B,"Group B");let o=[];
+ for(let i=0;i<6;i++){o.push(ms[i]);o.push(ms[i+6])}
+ o.forEach((m,i)=>{let d=new Date(start.value);d.setDate(d.getDate()+Math.floor(i/+perDay.value));
+  m.date=d.toDateString();m.time=i%2?"4:00 PM":"2:00 PM";
+  m.iso=d.toISOString().slice(0,10)+(i%2?"T16:00":"T14:00")});
+ o.push(blank("Semi-Final 1","Winner A","Runner B","","2:00 PM",""),
+ blank("Semi-Final 2","Winner B","Runner A","","4:00 PM",""),
+ blank("3rd Place","Loser SF1","Loser SF2","","2:00 PM",""),
+ blank("🏆 FINAL","Winner SF1","Winner SF2","","4:00 PM",""));
+ S={...S,seasonYear:year,matches:o,fees:{},news:[],awards:{}};
+ votes={};liveVotes={};voteSig="{}";dataSig="";
+ await db.collection("cup").doc("votes").set({});
+ await save();seasonTitle.innerText=year;
+ alert("➡️ "+year+" started with teams/players/photos carried forward")}
 const pages=[["home","HOME"],["teams","TEAMS"],["fixtures","FIXTURES"],["table","TABLE"],["knockout","BRACKET"],["stats","STATS"],["vote","VOTE"],["awards","AWARDS"],["gallery","GALLERY"]];
 nav.innerHTML=pages.map((p,i)=>`<button class="${i==0?'active':''}" onclick="showPage('${p[0]}',this)">${p[1]}</button>`).join("");netBanner();fitTop();
 function showPage(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
@@ -286,6 +379,7 @@ function goPlayer(e){let n=decodeURIComponent(e),t=findPlayerTeam(n);showPage("t
 function findPlayerTeam(n){for(let t in S.players)if((S.players[t]||[]).map(parsePlayer).some(p=>p.name.toLowerCase()==String(n).toLowerCase()))return t;return ""}
 function playerKey(t,n){return t+"|"+String(n).toLowerCase()}
 async function save(i){
+ if(viewingArchive)return alert("Archive is read-only, switch to Live");
  let batch=db.batch();
  if(i!==undefined)batch.set(db.collection("cupMatches").doc(String(i)),S.matches[i]);
  else{let main={...S};delete main.matches;
@@ -296,7 +390,10 @@ async function save(i){
  batch.commit().catch(e=>{if(navigator.onLine)alert(e.message)})}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function blank(stage,home,away,date,time,iso){return normalize({stage,home,away,date,time,iso,venue:venue.value,stats:defaultStats()})}
-function buildAll(){let t=teamsInput.value.split("\n").map(x=>x.trim()).filter(Boolean);if(t.length!=8)return alert("8 teams");
+function buildAll(){
+ if(viewingArchive)return alert("Archive is read-only");
+ if(!confirm("DRAW new tournament? This wipes players/photos/fees/news. Export + Archive first!"))return;
+ let t=teamsInput.value.split("\n").map(x=>x.trim()).filter(Boolean);if(t.length!=8)return alert("8 teams");
  let A=[],B=[];[[t[0],t[1]],[t[2],t[3]],[t[4],t[5]],[t[6],t[7]]].forEach(p=>{p=shuffle([...p]);A.push(p[0]);B.push(p[1])});
  let ms=[];function gr(g,n){[[0,1],[2,3],[0,2],[1,3],[0,3],[1,2]].forEach(p=>ms.push(blank(n,g[p[0]],g[p[1]],"","","")))}
  gr(A,"Group A");gr(B,"Group B");let o=[];for(let i=0;i<6;i++){o.push(ms[i]);o.push(ms[i+6])}
@@ -304,7 +401,7 @@ function buildAll(){let t=teamsInput.value.split("\n").map(x=>x.trim()).filter(B
  m.date=d.toDateString();m.time=i%2?"4:00 PM":"2:00 PM";m.iso=d.toISOString().slice(0,10)+(i%2?"T16:00":"T14:00")});
  o.push(blank("Semi-Final 1","Winner A","Runner B","","2:00 PM",""),blank("Semi-Final 2","Winner B","Runner A","","4:00 PM",""),
  blank("3rd Place","Loser SF1","Loser SF2","","2:00 PM",""),blank("🏆 FINAL","Winner SF1","Winner SF2","","4:00 PM",""));
- S={A,B,matches:o,players:{},info:{},playerInfo:{},fees:{},news:[],gallery:[],awards:{},tourneyLogo:S?S.tourneyLogo||"":""};dataSig="";save()}
+ S={seasonYear:seasonYear.value||"2027",A,B,matches:o,players:{},info:{},playerInfo:{},fees:{},news:[],gallery:[],awards:{},tourneyLogo:S?S.tourneyLogo||"":""};dataSig="";save()}
 function clearMatch(m){Object.assign(m,{status:"Upcoming",hg:"",ag:"",htHome:"",htAway:"",hp:"",ap:"",startedAt:"",scorers:"",assists:"",yellow:"",red:"",mom:"",events:"",subs:"",stats:defaultStats()})}
 async function resetAllMatches(){if(confirm("RESET ALL?")){S.matches.forEach(clearMatch);await save()}}
 function parsePlayer(p){let x=String(p).split("|").map(v=>v.trim());
@@ -355,7 +452,10 @@ function tickClocks(){
   el.innerText=fmtClock(clockSeconds(+el.dataset.start,el.dataset.ht=="1"),el.dataset.ht=="1")});
  if(!S||S.matches.length<16)return;
  let live=S.matches.find(isLive),html="",info="";
- if(live){html="🔴 LIVE "+clockSpan(live);
+ if(viewingArchive){let champ=winner(S.matches[15]);
+  html="🏆 "+viewingArchive+" Archive";
+  info=champ?"Champions: "+teamLink(champ):"Season archive"}
+ else if(live){html="🔴 LIVE "+clockSpan(live);
   info=teamLink(live.home)+" <b>"+live.hg+"-"+live.ag+"</b> "+teamLink(live.away)}
  else{
   let upcoming=S.matches.filter(m=>m.status=="Upcoming"&&m.iso)
@@ -465,7 +565,7 @@ function winner(m){if(!m||m.hg===""||m.status=="Upcoming")return null;
  if(m.hp!==""&&m.ap!=="")return +m.hp>+m.ap?m.home:+m.ap>+m.hp?m.away:null;return null}
 function loser(m){let w=winner(m);return w?(w==m.home?m.away:m.home):null}
 function pensText(m){return m.hp!==""&&m.ap!==""?` (Pens ${m.hp}-${m.ap})`:""}
-function autoKO(){if(S.matches.length<16)return;
+function autoKO(){if(S.matches.length<16||viewingArchive)return;
  let before=S.matches.slice(12).map(m=>m.home+"|"+m.away).join(",");
  if(S.matches.slice(0,12).every(m=>m.hg!==""&&!isLive(m)&&m.status!="Upcoming")){
   let A=table(S.A,false),B=table(S.B,false);
@@ -566,7 +666,7 @@ function homeSliderHTML(photos){
  let cur=homeIdx%photos.length;
  return `<div class="slider">
  <div class="heroOverlay">
- <small>RUBOROGOTA CHRISTMAS<br>FESTIVE TOURNAMENT 2027</small>
+ <small>RUBOROGOTA CHRISTMAS<br>FESTIVE TOURNAMENT ${esc(viewingArchive||S.seasonYear||"2027")}</small>
  <h2>Every Match.<br>Every Goal. <span>Live.</span></h2>
  <button class="btn" onclick="showPage('fixtures')">FIXTURES</button>
  </div>
@@ -726,11 +826,14 @@ function renderStatEditor(){if(panel.style.display!="block"||!statMatch.options.
 function changeStat(i,k,d){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
  m.stats[k]=Math.max(0,(m.stats[k]||0)+d);save(i)}
 async function predict(){
+ if(viewingArchive)return alert("Archive is read-only");
  if(predHome.value===""||predAway.value==="")return alert("Enter score");
  let key="pred_"+voteMatch.value+"_"+predHome.value+"-"+predAway.value;
  await db.collection("cup").doc("votes").set({[key]:firebase.firestore.FieldValue.increment(1)},{merge:true});
  alert("🔮 Prediction saved")}
-async function voteMom(){if(!momVote.value)return alert("Select player");
+async function voteMom(){
+ if(viewingArchive)return alert("Archive is read-only");
+ if(!momVote.value)return alert("Select player");
  await db.collection("cup").doc("votes").set({["mom_"+momVote.value]:firebase.firestore.FieldValue.increment(1)},{merge:true});
  alert("⭐ Vote saved")}
 function renderVotes(){
@@ -805,12 +908,17 @@ function awardsHTML(){
  ["🟨 Fair Play",fair,fair=="-"?"":fair,fair=="-"?"-":fairPlay(fair)+" pts","team"],
  ["👔 Best Coach",S.awards.coach||"-","","-","plain"],
  ["🎖️ Best Captain",S.awards.captain||"-","","-","player"]];
- return `<div class="box"><h3>🏆 Awards 2027</h3><div class="tableWrap">
+ let past=archiveList.length?`<div class="box"><h3>🏆 Past Champions</h3>
+ <div class="tableWrap"><table class="teamTable">
+ <tr><th>Season</th><th>Champion</th></tr>
+ ${archiveList.map(a=>`<tr><td>${esc(a.year)}</td><td>${esc(a.champion||"To be decided")}</td></tr>`).join("")}
+ </table></div></div>`:"";
+ return `<div class="box"><h3>🏆 Awards ${esc(viewingArchive||S.seasonYear||"2027")}</h3><div class="tableWrap">
  <table class="teamTable"><tr><th>Award</th><th>Winner</th><th>Team</th><th>Stat</th></tr>
  ${rows.map(r=>`<tr><td>${r[0]}</td>
  <td>${!r[1]||r[1]=="-"?"To be decided":r[4]=="plain"?esc(r[1]):r[4]=="team"?teamLink(r[1]):playerLink(r[1])}</td>
  <td>${r[2]?teamLink(r[2]):"-"}</td><td>${r[3]===""||r[3]==null?"-":esc(r[3])}</td></tr>`).join("")}
- </table></div></div>`}
+ </table></div></div>`+past}
 function feesHTML(all){
  return `<div class="tableWrap"><table class="teamTable">
  <tr><th>Team</th><th>Paid</th><th>Total</th><th>Balance</th></tr>
@@ -818,7 +926,7 @@ function feesHTML(all){
  return `<tr><td>${teamLink(t)}</td><td>${f.paid||0}</td><td>${f.total||0}</td>
  <td><b>${(f.total||0)-(f.paid||0)}</b></td></tr>`}).join("")}</table></div>`}
 function renderAdmin(all){
- if(panel.style.display!="block"){adminMatches.innerHTML="";statEditor.innerHTML="";return}
+ if(panel.style.display!="block"||viewingArchive){adminMatches.innerHTML="";statEditor.innerHTML="";return}
  if(adminTyping())return;
  let old=pTeam.value,oldFee=feeTeam.value,oldProfile=profilePlayer.value;
  pTeam.innerHTML=feeTeam.innerHTML=all.map(t=>`<option>${esc(t)}</option>`).join("");
@@ -829,6 +937,7 @@ function renderAdmin(all){
  if(document.activeElement!=awPlayer)awPlayer.value=S.awards.player||"";
  if(document.activeElement!=awCoach)awCoach.value=S.awards.coach||"";
  if(document.activeElement!=awCaptain)awCaptain.value=S.awards.captain||"";
+ if(document.activeElement!=seasonYear&&S.seasonYear)seasonYear.value=S.seasonYear;
  feeBox.innerHTML=feesHTML(all);
  renderTeamPhotoAdmin();
  let oldS=statMatch.value;
@@ -858,13 +967,14 @@ function renderAdmin(all){
  <button class="btn" onclick="upd(${i})">UPDATE</button></div>`).join("")}
 function render(){uid=0;fitTop();if(!S)return;
  if(S.tourneyLogo&&tourneyLogo.src!=S.tourneyLogo)tourneyLogo.src=S.tourneyLogo;
+ if(!viewingArchive)seasonTitle.innerText=S.seasonYear||"2027";
  let all=[...S.A,...S.B];
  let teamPhotos=[];
  all.forEach(t=>{((S.info[t]||{}).photos||[]).forEach(p=>
   teamPhotos.push({img:p.img,cap:t+(p.cap?" • "+p.cap:"")}))});
  let realPhotos=[...teamPhotos,...S.gallery];
  allPhotos=realPhotos.length?realPhotos:SAMPLE_PHOTOS;
- let sig=allPhotos.map(p=>p.img+p.cap).join("|");
+ let sig=allPhotos.map(p=>p.img+p.cap).join("|")+"|"+viewingArchive;
  if(sig!=photoSig){photoSig=sig;
   homeSlider.innerHTML=homeSliderHTML(allPhotos);
   galleryBox.innerHTML=allPhotos.map((g,i)=>
