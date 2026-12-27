@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RUBOROGOTA CHRISTMAS FESTIVE TOURNAMENT 2027</title>
+<meta name="description" content="Ruborogota Christmas Festive Tournament live scores, fixtures, table, teams, players, knockout, stats and voting.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -29,6 +30,7 @@ nav button.active{background:#ff7a00;color:#fff}
 .badge{display:inline-block;background:#2b2be4;color:#fff;padding:6px 13px;border-radius:20px;font-size:12px;font-weight:900}
 .count{font-size:34px;font-weight:900;color:#ff2e88;text-align:center;font-variant-numeric:tabular-nums}
 input,select,textarea{width:100%;padding:12px;border:2px solid #bfe0ff;border-radius:12px;margin:6px 0;font-size:16px}
+label{display:block;font-weight:900;margin:12px 0 2px;color:#2b2be4}
 .tableWrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:760px}
 th,td{padding:12px 8px;border-bottom:1px solid #e6eef7;text-align:center;white-space:nowrap;font-size:15px}
 th{color:#666;font-size:13px}td.teamCell,th.teamCell{text-align:left;font-weight:800}
@@ -81,10 +83,8 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 .teamTable img{width:46px;height:46px;border-radius:50%;object-fit:cover;cursor:pointer;vertical-align:middle}
 .teamsTable th:nth-child(1){width:42%}.teamsTable th:nth-child(2){width:18%}
 .teamsTable th:nth-child(3){width:12%}.teamsTable th:nth-child(4){width:18%}
-.teamsTable th:nth-child(5){width:10%;text-align:right}
-.teamsTable td:nth-child(5){text-align:right}
-.squadTable th:nth-child(1){width:45px}.squadTable th:nth-child(2){width:70px}
-.squadTable th:nth-child(3){width:24%}
+.teamsTable th:nth-child(5){width:10%;text-align:right}.teamsTable td:nth-child(5){text-align:right}
+.squadTable th:nth-child(1){width:45px}.squadTable th:nth-child(2){width:70px}.squadTable th:nth-child(3){width:24%}
 .squadTable td:nth-child(n+5),.squadTable th:nth-child(n+5){text-align:center;width:55px}
 .slider{position:relative;border-radius:20px;overflow:hidden;background:#2b2be4;margin:12px 0}
 .slide,.hslide{display:none;position:relative}.slide.active,.hslide.active{display:block}
@@ -92,20 +92,17 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 .hslide img{width:100%;height:340px;object-fit:cover;object-position:center;display:block;cursor:pointer}
 .slide p{position:absolute;bottom:0;left:0;right:0;color:#fff;font-weight:900;padding:35px 14px 12px;background:linear-gradient(transparent,rgba(43,43,228,.95))}
 .hslide p{position:absolute;bottom:0;left:0;right:0;color:#fff;font-weight:900;padding:38px 64px 14px 18px;background:linear-gradient(transparent,rgba(0,0,0,.72));text-align:right;font-size:14px}
-.heroOverlay{position:absolute;left:0;top:0;z-index:3;color:#fff;height:100%;width:56%;pointer-events:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;padding:28px 20px 52px 28px;background:linear-gradient(90deg,rgba(43,43,228,.82) 0%,rgba(43,43,228,.55) 58%,rgba(43,43,228,0) 100%)}
+.heroOverlay{position:absolute;left:0;top:0;z-index:3;color:#fff;height:100%;width:56%;pointer-events:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;padding:28px 20px 52px 28px;background:linear-gradient(90deg,rgba(43,43,228,.82),rgba(43,43,228,.55) 58%,transparent)}
 .heroOverlay small{font-weight:900;letter-spacing:1.5px;font-size:12px;line-height:1.5;max-width:420px;text-shadow:0 2px 8px #0008}
-.heroOverlay h2{font-size:46px;line-height:1.05;margin:0;text-shadow:0 3px 12px #0009}
-.heroOverlay span{color:#ffe1b3}
+.heroOverlay h2{font-size:46px;line-height:1.05;margin:0;text-shadow:0 3px 12px #0009}.heroOverlay span{color:#ffe1b3}
 .heroOverlay .btn{pointer-events:auto;margin:4px 0 0;padding:12px 24px;box-shadow:0 6px 18px #0005}
 .slideBtn{position:absolute;bottom:52px;width:40px;height:40px;border-radius:50%;border:0;background:#ff2e88;color:#fff;font-size:22px;cursor:pointer;z-index:4;box-shadow:0 4px 14px #0006}
-.slidePrev{left:14px}.slideNext{right:14px}
-.dots{text-align:center;padding:10px;background:#fff}
+.slidePrev{left:14px}.slideNext{right:14px}.dots{text-align:center;padding:10px;background:#fff}
 .dot,.hdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#ccc;margin:0 4px;cursor:pointer}
-.dot.active,.hdot.active{background:#ff2e88}
-.meterRow{margin:10px 0}.meterBar{height:16px;background:#e6eef7;border-radius:20px;overflow:hidden}
-.meterFill{height:100%;border-radius:20px}
+.dot.active,.hdot.active{background:#ff2e88}.meterRow{margin:10px 0}
+.meterBar{height:16px;background:#e6eef7;border-radius:20px;overflow:hidden}.meterFill{height:100%;border-radius:20px}
 @media(min-width:601px) and (max-width:999px){body{padding-top:295px}header h1{font-size:23px}#tourneyLogo{width:68px;height:68px}nav button{font-size:12px}.page{padding:14px}.hslide img{height:300px}.slide img{height:290px}.heroOverlay{width:62%;padding:22px 16px 50px 22px}.heroOverlay h2{font-size:34px}.heroOverlay small{font-size:11px}.title{font-size:24px}body{font-size:15px}.matchCard{width:560px}.bigScore{font-size:44px}}
-@media(max-width:600px){body{font-size:14px;padding-top:245px}header{padding:9px 11px;gap:9px}header h1{font-size:16px}header p{font-size:14px}#tourneyLogo{width:50px;height:50px;border-width:3px}nav{gap:4px;padding:8px}nav button{font-size:9px;padding:9px 1px;border-radius:9px;min-height:40px}#netStatus{font-size:11px;padding:4px}#seasonBar{font-size:12px;padding:4px}#seasonBar select{padding:5px 8px;font-size:12px}.page{padding:10px}.hslide img{height:240px}.slide img{height:215px}.heroOverlay{width:86%;padding:16px 14px 48px 16px;gap:7px;background:linear-gradient(90deg,rgba(43,43,228,.85),rgba(43,43,228,.45) 70%,transparent)}.heroOverlay h2{font-size:25px}.heroOverlay small{font-size:9px;letter-spacing:1px;max-width:280px}.heroOverlay .btn{padding:9px 18px;font-size:12px;min-height:38px}.slideBtn{bottom:46px;width:36px;height:36px}.slide p{font-size:13px;padding:28px 10px 9px}.hslide p{font-size:11px;padding:30px 56px 10px 12px}.title{font-size:19px;margin:20px 0 6px}.box,.card{padding:13px;border-radius:16px}.count{font-size:25px}th,td{font-size:12.5px;padding:8px 5px}.btn{font-size:13px;padding:10px 14px;min-height:42px}input,select,textarea{font-size:14px;padding:10px}.bigScore{font-size:32px}.teamSide h3{font-size:14px}.teamSide img{width:52px;height:52px}.teamHero{padding:15px}.teamHero img{width:68px;height:68px}.teamHero h2{font-size:20px}.float{font-size:13px;padding:10px 12px;right:10px;bottom:10px}.gallery-item img{height:130px}table{min-width:700px}.statTable,.fixTable,.teamTable{min-width:0}}
+@media(max-width:600px){body{font-size:14px;padding-top:245px}header{padding:9px 11px;gap:9px}header h1{font-size:16px}header p{font-size:14px}#tourneyLogo{width:50px;height:50px;border-width:3px}nav{gap:4px;padding:8px}nav button{font-size:9px;padding:9px 1px;border-radius:9px;min-height:40px}#netStatus{font-size:11px;padding:4px}#seasonBar{font-size:12px;padding:4px}#seasonBar select{padding:5px 8px;font-size:12px}.page{padding:10px}.hslide img{height:240px}.slide img{height:215px}.heroOverlay{width:86%;padding:16px 14px 48px 16px;gap:7px}.heroOverlay h2{font-size:25px}.heroOverlay small{font-size:9px;letter-spacing:1px;max-width:280px}.heroOverlay .btn{padding:9px 18px;font-size:12px;min-height:38px}.slideBtn{bottom:46px;width:36px;height:36px}.slide p{font-size:13px;padding:28px 10px 9px}.hslide p{font-size:11px;padding:30px 56px 10px 12px}.title{font-size:19px;margin:20px 0 6px}.box,.card{padding:13px;border-radius:16px}.count{font-size:25px}th,td{font-size:12.5px;padding:8px 5px}.btn{font-size:13px;padding:10px 14px;min-height:42px}input,select,textarea{font-size:14px;padding:10px}.bigScore{font-size:32px}.teamSide h3{font-size:14px}.teamSide img{width:52px;height:52px}.teamHero{padding:15px}.teamHero img{width:68px;height:68px}.teamHero h2{font-size:20px}.float{font-size:13px;padding:10px 12px;right:10px;bottom:10px}.gallery-item img{height:130px}table{min-width:700px}.statTable,.fixTable,.teamTable{min-width:0}}
 @media(max-width:380px){body{padding-top:235px}header h1{font-size:14px}nav button{font-size:8px}.heroOverlay h2{font-size:22px}.heroOverlay{width:92%}.hslide img{height:220px}.slide img{height:190px}}
 </style></head><body>
 <div id="photoModal" onclick="closePhoto(event)"><button id="photoClose">×</button><img id="photoFull"><p id="photoCap"></p></div>
@@ -113,87 +110,105 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 <div><h1>RUBOROGOTA CHRISTMAS FESTIVE TOURNAMENT</h1><p><span id="seasonTitle">2027</span> <span class="adminDot" onclick="openAdmin()">•</span></p></div></header>
 <nav id="nav"></nav><div id="netStatus">⏳ Loading...</div>
 <div id="seasonBar">Season: <select id="seasonSelect" onchange="changeSeason(this.value)"><option value="live">Live</option></select> <span id="archiveNote"></span></div></div>
-
 <div id="home" class="page active"><div id="homeSlider"></div>
-<div class="box"><input id="searchBox" oninput="searchAll()" placeholder="🔍 Search"><div id="searchResult"></div></div>
+<div class="box"><label>🔍 Search Team / Player</label><input id="searchBox" oninput="searchAll()" placeholder="Type name"><div id="searchResult"></div></div>
 <div class="box" style="text-align:center"><div class="count" id="countdown">Loading...</div><p id="nextInfo"></p></div>
-<h2 class="title">🔴 Live / Next</h2><div id="liveBox"></div>
-<h2 class="title">📊 Live Table</h2><div id="homeTable"></div>
+<h2 class="title">🔴 Live / Next</h2><div id="liveBox"></div><h2 class="title">📊 Live Table</h2><div id="homeTable"></div>
 <h2 class="title">📢 News</h2><div id="newsBox"></div></div>
 <div id="teams" class="page"><div id="teamsBox"></div><div id="teamDetail"></div><div id="staffDetail"></div><div id="playerDetail"></div></div>
 <div id="fixtures" class="page"><div id="fixBox"></div></div>
 <div id="table" class="page"><h2 class="title">📊 Live Table</h2><div id="tableBox"></div></div>
 <div id="knockout" class="page"><div id="koBox"></div></div>
 <div id="stats" class="page"><div id="scorerBox"></div><div id="assistBox"></div><div id="motmBox"></div><div id="cleanBox"></div><div id="cardBox"></div></div>
-
-<div id="vote" class="page">
-<div class="box"><h3>👤 Fan Login</h3><div id="fanBox">Checking login...</div>
-<button class="btn btn-blue" onclick="fanLogin()">Sign in with Google</button>
-<button class="btn btn-red" onclick="fanLogout()">Sign Out</button>
+<div id="vote" class="page"><div class="box"><h3>👤 Fan Login</h3><div id="fanBox">Checking login...</div>
+<button class="btn btn-blue" onclick="fanLogin()">Sign in with Google</button><button class="btn btn-red" onclick="fanLogout()">Sign Out</button>
 <p>One vote per Google account per poll. Ballot is private.</p></div>
-<div class="box"><h3>🔮 Predict Score</h3><select id="voteMatch"></select>
-<input id="predHome" type="number" placeholder="Home goals"><input id="predAway" type="number" placeholder="Away goals">
+<div class="box"><h3>🔮 Predict Score</h3><label>Select Match</label><select id="voteMatch"></select>
+<label>Home Goals</label><input id="predHome" type="number"><label>Away Goals</label><input id="predAway" type="number">
 <button class="btn" onclick="predict()">Predict Once</button><div id="predBox"></div></div>
-<div class="box"><h3>⭐ Vote MOTM / Player</h3><select id="momVote"></select>
+<div class="box"><h3>⭐ Vote MOTM / Player</h3><label>Select Player</label><select id="momVote"></select>
 <button class="btn btn-blue" onclick="voteMom()">Vote Once</button><div id="momBox"></div></div></div>
-
 <div id="awards" class="page"><div id="awardBox"></div></div>
 <div id="gallery" class="page"><div class="gallery" id="galleryBox"></div></div>
-
-<div id="admin" class="page"><div id="loginBox" class="box"><input id="adminName"><select id="adminRole"><option>Super Admin</option><option>Match Reporter</option><option>Referee</option><option>Treasurer</option></select>
-<input id="pass" type="password"><button class="btn" style="width:100%" onclick="login()">LOGIN</button></div>
+<div id="admin" class="page"><div id="loginBox" class="box">
+<label>Admin Name</label><input id="adminName" placeholder="Your name">
+<label>Admin Role</label><select id="adminRole"><option>Super Admin</option><option>Match Reporter</option><option>Referee</option><option>Treasurer</option></select>
+<label>Password</label><input id="pass" type="password" placeholder="Password">
+<button class="btn" style="width:100%" onclick="login()">LOGIN</button></div>
 <div id="panel" style="display:none">
 <div class="box" style="display:flex;justify-content:space-between"><b id="whoBox"></b><button class="btn btn-red" onclick="logout()">LOGOUT</button></div>
 <div class="box"><h3>0. Backup / Archive / Secure</h3><div id="storageMeter">⏳ Calculating size...</div>
-<input id="seasonYear" type="number" value="2027">
+<label>Season Year</label><input id="seasonYear" type="number" value="2027">
 <button class="btn btn-green" onclick="exportBackup()">⬇️ Export Backup JSON</button>
-<input id="importFile" type="file" accept=".json,application/json">
+<label>Import Backup File</label><input id="importFile" type="file" accept=".json,application/json">
 <button class="btn btn-blue" onclick="importBackup()">⬆️ Import Backup JSON</button>
 <button class="btn" onclick="archiveSeason()">🏆 Archive This Season</button>
 <button class="btn btn-blue" onclick="carryForward()">➡️ Carry Teams/Players to Next Season</button>
 <button class="btn btn-green" onclick="initSecurePolls()">🔐 Initialize Secure Polls</button>
 <button class="btn" onclick="migrateFees()">🔒 Move Fees to Private Finance</button>
-<button class="btn btn-blue" onclick="loadAudit()">🧾 Load Audit Log</button>
-<div id="auditBox"></div>
-<p>Green under 600 KB, yellow 600-800 KB, red over 800 KB.</p></div>
-<div class="box"><h3>1. Draw</h3><input id="tourneyLogoFile" type="file" accept="image/*"><button class="btn btn-blue" onclick="saveTourneyLogo()">Cup Logo</button>
-<textarea id="teamsInput" rows="8"></textarea><input id="start" type="date" value="2027-12-20"><input id="venue" value="Ruborogota Playground">
-<select id="perDay"><option value="2">2/day</option><option value="1">1/day</option></select>
+<button class="btn btn-blue" onclick="loadAudit()">🧾 Load Audit Log</button><div id="auditBox"></div>
+<p>Green under 600 KB, yellow 600-800 KB, red over 800 KB. Initialize Polls and Move Fees once only.</p></div>
+<div class="box"><h3>1. Draw</h3><label>Tournament Cup Logo Photo</label><input id="tourneyLogoFile" type="file" accept="image/*">
+<button class="btn btn-blue" onclick="saveTourneyLogo()">Save Cup Logo</button>
+<label>8 Teams, One Team Per Line</label><textarea id="teamsInput" rows="8" placeholder="Team 1&#10;Team 2"></textarea>
+<label>Tournament Start Date</label><input id="start" type="date" value="2027-12-20">
+<label>Venue</label><input id="venue" value="Ruborogota Playground">
+<label>Matches Per Day</label><select id="perDay"><option value="2">2/day</option><option value="1">1/day</option></select>
 <button class="btn" style="width:100%" onclick="buildAll()">🎲 DRAW</button>
-<button class="btn btn-red" style="width:100%" onclick="resetAllMatches()">♻️ RESET ALL</button></div>
-<div class="box"><h3>2. Team / Players</h3><select id="pTeam" onchange="loadTeamForm()"></select>
-<input id="logoFile" type="file" accept="image/*"><input id="pCoach" placeholder="Coach">
-<input id="coachFile" type="file" accept="image/*"><textarea id="pCoachHistory"></textarea>
-<input id="pCaptain" placeholder="Captain name only"><input id="pManager"><input id="managerFile" type="file" accept="image/*">
-<textarea id="pManagerHistory"></textarea><input id="pManagement"><input id="pSponsor">
-<textarea id="pHistory"></textarea><textarea id="pPlayers" rows="8"></textarea>
+<button class="btn btn-red" style="width:100%" onclick="resetAllMatches()">♻️ RESET ALL MATCHES</button></div>
+<div class="box"><h3>2. Team / Players</h3>
+<label>Select Team</label><select id="pTeam" onchange="loadTeamForm()"></select>
+<label>Team Logo Photo</label><input id="logoFile" type="file" accept="image/*">
+<label>Coach Name</label><input id="pCoach" placeholder="Coach name">
+<label>Coach Photo</label><input id="coachFile" type="file" accept="image/*">
+<label>Coach History</label><textarea id="pCoachHistory" placeholder="Coach history"></textarea>
+<label>Captain Name Only</label><input id="pCaptain" placeholder="Captain name only">
+<label>Manager Name</label><input id="pManager" placeholder="Manager name">
+<label>Manager Photo</label><input id="managerFile" type="file" accept="image/*">
+<label>Manager History</label><textarea id="pManagerHistory" placeholder="Manager history"></textarea>
+<label>Management</label><input id="pManagement" placeholder="Management name">
+<label>Sponsor</label><input id="pSponsor" placeholder="Sponsor name">
+<label>Team History</label><textarea id="pHistory" placeholder="Team history"></textarea>
+<label>Players List: Number | Name | Position, One Player Per Line</label>
+<textarea id="pPlayers" rows="10" placeholder="1 | Player Name | Goalkeeper&#10;2 | Player Name | Defender"></textarea>
 <button class="btn btn-blue" onclick="saveTeam()">Save Team</button>
-<h3>👤 Player</h3><select id="profilePlayer" onchange="loadPlayerProfile()"></select>
-<input id="playerPhotoFile" type="file" accept="image/*"><input id="plAge"><input id="plDob"><input id="plHeight">
-<select id="plFoot"><option value="">Foot</option><option>Right</option><option>Left</option><option>Both</option></select>
-<input id="plFormer"><textarea id="plHistory"></textarea>
+<h3>👤 Player Profile</h3><label>Select Player</label><select id="profilePlayer" onchange="loadPlayerProfile()"></select>
+<label>Player Photo</label><input id="playerPhotoFile" type="file" accept="image/*">
+<label>Player Age</label><input id="plAge" placeholder="Age">
+<label>Player Date of Birth</label><input id="plDob" placeholder="DOB">
+<label>Player Height</label><input id="plHeight" placeholder="Height">
+<label>Strong Foot</label><select id="plFoot"><option value="">Foot</option><option>Right</option><option>Left</option><option>Both</option></select>
+<label>Former Team</label><input id="plFormer" placeholder="Former team">
+<label>Player History</label><textarea id="plHistory" placeholder="Player history"></textarea>
 <button class="btn btn-green" onclick="savePlayerProfile()">Save Player</button>
-<h3>📸 Team Photo</h3><input id="teamPhotoFile" type="file" accept="image/*"><input id="teamPhotoCap">
-<button class="btn btn-green" onclick="addTeamPhoto()">Add</button><div id="teamPhotoAdmin"></div></div>
-<div class="box"><h3>3. Private Fees</h3><select id="feeTeam"></select><input id="feePaid" type="number"><input id="feeTotal" type="number">
+<h3>📸 Team Photo</h3><label>Team Photo File</label><input id="teamPhotoFile" type="file" accept="image/*">
+<label>Team Photo Caption</label><input id="teamPhotoCap" placeholder="Caption">
+<button class="btn btn-green" onclick="addTeamPhoto()">Add Team Photo</button><div id="teamPhotoAdmin"></div></div>
+<div class="box"><h3>3. Private Fees</h3><label>Select Team</label><select id="feeTeam"></select>
+<label>Amount Paid</label><input id="feePaid" type="number" placeholder="Paid">
+<label>Total Fee</label><input id="feeTotal" type="number" placeholder="Total">
 <button class="btn" onclick="saveFee()">Save Private Fee</button><div id="feeBox"></div></div>
-<div class="box"><h3>4. News / Gallery</h3><input id="nTitle"><textarea id="nText"></textarea><button class="btn" onclick="addNews()">Post</button>
-<input id="galleryFile" type="file" accept="image/*"><input id="gCap"><button class="btn btn-blue" onclick="addGallery()">Photo</button></div>
-<div class="box"><h3>5. Live Match Control</h3><select id="statMatch" onchange="renderStatEditor()"></select><div id="statEditor"></div></div>
-<div class="box"><h3>6. Matches</h3><div id="adminMatches"></div></div>
-<div class="box"><h3>7. Awards</h3><input id="awPlayer"><input id="awCoach"><input id="awCaptain">
+<div class="box"><h3>4. News / Gallery</h3><label>News Title</label><input id="nTitle" placeholder="News title">
+<label>News Text</label><textarea id="nText" placeholder="News text"></textarea><button class="btn" onclick="addNews()">Post News</button>
+<label>Gallery Photo</label><input id="galleryFile" type="file" accept="image/*">
+<label>Gallery Caption</label><input id="gCap" placeholder="Caption">
+<button class="btn btn-blue" onclick="addGallery()">Add Gallery Photo</button></div>
+<div class="box"><h3>5. Live Match Control</h3><label>Select Match</label><select id="statMatch" onchange="renderStatEditor()"></select><div id="statEditor"></div></div>
+<div class="box"><h3>6. Matches Edit</h3><div id="adminMatches"></div></div>
+<div class="box"><h3>7. Awards</h3><label>Player of Tournament</label><input id="awPlayer" placeholder="Player name">
+<label>Best Coach</label><input id="awCoach" placeholder="Coach name">
+<label>Best Captain</label><input id="awCaptain" placeholder="Captain name">
 <button class="btn" onclick="saveAwards()">Save Awards</button></div>
 <div class="box"><h3>8. Deployment / Testing</h3>
-<p>Deploy: Enable Google Auth, add GitHub domain, upload index, publish rules, Super Admin Initialize Secure Polls, Move Fees Private.</p>
-<p>Test: vote once, second vote rejected, different prediction match allowed, reporter cannot read finance, treasurer can, audit log shows actions, archive view, backup export.</p></div>
+<p>Super Admin email kiiz.aisaac886@gmail.com must match Firebase Auth user and Rules isSuper().</p>
+<p>Test vote once, second rejected, finance private, audit log, archive, backup.</p></div>
 </div></div>
 <a class="float" href="https://wa.me/256706594216">💬 WhatsApp</a>
-
 <script>
 const firebaseConfig={apiKey:"AIzaSyCSPYnhrbqUUDg6nagMbUUOQQUmlXLfQ-0",authDomain:"ruborogota-cup.firebaseapp.com",projectId:"ruborogota-cup",storageBucket:"ruborogota-cup.firebasestorage.app",messagingSenderId:"746800853235",appId:"1:746800853235:web:3b9c033658e7fe0b7c8786"};
 firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(e=>console.log(e.code));
-let S=null,mainData=null,matchDocs={},votes={},liveVotes={},uid=0,mainLoaded=false,matchesLoaded=false,allPhotos=[],koSavedSig="",photoSig="",dataSig="",voteSig="",viewingArchive="",archiveList=[],fanUser=null,pollCounts={},financeDocs={};
+let S=null,mainData=null,matchDocs={},uid=0,mainLoaded=false,matchesLoaded=false,allPhotos=[],koSavedSig="",photoSig="",dataSig="",viewingArchive="",archiveList=[],fanUser=null,pollCounts={},financeDocs={};
 const SAMPLE_PHOTOS=[
  {img:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=800",cap:"⚽ Sample • Match Day"},
  {img:"https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=800",cap:"🏟️ Sample • Stadium"},
@@ -209,24 +224,21 @@ setTimeout(()=>{if(!mainLoaded||!matchesLoaded)netStatus.innerText="⚠️ Slow 
 function openPhoto(src,cap){if(src){photoFull.src=src;photoCap.innerText=cap||"";photoModal.style.display="flex"}}
 function openPhotoIdx(i){let p=allPhotos[i];if(p)openPhoto(p.img,p.cap)}
 function closePhoto(e){if(e.target.id=="photoModal"||e.target.id=="photoClose")photoModal.style.display="none"}
-function logAudit(action,detail){
- if(sessionStorage.admin!="1"||!firebase.auth().currentUser)return;
- db.collection("auditLog").add({action,detail:String(detail||""),
-  uid:firebase.auth().currentUser.uid,email:firebase.auth().currentUser.email||"",
-  name:sessionStorage.adminName||"",role:sessionStorage.role||"",
-  time:firebase.firestore.FieldValue.serverTimestamp()}).catch(e=>console.log(e.message))}
-async function loadAudit(){
- try{let q=await db.collection("auditLog").orderBy("time","desc").limit(50).get();
-  auditBox.innerHTML=q.empty?"<p>No audit records</p>":q.docs.map(d=>{let x=d.data();
-  return `<p>🧾 ${x.time?x.time.toDate().toLocaleString():""} <b>${esc(x.action)}</b> ${esc(x.detail)} by ${esc(x.name||x.email)} (${esc(x.role)})</p>`}).join("")}
+function logAudit(action,detail){if(sessionStorage.admin!="1"||!firebase.auth().currentUser)return;
+ db.collection("auditLog").add({action,detail:String(detail||""),uid:firebase.auth().currentUser.uid,
+ email:firebase.auth().currentUser.email||"",name:sessionStorage.adminName||"",role:sessionStorage.role||"",
+ time:firebase.firestore.FieldValue.serverTimestamp()}).catch(e=>console.log(e.message))}
+async function loadAudit(){try{let q=await db.collection("auditLog").orderBy("time","desc").limit(50).get();
+ auditBox.innerHTML=q.empty?"<p>No audit records</p>":q.docs.map(d=>{let x=d.data();
+ return `<p>🧾 ${x.time?x.time.toDate().toLocaleString():""} <b>${esc(x.action)}</b> ${esc(x.detail)} by ${esc(x.name||x.email)} (${esc(x.role)})</p>`}).join("")}
  catch(e){auditBox.innerHTML="⚠️ "+esc(e.message)}}
 db.collection("cup").doc("main").onSnapshot(d=>{mainLoaded=true;
  if(d.exists){mainData=d.data();if(!viewingArchive)merge()}else netStatus.innerText="⚠️ No tournament data yet"},
  e=>netStatus.innerText="⚠️ "+e.message);
 db.collection("cupMatches").onSnapshot(q=>{matchesLoaded=true;matchDocs={};q.forEach(d=>matchDocs[d.id]=d.data());if(!viewingArchive)merge()},
  e=>netStatus.innerText="⚠️ "+e.message);
-db.collection("cupArchive").onSnapshot(q=>{
- archiveList=[];q.forEach(d=>{if(!/^\d{4}$/.test(d.id))return;let x=d.data();archiveList.push({year:d.id,champion:x.champion||""})});
+db.collection("cupArchive").onSnapshot(q=>{archiveList=[];
+ q.forEach(d=>{if(!/^\d{4}$/.test(d.id))return;let x=d.data();archiveList.push({year:d.id,champion:x.champion||""})});
  archiveList.sort((a,b)=>b.year-a.year);let cur=seasonSelect.value;
  seasonSelect.innerHTML='<option value="live">Live</option>'+archiveList.map(a=>`<option value="${esc(a.year)}">${esc(a.year)} Archive</option>`).join("");
  seasonSelect.value=[...seasonSelect.options].some(o=>o.value==cur)?cur:"live";
@@ -249,16 +261,15 @@ function merge(){if(!mainData||!matchesLoaded||viewingArchive)return;
 async function changeSeason(v){
  if(v=="live"){viewingArchive="";archiveNote.innerText="";seasonTitle.innerText=(mainData&&mainData.seasonYear)||"2027";dataSig="";photoSig="";merge();return}
  try{let d=await db.collection("cupArchive").doc(String(v)).get();if(!d.exists)return alert("Archive not found");
-  let x=d.data(),matches=x.matches||[];
-  if(!matches.length){let md=await db.collection("cupArchive").doc(String(v)+"-matches").get();if(md.exists)matches=md.data().matches||[]}
-  viewingArchive=String(v);archiveNote.innerText="📜 Read-only archive";seasonTitle.innerText=v;photoSig="";
-  setS({...x.main,matches});render();showPage("home")}catch(e){alert(e.message)}}
+ let x=d.data(),matches=x.matches||[];
+ if(!matches.length){let md=await db.collection("cupArchive").doc(String(v)+"-matches").get();if(md.exists)matches=md.data().matches||[]}
+ viewingArchive=String(v);archiveNote.innerText="📜 Read-only archive";seasonTitle.innerText=v;photoSig="";
+ setS({...x.main,matches});render();showPage("home")}catch(e){alert(e.message)}}
 function kbOf(x){return Math.round(new Blob([JSON.stringify(x||{})]).size/1024)}
 function meterRow(label,kb){let color=kb<600?"#00b894":kb<=800?"#ffb347":"#ff2e88",icon=kb<600?"🟢":kb<=800?"🟡":"🔴",pct=Math.min(100,Math.round(kb/1024*100));
  return `<div class="meterRow"><b>${icon} ${label}: ${kb} KB / 1024 KB (${pct}%)</b><div class="meterBar"><div class="meterFill" style="width:${pct}%;background:${color}"></div></div></div>`}
 function renderStorageMeter(){if(!S||!storageMeter)return;let main={...S};delete main.matches;
- let liveMain=kbOf(main),archiveMain=kbOf({main}),archiveMatches=kbOf({matches:S.matches});
- let photos=0,playerPhotos=0;
+ let liveMain=kbOf(main),archiveMain=kbOf({main}),archiveMatches=kbOf({matches:S.matches}),photos=0,playerPhotos=0;
  Object.values(S.info||{}).forEach(info=>{if(info.logo)photos++;if(info.coachPhoto)photos++;if(info.managerPhoto)photos++;photos+=(info.photos||[]).length});
  photos+=(S.gallery||[]).length;Object.values(S.players||{}).flat().forEach(p=>{if(parsePlayer(p).photo)playerPhotos++});
  storageMeter.innerHTML=meterRow("Live main cup/main",liveMain)+meterRow("Archive main",archiveMain)+meterRow("Archive matches",archiveMatches)+
@@ -269,19 +280,16 @@ function exportBackup(){if(!S)return alert("No data");let year=seasonYear.value|
  let blob=new Blob([JSON.stringify(data)],{type:"application/json"}),a=document.createElement("a");
  a.href=URL.createObjectURL(blob);a.download="ruborogota-"+year+"-backup.json";a.click();logAudit("EXPORT_BACKUP",year)}
 async function importBackup(){if(viewingArchive)return alert("Switch Live first");
- let f=importFile.files[0];if(!f)return alert("Choose JSON");
- if(!confirm("IMPORT replaces LIVE data. Continue?"))return;
+ let f=importFile.files[0];if(!f)return alert("Choose JSON");if(!confirm("IMPORT replaces LIVE data. Continue?"))return;
  try{let x=JSON.parse(await f.text());setS({...x.main,matches:x.matches||[]});dataSig="";await save();logAudit("IMPORT_BACKUP",x.year||"");alert("✅ Imported")}
  catch(e){alert(e.message)}}
 async function archiveSeason(){if(viewingArchive)return alert("Switch Live first");if(!S)return;
  let year=String(seasonYear.value||S.seasonYear||"").trim();if(!/^\d{4}$/.test(year))return alert("Enter year");
  let main={...S,seasonYear:year};delete main.matches;delete main.fees;
- if(kbOf(main)>950)return alert("🔴 Main too large");
- if(!confirm("Archive "+year+" split main+matches?"))return;
+ if(kbOf(main)>950)return alert("🔴 Main too large");if(!confirm("Archive "+year+" split main+matches?"))return;
  try{await db.collection("cupArchive").doc(year).set({year,champion:winner(S.matches[15])||"",archivedAt:Date.now(),main});
  await db.collection("cupArchive").doc(year+"-matches").set({year,matches:S.matches});
- S.seasonYear=year;await save();logAudit("ARCHIVE",year);alert("🏆 "+year+" archived split")}
- catch(e){alert(e.message)}}
+ S.seasonYear=year;await save();logAudit("ARCHIVE",year);alert("🏆 "+year+" archived split")}catch(e){alert(e.message)}}
 async function carryForward(){if(viewingArchive)return alert("Switch Live first");
  if(!S||S.A.length!=4||S.B.length!=4)return alert("Need 8 teams");
  let year=String(seasonYear.value||"").trim();if(!/^\d{4}$/.test(year))return alert("Enter new year");
@@ -364,8 +372,7 @@ function playerMatchStats(name,team){let apps=0,mins=0,n=name.toLowerCase();
  if(start!==null&&start<=end){apps++;mins+=Math.max(0,end-start)}});return{apps,mins}}
 let lastCountSig="";
 function tickClocks(){document.querySelectorAll(".liveClock").forEach(el=>{
- if(el.dataset.status=="Half Time"){el.innerText="HT 45:00";return}
- if(el.dataset.status!="LIVE")return;
+ if(el.dataset.status=="Half Time"){el.innerText="HT 45:00";return}if(el.dataset.status!="LIVE")return;
  el.innerText=fmtClock(clockSeconds(+el.dataset.start,el.dataset.ht=="1"),el.dataset.ht=="1")});
  if(!S||S.matches.length<16)return;let live=S.matches.find(isLive),html="",info="";
  if(viewingArchive){let champ=winner(S.matches[15]);html="🏆 "+viewingArchive+" Archive";info=champ?"Champions: "+teamLink(champ):"Season archive"}
@@ -432,8 +439,7 @@ function headToHead(a,b){let pa=0,pb=0,gd=0;
 function table(g,includeLive=true){let r=(g||[]).map((name,idx)=>({name,idx,P:0,W:0,D:0,L:0,GF:0,GA:0,Pts:0,CS:0,live:false}));
  S.matches.filter(m=>String(m.stage).startsWith("Group")&&m.hg!==""&&m.status!="Upcoming"&&(includeLive||!isLive(m))).forEach(m=>{
  let h=r.find(x=>x.name==m.home),a=r.find(x=>x.name==m.away);if(!h||!a)return;
- if(isLive(m)){h.live=true;a.live=true}
- h.P++;a.P++;h.GF+=+m.hg;h.GA+=+m.ag;a.GF+=+m.ag;a.GA+=+m.hg;
+ if(isLive(m)){h.live=true;a.live=true}h.P++;a.P++;h.GF+=+m.hg;h.GA+=+m.ag;a.GF+=+m.ag;a.GA+=+m.hg;
  if(!isLive(m)){if(+m.ag==0)h.CS++;if(+m.hg==0)a.CS++}
  if(+m.hg>+m.ag){h.W++;a.L++;h.Pts+=3}else if(+m.hg<+m.ag){a.W++;h.L++;a.Pts+=3}else{h.D++;a.D++;h.Pts++;a.Pts++}});
  return r.sort((x,y)=>y.Pts-x.Pts||(y.GF-y.GA)-(x.GF-x.GA)||y.GF-x.GF||headToHead(x.name,y.name)||fairPlay(x.name)-fairPlay(y.name)||x.idx-y.idx)}
@@ -463,8 +469,8 @@ function pensText(m){return m.hp!==""&&m.ap!==""?` (Pens ${m.hp}-${m.ap})`:""}
 function autoKO(){if(S.matches.length<16||viewingArchive)return;
  let before=S.matches.slice(12).map(m=>m.home+"|"+m.away).join(",");
  if(S.matches.slice(0,12).every(m=>m.hg!==""&&!isLive(m)&&m.status!="Upcoming")){
-  let A=table(S.A,false),B=table(S.B,false);
-  if(A[0]&&B[1]&&B[0]&&A[1]){S.matches[12].home=A[0].name;S.matches[12].away=B[1].name;S.matches[13].home=B[0].name;S.matches[13].away=A[1].name}}
+ let A=table(S.A,false),B=table(S.B,false);
+ if(A[0]&&B[1]&&B[0]&&A[1]){S.matches[12].home=A[0].name;S.matches[12].away=B[1].name;S.matches[13].home=B[0].name;S.matches[13].away=A[1].name}}
  let w1=winner(S.matches[12]),w2=winner(S.matches[13]);
  if(w1&&w2){S.matches[15].home=w1;S.matches[15].away=w2;S.matches[14].home=loser(S.matches[12]);S.matches[14].away=loser(S.matches[13])}
  let after=S.matches.slice(12).map(m=>m.home+"|"+m.away).join(",");
@@ -542,8 +548,7 @@ function teamsHTML(all){return `<div class="box"><h3>👥 Teams</h3><div class="
  <span class="link" onclick="goTeam('${enc(t)}')">${esc(t)}</span>${lm?`<span class="liveBadge">🔴 ${clockSpan(lm)} ${lm.hg}-${lm.ag}</span>`:""}</td>
  <td>${groupOf(t)}</td><td><b>${rankOf(t)}</b></td>
  <td>${teamForm(t).map(f=>`<span class="form ${f}">${f}</span>`).join("")||"-"}</td>
- <td>${esc(S.feeStatus[t]||"-")}</td>
- <td><button class="btn btn-small" onclick="goTeam('${enc(t)}')">VIEW</button></td></tr>`}).join("")}</table></div></div>`}
+ <td>${esc(S.feeStatus[t]||"-")}</td><td><button class="btn btn-small" onclick="goTeam('${enc(t)}')">VIEW</button></td></tr>`}).join("")}</table></div></div>`}
 function showTeam(name){let info=S.info[name]||{},players=(S.players[name]||[]).map(parsePlayer);
  staffDetail.innerHTML="";playerDetail.innerHTML="";
  let lm=S.matches.find(m=>isLive(m)&&(m.home==name||m.away==name));
@@ -562,8 +567,7 @@ function showTeam(name){let info=S.info[name]||{},players=(S.players[name]||[]).
  <tr><td>🏢 Management</td><td>-</td><td>${esc(info.management||"-")}</td></tr>
  <tr><td>🤝 Sponsors</td><td>-</td><td>${esc(info.sponsor||"-")}</td></tr></table></div></div>
  <div class="box"><h3>📜 History</h3><p>${esc(info.history||"-")}</p></div>
- <h2 class="title">📸 ${esc(name)} Photos</h2>${teamSliderHTML(name,info.photos||[])}
- <h2 class="title">Squad</h2>
+ <h2 class="title">📸 ${esc(name)} Photos</h2>${teamSliderHTML(name,info.photos||[])}<h2 class="title">Squad</h2>
  ${["🧤 GOALKEEPERS","🛡️ DEFENDERS","⚙️ MIDFIELDERS","⚽ FORWARDS"].map(g=>{
  let list=players.filter(p=>posGroup(p.pos)==g);if(!list.length)return"";
  return `<div class="box"><h3>${g}</h3><div class="tableWrap"><table class="teamTable squadTable" style="min-width:760px">
@@ -601,8 +605,8 @@ function playerOptions(list){if(!list.length)return `<option value="">No players
  ${list.filter(p=>p.team==team).map(p=>`<option value="${esc(p.name)}">#${esc(p.num)} ${esc(p.name)} (${esc(p.pos)})</option>`).join("")}</optgroup>`).join("")}
 function lineupSelects(i,team,current,side){let real=realTeamName(team);
  let names=String(current||"").split("\n").map(x=>parsePlayer(x).name),squad=(S.players[real]||[]).map(parsePlayer);
- return `<h4>${esc(bracketTeam(team))} Lineup (${names.filter(Boolean).length}/11)</h4>`+
- Array.from({length:11},(_,n)=>`<select id="${side}${i}_${n}"><option value="">-- Player ${n+1} --</option>
+ return `<label>${esc(bracketTeam(team))} Lineup (${names.filter(Boolean).length}/11)</label>`+
+ Array.from({length:11},(_,n)=>`<label>Player ${n+1}</label><select id="${side}${i}_${n}"><option value="">-- Select Player ${n+1} --</option>
  ${squad.map(p=>`<option value="${esc(p.name)}" ${names[n]&&names[n].toLowerCase()==p.name.toLowerCase()?"selected":""}>#${esc(p.num)} ${esc(p.name)} (${esc(p.pos)})</option>`).join("")}</select>`).join("")}
 function formationSelect(i,id,val){return `<select id="${id}${i}">${["4-3-3","4-4-2","3-5-2","4-2-3-1","3-4-3"]
  .map(f=>`<option ${val==f?"selected":""}>${f}</option>`).join("")}</select>`}
@@ -622,9 +626,9 @@ function renderStatEditor(){if(panel.style.display!="block"||!statMatch.options.
  <button class="btn btn-green" onclick="secondHalf(${i})">2ND</button>
  <button class="btn btn-red" onclick="endMatch(${i})">END</button>
  <button class="btn" onclick="resetMatch(${i})">RESET</button>
- <div class="box"><h4>🔄 Substitution</h4><input id="subMin" type="number" value="${matchMinute(m)}">
- <label>OUT</label><select id="subOut">${playerOptions(pitchPlayers(m))}</select>
- <label>IN</label><select id="subIn">${playerOptions(benchPlayers(m))}</select>
+ <div class="box"><h4>🔄 Substitution</h4><label>Substitution Minute</label><input id="subMin" type="number" value="${matchMinute(m)}">
+ <label>Player OUT</label><select id="subOut">${playerOptions(pitchPlayers(m))}</select>
+ <label>Player IN</label><select id="subIn">${playerOptions(benchPlayers(m))}</select>
  <button class="btn btn-blue" onclick="addSub(${i})">🔄 ADD SUB</button><p>${esc(m.subs||"No subs")}</p></div>`+
  STATS.map(s=>`<div class="statRow"><span>${s[1]}</span><span>
  <button class="btn btn-small" onclick="changeStat(${i},'${s[0]}',-1)">-</button> ${m.stats[s[0]]}
@@ -639,22 +643,21 @@ async function fanLogout(){await firebase.auth().signOut();sessionStorage.clear(
 function choiceKey(s){return String(s).replace(/[^a-zA-Z0-9]/g,"_")}
 async function initSecurePolls(){if(!S)return alert("No data");let batch=db.batch();
  S.matches.forEach((m,i)=>{
-  batch.set(db.collection("polls").doc("pred_"+i),{type:"prediction",match:i,open:true,title:m.home+" vs "+m.away},{merge:true});
-  batch.set(db.collection("pollCounts").doc("pred_"+i),{counts:{},total:0},{merge:true})});
+ batch.set(db.collection("polls").doc("pred_"+i),{type:"prediction",match:i,open:true,title:m.home+" vs "+m.away},{merge:true});
+ batch.set(db.collection("pollCounts").doc("pred_"+i),{counts:{},total:0},{merge:true})});
  batch.set(db.collection("polls").doc("mom_tournament"),{type:"mom",open:true,title:"Player / MOTM"},{merge:true});
  batch.set(db.collection("pollCounts").doc("mom_tournament"),{counts:{},total:0},{merge:true});
  await batch.commit();logAudit("INIT_POLLS","");alert("🔐 Secure polls initialized")}
 async function secureVote(pollId,choice,label){
- if(viewingArchive)return alert("Archive read-only");
- if(!fanUser)return alert("Sign in with Google first");
+ if(viewingArchive)return alert("Archive read-only");if(!fanUser)return alert("Sign in with Google first");
  let key=choiceKey(choice),ballotRef=db.collection("ballots").doc(pollId+"_"+fanUser.uid),
  countRef=db.collection("pollCounts").doc(pollId);
  try{await db.runTransaction(async tx=>{
-  let b=await tx.get(ballotRef);if(b.exists)throw new Error("You already voted in this poll");
-  let c=await tx.get(countRef);if(!c.exists)throw new Error("Poll not initialized by Super Admin");
-  let data=c.data(),counts={...(data.counts||{})};counts[key]=(counts[key]||0)+1;
-  tx.set(ballotRef,{pollId,uid:fanUser.uid,choice,choiceKey:key,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  tx.update(countRef,{counts,total:(data.total||0)+1})});
+ let b=await tx.get(ballotRef);if(b.exists)throw new Error("You already voted in this poll");
+ let c=await tx.get(countRef);if(!c.exists)throw new Error("Poll not initialized by Super Admin");
+ let data=c.data(),counts={...(data.counts||{})};counts[key]=(counts[key]||0)+1;
+ tx.set(ballotRef,{pollId,uid:fanUser.uid,choice,choiceKey:key,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ tx.update(countRef,{counts,total:(data.total||0)+1})});
  alert("✅ Vote saved: "+label)}catch(e){alert(e.message)}}
 async function predict(){if(predHome.value===""||predAway.value==="")return alert("Enter score");
  let choice=predHome.value+"-"+predAway.value;secureVote("pred_"+voteMatch.value,choice,choice)}
@@ -663,9 +666,9 @@ function renderVotes(){
  let mom=pollCounts.mom_tournament||{counts:{}},rows=Object.entries(mom.counts||{}).sort((a,b)=>b[1]-a[1]);
  momBox.innerHTML=rows.length?rows.map((x,i)=>`<p>${i+1}. ⭐ ${esc(x[0].replaceAll("_"," "))} <b>${x[1]} votes</b></p>`).join(""):"<p>No secure votes yet</p>";
  let preds=Object.entries(pollCounts).filter(x=>x[0].startsWith("pred_"))
-  .flatMap(([id,data])=>Object.entries(data.counts||{}).map(([score,n])=>({id,score,n}))).sort((a,b)=>b.n-a.n);
+ .flatMap(([id,data])=>Object.entries(data.counts||{}).map(([score,n])=>({id,score,n}))).sort((a,b)=>b.n-a.n);
  predBox.innerHTML=preds.length?preds.map(x=>{let m=S.matches[+x.id.slice(5)];
- return `<p>🔮 ${m?esc(m.home)+" vs "+esc(m.away):""} <b>${esc(x.score)}</b> (${x.n})</p>`}).join(""):"<p>No secure predictions yet</p>"}
+ return `<p>🔮 ${m?esc(m.home)+" vs "+esc(m.away):""} <b>${esc(x.score.replaceAll("_","-"))}</b> (${x.n})</p>`}).join(""):"<p>No secure predictions yet</p>"}
 function saveAwards(){S.awards={player:awPlayer.value,coach:awCoach.value,captain:awCaptain.value};
  document.activeElement.blur();save();logAudit("AWARDS",JSON.stringify(S.awards));alert("🏆 Awards saved")}
 function statTable(title,rows,label,linkFn){return `<div class="box"><h3>${title}</h3><div class="tableWrap">
@@ -717,33 +720,28 @@ function awardsHTML(){let top=f=>countNames(f)[0]||["-",0];
  ${rows.map(r=>`<tr><td>${r[0]}</td><td>${!r[1]||r[1]=="-"?"To be decided":r[4]=="plain"?esc(r[1]):r[4]=="team"?teamLink(r[1]):playerLink(r[1])}</td>
  <td>${r[2]?teamLink(r[2]):"-"}</td><td>${esc(r[3]||"-")}</td></tr>`).join("")}</table></div></div>`+past}
 function feeStatusOf(paid,total){if(!total)return"-";if(paid>=total)return"Paid";if(paid>0)return"Partial";return"Unpaid"}
-async function loadFinance(){
- try{let q=await db.collection("finance").get();financeDocs={};q.forEach(d=>financeDocs[d.id]=d.data())}
- catch(e){financeDocs={}}
- if(S)renderAdmin([...S.A,...S.B])}
+async function loadFinance(){try{let q=await db.collection("finance").get();financeDocs={};q.forEach(d=>financeDocs[d.id]=d.data())}
+ catch(e){financeDocs={}}if(S)renderAdmin([...S.A,...S.B])}
 function feesHTML(all){
  if(!Object.keys(financeDocs).length)
-  return `<p>🔒 Private finance: only Super Admin / Treasurer can see amounts.</p>
-  <div class="tableWrap"><table class="teamTable"><tr><th>Team</th><th>Status</th></tr>
-  ${all.map(t=>`<tr><td>${teamLink(t)}</td><td>${esc(S.feeStatus[t]||"-")}</td></tr>`).join("")}</table></div>`;
+ return `<p>🔒 Private finance: only Super Admin / Treasurer can see amounts.</p>
+ <div class="tableWrap"><table class="teamTable"><tr><th>Team</th><th>Status</th></tr>
+ ${all.map(t=>`<tr><td>${teamLink(t)}</td><td>${esc(S.feeStatus[t]||"-")}</td></tr>`).join("")}</table></div>`;
  return `<div class="tableWrap"><table class="teamTable"><tr><th>Team</th><th>Paid</th><th>Total</th><th>Balance</th><th>Status</th></tr>
  ${all.map(t=>{let f=financeDocs[t]||{paid:0,total:0};
  return `<tr><td>${teamLink(t)}</td><td>${f.paid||0}</td><td>${f.total||0}</td><td><b>${(f.total||0)-(f.paid||0)}</b></td>
  <td>${feeStatusOf(f.paid||0,f.total||0)}</td></tr>`}).join("")}</table></div>`}
-async function migrateFees(){
- if(!confirm("Move fee amounts from public main to private finance?"))return;
+async function migrateFees(){if(!confirm("Move fee amounts from public main to private finance?"))return;
  try{let batch=db.batch();
-  Object.entries(S.fees||{}).forEach(([team,f])=>{
-   batch.set(db.collection("finance").doc(team),{paid:+f.paid||0,total:+f.total||0});
-   S.feeStatus[team]=feeStatusOf(+f.paid||0,+f.total||0)});
-  await batch.commit();S.fees={};await save();logAudit("MIGRATE_FEES","");
-  await loadFinance();alert("🔒 Fees private now")}
+ Object.entries(S.fees||{}).forEach(([team,f])=>{
+ batch.set(db.collection("finance").doc(team),{paid:+f.paid||0,total:+f.total||0});
+ S.feeStatus[team]=feeStatusOf(+f.paid||0,+f.total||0)});
+ await batch.commit();S.fees={};await save();logAudit("MIGRATE_FEES","");await loadFinance();alert("🔒 Fees private now")}
  catch(e){alert(e.message)}}
-async function saveFee(){
- let team=feeTeam.value,paid=+feePaid.value||0,total=+feeTotal.value||0;
+async function saveFee(){let team=feeTeam.value,paid=+feePaid.value||0,total=+feeTotal.value||0;
  try{await db.collection("finance").doc(team).set({paid,total});
-  financeDocs[team]={paid,total};S.feeStatus[team]=feeStatusOf(paid,total);
-  document.activeElement.blur();await save();logAudit("FEE",team+" "+paid+"/"+total);alert("🔒 Private fee saved")}
+ financeDocs[team]={paid,total};S.feeStatus[team]=feeStatusOf(paid,total);
+ document.activeElement.blur();await save();logAudit("FEE",team+" "+paid+"/"+total);alert("🔒 Private fee saved")}
  catch(e){alert(e.message)}}
 function renderAdmin(all){
  if(panel.style.display!="block"||viewingArchive){adminMatches.innerHTML="";statEditor.innerHTML="";return}
@@ -767,16 +765,23 @@ function renderAdmin(all){
  <button class="btn" onclick="goal(${i},'h',1)">⚽ HOME</button><button class="btn" onclick="goal(${i},'a',1)">⚽ AWAY</button>
  <button class="btn btn-blue" onclick="halfTime(${i})">HT</button><button class="btn btn-green" onclick="secondHalf(${i})">2ND</button>
  <button class="btn btn-red" onclick="endMatch(${i})">END</button>
- <input id="date${i}" type="date" value="${m.iso?m.iso.slice(0,10):"2027-12-20"}"><input id="time${i}" type="time" value="${m.iso?m.iso.slice(11,16):"14:00"}">
- <label>Score</label><input id="hg${i}" type="number" value="${m.hg}"><input id="ag${i}" type="number" value="${m.ag}">
- <label>Pens</label><input id="hp${i}" type="number" value="${m.hp}"><input id="ap${i}" type="number" value="${m.ap}">
- <select id="st${i}">${["Upcoming","LIVE","Half Time","Full Time"].map(s=>`<option ${m.status==s?"selected":""}>${s}</option>`).join("")}</select>
- <input id="sc${i}" value="${esc(m.scorers)}"><input id="as${i}" value="${esc(m.assists)}">
- <input id="yc${i}" value="${esc(m.yellow)}"><input id="rc${i}" value="${esc(m.red)}">
- <textarea id="ev${i}">${esc(m.events)}</textarea><textarea id="sb${i}">${esc(m.subs)}</textarea>
+ <label>Match Date</label><input id="date${i}" type="date" value="${m.iso?m.iso.slice(0,10):"2027-12-20"}">
+ <label>Match Time</label><input id="time${i}" type="time" value="${m.iso?m.iso.slice(11,16):"14:00"}">
+ <label>Home Score</label><input id="hg${i}" type="number" value="${m.hg}">
+ <label>Away Score</label><input id="ag${i}" type="number" value="${m.ag}">
+ <label>Home Penalties</label><input id="hp${i}" type="number" value="${m.hp}">
+ <label>Away Penalties</label><input id="ap${i}" type="number" value="${m.ap}">
+ <label>Match Status</label><select id="st${i}">${["Upcoming","LIVE","Half Time","Full Time"].map(s=>`<option ${m.status==s?"selected":""}>${s}</option>`).join("")}</select>
+ <label>Scorers, Comma Separated</label><input id="sc${i}" value="${esc(m.scorers)}" placeholder="Player 1, Player 2">
+ <label>Assists, Comma Separated</label><input id="as${i}" value="${esc(m.assists)}" placeholder="Player 1, Player 2">
+ <label>Yellow Cards, Comma Separated</label><input id="yc${i}" value="${esc(m.yellow)}">
+ <label>Red Cards, Comma Separated</label><input id="rc${i}" value="${esc(m.red)}">
+ <label>Timeline Events, One Per Line</label><textarea id="ev${i}">${esc(m.events)}</textarea>
+ <label>Substitutions: Minute|OUT|IN</label><textarea id="sb${i}">${esc(m.subs)}</textarea>
  <label>Home Formation</label>${formationSelect(i,"fh",m.formationHome)}${lineupSelects(i,m.home,m.lineupHome,"lh")}
  <label>Away Formation</label>${formationSelect(i,"fa",m.formationAway)}${lineupSelects(i,m.away,m.lineupAway,"la")}
- <input id="mom${i}" value="${esc(m.mom)}"><button class="btn" onclick="upd(${i})">UPDATE</button></div>`).join("")}
+ <label>Man of the Match</label><input id="mom${i}" value="${esc(m.mom)}" placeholder="MOTM name">
+ <button class="btn" onclick="upd(${i})">UPDATE MATCH</button></div>`).join("")}
 function render(){uid=0;fitTop();if(!S)return;
  if(S.tourneyLogo&&tourneyLogo.src!=S.tourneyLogo)tourneyLogo.src=S.tourneyLogo;
  if(!viewingArchive)seasonTitle.innerText=S.seasonYear||"2027";
