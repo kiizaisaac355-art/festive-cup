@@ -34,9 +34,9 @@
 body{background:#eaf6ff;color:#12002e;padding-top:300px;font-size:16px}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:0 10px 0}
 header{background:linear-gradient(90deg,#5ee7df,#3a8dff,#2b2be4);border-radius:22px 22px 0 0;padding:6px 16px 10px;display:flex;gap:18px;align-items:center}
-#tourneyLogo{width:99px;height:99px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88;background:#fff;cursor:pointer;flex:0 0 auto}
+#tourneyLogo{width:72px;height:72px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88;background:#fff;cursor:pointer;flex:0 0 auto}
 .headerTitle{flex:1;min-width:0}
-header h1{font-size:34px;color:#fdfcfd;line-height:1.15}header p{font-size:40px;color:#fff;font-weight:800}.adminDot{cursor:pointer;opacity:.1;padding:8px 14px}
+header h1{font-size:27px;color:#fdfcfd;line-height:1.15}header p{font-size:34px;color:#fff;font-weight:800}.adminDot{cursor:pointer;opacity:.1;padding:8px 14px}
 .headerTools{margin-left:auto;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:13px;padding:7px;display:flex;flex-direction:column;gap:5px;align-items:stretch;min-width:125px}
 #netStatus{text-align:center;font-weight:900;padding:4px 8px;font-size:11px;border-radius:20px;background:#d9f7df;color:#087a2e}
 .headerTools label{color:#fff;margin:0;font-size:11px}
@@ -125,8 +125,7 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 .heroOverlay .btn{pointer-events:auto;margin:4px 0 0;padding:12px 24px;box-shadow:0 6px 18px #0005}
 .slideBtn{position:absolute;bottom:52px;width:40px;height:40px;border-radius:50%;border:0;background:#ff2e88;color:#fff;font-size:22px;cursor:pointer;z-index:4;box-shadow:0 4px 14px #0006}
 .slidePrev{left:14px}.slideNext{right:14px}.dots{text-align:center;padding:10px;background:#fff}
-.dot,.hdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#ccc;margin:0 4px;cursor:pointer}
-.dot.active,.hdot.active{background:#ff2e88}.meterRow{margin:10px 0}
+.dot,.hdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#ccc;margin:0 4px;cursor:pointer}.dot.active,.hdot.active{background:#ff2e88}.meterRow{margin:10px 0}
 .sponsorLinkBox{text-align:center;background:linear-gradient(90deg,#2b2be4,#ff2e88);color:#fff}
 .sponsorLinkBox h3{font-size:24px;margin-bottom:8px}
 .sponsorSection{background:#fff;border-radius:24px;overflow:hidden;margin:22px 0;box-shadow:0 10px 28px #2b2be433;border-top:8px solid #ffb347}
@@ -186,6 +185,8 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 <div id="panel" style="display:none">
 <div class="box" style="display:flex;justify-content:space-between"><b id="whoBox"></b><button class="btn btn-red" onclick="logout()">LOGOUT</button></div>
 <div class="box"><h3>0. Backup / Archive / Secure</h3><div id="storageMeter">⏳ Calculating size...</div>
+<button class="btn btn-green" onclick="optimizeAllPhotos()">🗜️ Optimize All Photos Smaller</button>
+<button class="btn btn-blue" onclick="migratePhotosSeparate()">🗂️ Migrate Photos Separate</button>
 <label>Season Year</label><input id="seasonYear" type="number" value="2027">
 <button class="btn btn-green" onclick="exportBackup()">⬇️ Export Backup JSON</button>
 <label>Import Backup File</label><input id="importFile" type="file" accept=".json,application/json">
@@ -247,20 +248,19 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 <label>Best Coach</label><input id="awCoach" placeholder="Coach name">
 <label>Best Captain</label><input id="awCaptain" placeholder="Captain name">
 <button class="btn" onclick="saveAwards()">Save Awards</button></div>
-<div class="box"><h3>📊 Admin Dashboard / Sponsors</h3>
-<label>Dashboard Date</label><input id="analyticsDate" type="date">
+<div class="box"><h3>📊 Admin Dashboard / Sponsors</h3><label>Dashboard Date</label><input id="analyticsDate" type="date">
 <button class="btn btn-green" onclick="loadSponsorDashboard()">📊 Load Dashboard</button>
 <div id="sponsorDashboard"><p>Dashboard loads after Super Admin login. Unique phone counted once per day.</p></div>
 <div id="sponsorAdmin"></div>
 <button class="btn btn-blue" onclick="saveSponsors()">Save 5 Sponsors</button></div>
 </div></div>
 <a class="float" href="https://wa.me/256706594216">💬 WhatsApp</a>
-<!-- PART 2 CONTINUES HERE -->
+
  <script>
 const firebaseConfig={apiKey:"AIzaSyCSPYnhrbqUUDg6nagMbUUOQQUmlXLfQ-0",authDomain:"ruborogota-cup.firebaseapp.com",projectId:"ruborogota-cup",storageBucket:"ruborogota-cup.firebasestorage.app",messagingSenderId:"746800853235",appId:"1:746800853235:web:3b9c033658e7fe0b7c8786"};
 firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(e=>console.log(e.code));
-let S=null,mainData=null,matchDocs={},uid=0,mainLoaded=false,matchesLoaded=false,allPhotos=[],koSavedSig="",photoSig="",dataSig="",viewingArchive="",archiveList=[],fanUser=null,pollCounts={},financeDocs={};
+let S=null,mainData=null,matchDocs={},uid=0,mainLoaded=false,matchesLoaded=false,allPhotos=[],koSavedSig="",photoSig="",dataSig="",viewingArchive="",archiveList=[],fanUser=null,pollCounts={},financeDocs={},photoDocs={},photosLoaded=false;
 const SAMPLE_PHOTOS=[
  {img:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=800",cap:"⚽ Sample • Match Day"},
  {img:"https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=800",cap:"🏟️ Sample • Stadium"},
@@ -289,6 +289,9 @@ db.collection("cup").doc("main").onSnapshot(d=>{mainLoaded=true;
  e=>netStatus.innerText="⚠️ "+e.message);
 db.collection("cupMatches").onSnapshot(q=>{matchesLoaded=true;matchDocs={};q.forEach(d=>matchDocs[d.id]=d.data());if(!viewingArchive)merge()},
  e=>netStatus.innerText="⚠️ "+e.message);
+db.collection("cupPhotos").onSnapshot(q=>{photosLoaded=true;photoDocs={};
+ q.forEach(d=>photoDocs[d.id]=d.data());if(mainData&&!viewingArchive)merge()},
+ e=>{photosLoaded=true;netStatus.innerText="⚠️ Photos: "+e.message;if(mainData&&!viewingArchive)merge()});
 db.collection("cupArchive").onSnapshot(q=>{archiveList=[];
  q.forEach(d=>{if(!/^\d{4}$/.test(d.id))return;let x=d.data();archiveList.push({year:d.id,champion:x.champion||""})});
  archiveList.sort((a,b)=>b.year-a.year);let cur=seasonSelect.value;
@@ -306,28 +309,80 @@ function fillMatches(base){const KO=[["Semi-Final 1","Winner A","Runner B","2:00
 function setS(next){S=next;S.A=S.A||[];S.B=S.B||[];S.players=S.players||{};S.info=S.info||{};S.playerInfo=S.playerInfo||{};
  S.fees=S.fees||{};S.feeStatus=S.feeStatus||{};S.news=S.news||[];S.gallery=S.gallery||[];S.awards=S.awards||{};S.sponsors=S.sponsors||[];
  S.matches=fillMatches((S.matches||[]).map(normalize))}
-function merge(){if(!mainData||!matchesLoaded||viewingArchive)return;
+function photoIdFor(img){let h=5381;for(let i=0;i<img.length;i++)h=((h<<5)+h+img.charCodeAt(i))>>>0;
+ return "p_"+h.toString(36)+"_"+img.length}
+function resolvePhotos(value){
+ if(typeof value=="string")return value.replace(/photo:([A-Za-z0-9_-]+)/g,(m,id)=>photoDocs[id]?photoDocs[id].img:m);
+ if(Array.isArray(value))return value.map(resolvePhotos);
+ if(value&&typeof value=="object"){let o={};for(let k in value)o[k]=resolvePhotos(value[k]);return o}
+ return value}
+function stripPhotoData(value,batch){
+ let byImg={};Object.entries(photoDocs).forEach(([id,p])=>{if(p.img)byImg[p.img]=id});
+ function walk(v){
+  if(typeof v=="string")return v.replace(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/g,img=>{
+   let id=byImg[img]||photoIdFor(img);
+   if(batch&&!photoDocs[id])batch.set(db.collection("cupPhotos").doc(id),{img,updatedAt:Date.now()});
+   return "photo:"+id});
+  if(Array.isArray(v))return v.map(walk);
+  if(v&&typeof v=="object"){let o={};for(let k in v)o[k]=walk(v[k]);return o}
+  return v}
+ return walk(value)}
+function merge(){if(!mainData||!matchesLoaded||!photosLoaded||viewingArchive)return;
  let base=(mainData.matches||[]).map(normalize);Object.keys(matchDocs).forEach(k=>base[+k]=normalize(matchDocs[k]));
- let next={...mainData,matches:fillMatches(base)},sig=JSON.stringify(next);if(sig==dataSig)return;
- dataSig=sig;setS(next);try{render()}catch(e){console.log(e);netStatus.innerText="⚠️ "+e.message}}
+ let raw={...mainData,matches:fillMatches(base)};
+ let sig=JSON.stringify(raw)+"|"+Object.entries(photoDocs).map(([id,p])=>id+":"+(p.img||"").length).join(",");
+ if(sig==dataSig)return;dataSig=sig;setS(resolvePhotos(raw));
+ try{render()}catch(e){console.log(e);netStatus.innerText="⚠️ "+e.message}}
 async function changeSeason(v){
  if(v=="live"){viewingArchive="";archiveNote.innerText="";seasonTitle.innerText=(mainData&&mainData.seasonYear)||"2027";dataSig="";photoSig="";merge();return}
  try{let d=await db.collection("cupArchive").doc(String(v)).get();if(!d.exists)return alert("Archive not found");
  let x=d.data(),matches=x.matches||[];
  if(!matches.length){let md=await db.collection("cupArchive").doc(String(v)+"-matches").get();if(md.exists)matches=md.data().matches||[]}
  viewingArchive=String(v);archiveNote.innerText="📜 Read-only archive";seasonTitle.innerText=v;photoSig="";
- setS({...x.main,matches});render();showPage("home")}catch(e){alert(e.message)}}
+ setS(resolvePhotos({...x.main,matches}));render();showPage("home")}catch(e){alert(e.message)}}
 function kbOf(x){return Math.round(new Blob([JSON.stringify(x||{})]).size/1024)}
 function meterRow(label,kb){let color=kb<600?"#00b894":kb<=800?"#ffb347":"#ff2e88",icon=kb<600?"🟢":kb<=800?"🟡":"🔴",pct=Math.min(100,Math.round(kb/1024*100));
  return `<div class="meterRow"><b>${icon} ${label}: ${kb} KB / 1024 KB (${pct}%)</b><div class="meterBar"><div class="meterFill" style="width:${pct}%;background:${color}"></div></div></div>`}
 function renderStorageMeter(){if(!S||!storageMeter)return;let main={...S};delete main.matches;
- let liveMain=kbOf(main),archiveMain=kbOf({main}),archiveMatches=kbOf({matches:S.matches}),photos=0,playerPhotos=0;
+ let strippedMain=stripPhotoData(main),liveMain=kbOf(strippedMain),archiveMain=kbOf({main:strippedMain}),archiveMatches=kbOf({matches:S.matches}),photos=0,playerPhotos=0;
  Object.values(S.info||{}).forEach(info=>{if(info.logo)photos++;if(info.coachPhoto)photos++;if(info.managerPhoto)photos++;photos+=(info.photos||[]).length});
  photos+=(S.gallery||[]).length;(S.sponsors||[]).forEach(s=>{if(s.logo)photos++;if(s.banner)photos++});
  Object.values(S.players||{}).flat().forEach(p=>{if(parsePlayer(p).photo)playerPhotos++});
  storageMeter.innerHTML=meterRow("Live main cup/main",liveMain)+meterRow("Archive main",archiveMain)+meterRow("Archive matches",archiveMatches)+
  `<p>Photos team/gallery/officials/sponsors <b>${photos}</b>, player <b>${playerPhotos}</b></p>`+
  (liveMain>800?'<p style="color:#c2183f"><b>🔴 Stop adding photos.</b></p>':liveMain>600?'<p style="color:#b26a00"><b>🟡 Careful.</b></p>':'<p style="color:#087a2e"><b>🟢 Safe.</b></p>')}
+function shrinkDataUrl(src,maxW,quality){return new Promise(r=>{
+ if(!src||!String(src).startsWith("data:image"))return r(src||"");
+ let img=new Image();img.onerror=()=>r(src);
+ img.onload=()=>{let c=document.createElement("canvas"),sc=Math.min(1,maxW/img.width);
+ c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+ c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+ let out=c.toDataURL("image/jpeg",quality);r(out.length<src.length?out:src)};
+ img.src=src})}
+async function optimizeAllPhotos(){
+ if(viewingArchive)return alert("Switch Live first");
+ if(!confirm("Export Backup first. Optimize all photos smaller?"))return;
+ S.tourneyLogo=await shrinkDataUrl(S.tourneyLogo,250,.5);
+ for(let team in S.info){let info=S.info[team];
+  info.logo=await shrinkDataUrl(info.logo,250,.5);
+  info.coachPhoto=await shrinkDataUrl(info.coachPhoto,250,.45);
+  info.managerPhoto=await shrinkDataUrl(info.managerPhoto,250,.45);
+  for(let p of info.photos||[])p.img=await shrinkDataUrl(p.img,450,.42)}
+ for(let p of S.gallery||[])p.img=await shrinkDataUrl(p.img,450,.42);
+ for(let sp of S.sponsors||[]){sp.logo=await shrinkDataUrl(sp.logo,250,.5);sp.banner=await shrinkDataUrl(sp.banner,600,.42)}
+ for(let team in S.players){let next=[];
+  for(let line of S.players[team]){let p=parsePlayer(line);
+   next.push(p.num+" | "+p.name+" | "+p.pos+" | "+await shrinkDataUrl(p.photo,250,.45))}
+  S.players[team]=next}
+ try{let ok=await save();logAudit("OPTIMIZE_PHOTOS","");
+ alert(ok?"✅ Photos optimized and confirmed by Firebase":"💾 Optimized on phone only, waiting sync")}
+ catch(e){alert("❌ Optimize NOT saved: "+e.message)}}
+async function migratePhotosSeparate(){
+ if(viewingArchive)return alert("Switch Live first");
+ if(!confirm("Export Backup first. Copy photos to cupPhotos and strip cup/main?"))return;
+ try{let ok=await save();logAudit("MIGRATE_PHOTOS","");
+ alert(ok?"🗂️ Photos migrated and confirmed by Firebase. Refresh and check photos and storage meter.":"💾 Migration saved on phone only, waiting sync")}
+ catch(e){alert("❌ Migration NOT confirmed: "+e.message)}}
 function exportBackup(){if(!S)return alert("No data");let year=seasonYear.value||S.seasonYear||"2027";
  let data={year,exportedAt:new Date().toISOString(),main:{...S},matches:S.matches,pollCounts};delete data.main.matches;
  let blob=new Blob([JSON.stringify(data)],{type:"application/json"}),a=document.createElement("a");
@@ -339,7 +394,7 @@ async function importBackup(){if(viewingArchive)return alert("Switch Live first"
  catch(e){alert("❌ Import not confirmed: "+e.message)}}
 async function archiveSeason(){if(viewingArchive)return alert("Switch Live first");if(!S)return;
  let year=String(seasonYear.value||S.seasonYear||"").trim();if(!/^\d{4}$/.test(year))return alert("Enter year");
- let main={...S,seasonYear:year};delete main.matches;delete main.fees;
+ let main={...S,seasonYear:year};delete main.matches;delete main.fees;main=stripPhotoData(main);
  if(kbOf(main)>950)return alert("🔴 Main too large");if(!confirm("Archive "+year+" split main+matches?"))return;
  try{await db.collection("cupArchive").doc(year).set({year,champion:winner(S.matches[15])||"",archivedAt:Date.now(),main});
  await db.collection("cupArchive").doc(year+"-matches").set({year,matches:S.matches});
@@ -379,15 +434,15 @@ function playerLink(n){return `<span class="link" onclick="goPlayer('${enc(n)}')
 function staffLink(t,r,n){return `<span class="link" onclick="showStaff('${enc(t)}','${r}')">${esc(n)}</span>`}
 function goTeam(e){showPage("teams");showTeam(decodeURIComponent(e))}
 function goPlayer(e){let n=decodeURIComponent(e),t=findPlayerTeam(n);showPage("teams");if(t)showTeam(t);showPlayer(enc(t),enc(n))}
-function findPlayerTeam(n){for(let t in S.players)if((S.players[t]||[]).map(parsePlayer).some(p=>p.name.toLowerCase()==String(n).toLowerCase()))return t;return ""}
-function playerKey(t,n){return t+"|"+String(n).toLowerCase()}
+function findPlayerTeam(n){for(let t in S.players)if((S.players[t]||[]).map(parsePlayer).some(p=>p.name.toLowerCase()==String(n).toLowerCase()))return t;return ""}function playerKey(t,n){return t+"|"+String(n).toLowerCase()}
 async function save(i){
  if(viewingArchive){alert("❌ NOT SAVED: Archive is read-only");throw new Error("Archive read-only")}
- let main={...S};delete main.matches;delete main.fees;
- if(i===undefined&&kbOf(main)>950){alert("❌ NOT SAVED: Main is "+kbOf(main)+" KB, too large");throw new Error("Main too large")}
  let batch=db.batch();
  if(i!==undefined)batch.set(db.collection("cupMatches").doc(String(i)),S.matches[i]);
- else{batch.set(db.collection("cup").doc("main"),main);S.matches.forEach((m,j)=>batch.set(db.collection("cupMatches").doc(String(j)),m))}
+ else{let main={...S};delete main.matches;delete main.fees;main=stripPhotoData(main,batch);
+  if(kbOf(main)>950){alert("❌ NOT SAVED: Main is "+kbOf(main)+" KB, too large");throw new Error("Main too large")}
+  batch.set(db.collection("cup").doc("main"),main);
+  S.matches.forEach((m,j)=>batch.set(db.collection("cupMatches").doc(String(j)),m))}
  render();
  if(!navigator.onLine){batch.commit().catch(e=>alert("❌ Sync failed: "+e.message));
   alert("💾 Saved on phone only. Waiting for internet to confirm Firebase save.");return false}
@@ -526,8 +581,7 @@ function tableHTML(title,g){let now=table(g,true),before=table(g,false),old={};b
  <td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.GF}</td><td>${r.GA}</td>
  <td>${r.GF-r.GA>0?"+":""}${r.GF-r.GA}</td><td><b>${r.Pts}</b></td>
  <td>${teamForm(r.name).map(f=>`<span class="form ${f}">${f}</span>`).join("")||"-"}</td></tr>`}).join("")}
- </table></div><p class="legend"><i></i>Semi-Finals</p></div>`}
-function groupOf(t){return S.A.includes(t)?"GROUP A":S.B.includes(t)?"GROUP B":"KNOCKOUT"}
+ </table></div><p class="legend"><i></i>Semi-Finals</p></div>`}function groupOf(t){return S.A.includes(t)?"GROUP A":S.B.includes(t)?"GROUP B":"KNOCKOUT"}
 function rankOf(t){if(!S.A.includes(t)&&!S.B.includes(t))return "-";
  let g=S.A.includes(t)?table(S.A):table(S.B),i=g.findIndex(r=>r.name==t);return (i+1)+(i==0?"st":i==1?"nd":i==2?"rd":"th")}
 function winner(m){if(!m||m.hg===""||m.status=="Upcoming")return null;
@@ -667,8 +721,7 @@ function pitchPlayers(m){let on=[];
  on.push({team,...pl})});return on}
 function benchPlayers(m){let on=pitchPlayers(m).map(p=>p.name.toLowerCase());
  let usedOff=String(m.subs||"").split("\n").filter(Boolean).map(l=>(l.split("|")[1]||"").trim().toLowerCase());
- let bench=[];[realTeamName(m.home),realTeamName(m.away)].forEach(team=>{
- (S.players[team]||[]).map(parsePlayer).forEach(p=>{
+ let bench=[];[realTeamName(m.home),realTeamName(m.away)].forEach(team=>{ (S.players[team]||[]).map(parsePlayer).forEach(p=>{
  if(!on.includes(p.name.toLowerCase())&&!usedOff.includes(p.name.toLowerCase()))bench.push({team,...p})})});return bench}
 function playerOptions(list){if(!list.length)return `<option value="">No players available</option>`;
  return [...new Set(list.map(p=>p.team))].map(team=>`<optgroup label="${esc(team)}">
@@ -774,7 +827,6 @@ function bracketHTML(){let champ=winner(S.matches[15]);
  <h2 class="title">⬇️ 🏆 FINAL ⬇️</h2>${bracketCard(S.matches[15],"🏆 FINAL")}
  ${bracketCard(S.matches[14],"🥉 3rd Place")}
  <div class="box" style="text-align:center"><h2>🏆 Champion</h2><h3>${champ?teamLink(champ):"To be decided"}</h3></div>`}
-<!-- PART 3 CONTINUES HERE -->
  function awardsHTML(){let top=f=>countNames(f)[0]||["-",0];
  let cs=[...table(S.A),...table(S.B)].sort((a,b)=>b.CS-a.CS)[0]||{name:"-",CS:0};
  let fair=[...S.A,...S.B].sort((a,b)=>fairPlay(a)-fairPlay(b))[0]||"-";
@@ -821,8 +873,7 @@ async function saveFee(){let team=feeTeam.value,paid=+feePaid.value||0,total=+fe
  catch(e){alert("❌ Fee NOT saved: "+e.message)}}
 const SAMPLE_SPONSORS=[
  {name:"Ruborogota Traders Association",business:"General Trade",phone:"0700000001",link:"",logo:"",banner:"",
-  description:"Proud supporters of Ruborogota football and local business growth. Visit us for quality goods at fair prices.",
-  services:"✅ General merchandise\n✅ Wholesale and retail\n✅ Friendly customer service",location:"Ruborogota Trading Centre"},
+  description:"Proud supporters of Ruborogota football and local business growth. Visit us for quality goods at fair prices.",  services:"✅ General merchandise\n✅ Wholesale and retail\n✅ Friendly customer service",location:"Ruborogota Trading Centre"},
  {name:"RGT Mobile Money Services",business:"Mobile Money and Airtime",phone:"0700000002",link:"",logo:"",banner:"",
   description:"Fast and reliable mobile money services for the whole community, open throughout the tournament.",
   services:"✅ Deposits and withdrawals\n✅ Airtime and data\n✅ Bill payments",location:"Ruborogota Trading Centre"},
@@ -1007,8 +1058,7 @@ function render(){uid=0;fitTop();if(!S)return;
  ${sessionStorage.admin=="1"&&!viewingArchive?`<button class="btn btn-red btn-small" onclick="deleteNews(${i})">🗑️ Delete News</button>`:""}
  </div>`).join("")||'<div class="box">No news</div>';
  teamsBox.innerHTML=teamsHTML(all);fixBox.innerHTML=fixturesHTML();koBox.innerHTML=bracketHTML();
- scorerBox.innerHTML=statTable("⚽ Top Scorers",countNames("scorers"),"Goals",playerLink);
- assistBox.innerHTML=statTable("🅰️ Top Assists",countNames("assists"),"Assists",playerLink);
+ scorerBox.innerHTML=statTable("⚽ Top Scorers",countNames("scorers"),"Goals",playerLink); assistBox.innerHTML=statTable("🅰️ Top Assists",countNames("assists"),"Assists",playerLink);
  motmBox.innerHTML=statTable("⭐ Man of the Match",countNames("mom"),"Awards",playerLink);
  cleanBox.innerHTML=statTable("🧤 Clean Sheets",[...table(S.A),...table(S.B)].sort((a,b)=>b.CS-a.CS).map(r=>[r.name,r.CS]),"CS",teamLink);
  cardBox.innerHTML=statTable("🟨 Yellow Cards",countNames("yellow"),"Cards",playerLink)+statTable("🟥 Red Cards",countNames("red"),"Cards",playerLink);
