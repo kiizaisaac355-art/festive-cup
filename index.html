@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="https://kiizaisaac355-art.github.io/festive-cup/RGT.jpg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ruborogota Christmas Festive Tournament">
-<meta property="og:title" content="Ruborogota Christmas Festive Tournament 2027">
+<meta property="og:title" content="RUBOROGOTA CHRISTMAS TOURNAMENT 2027">
 <meta property="og:description" content="Live scores, fixtures, tables, teams, players, knockout, statistics, awards, photos and sponsors.">
 <meta property="og:url" content="https://kiizaisaac355-art.github.io/festive-cup/">
 <meta property="og:image" content="https://kiizaisaac355-art.github.io/festive-cup/RGT.jpg">
@@ -33,17 +33,17 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
 body{background:#eaf6ff;color:#12002e;padding-top:300px;font-size:16px}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:0 10px 0}
-header{background:linear-gradient(90deg,#5ee7df,#3a8dff,#2b2be4);border-radius:22px 22px 0 0;padding:0  20px 16px;display:flex;gap:18px;align-items:center}
+header{background:linear-gradient(90deg,#5ee7df,#3a8dff,#2b2be4);border-radius:22px 22px 0 0;padding:6px 16px 10px;display:flex;gap:18px;align-items:center}
 #tourneyLogo{width:99px;height:99px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88;background:#fff;cursor:pointer;flex:0 0 auto}
 .headerTitle{flex:1;min-width:0}
-header h1{font-size:34px;color:#9c1a9f;line-height:1.15}header p{font-size:40px;color:#fff;font-weight:800}.adminDot{cursor:pointer;opacity:.1;padding:8px 14px}
+header h1{font-size:34px;color:#fdfcfd;line-height:1.15}header p{font-size:40px;color:#fff;font-weight:800}.adminDot{cursor:pointer;opacity:.1;padding:8px 14px}
 .headerTools{margin-left:auto;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:13px;padding:7px;display:flex;flex-direction:column;gap:5px;align-items:stretch;min-width:125px}
 #netStatus{text-align:center;font-weight:900;padding:4px 8px;font-size:11px;border-radius:20px;background:#d9f7df;color:#087a2e}
 .headerTools label{color:#fff;margin:0;font-size:11px}
 .headerTools select{width:100%;padding:5px 8px;margin:3px 0 0;border:0;border-radius:9px;font-weight:800;font-size:12px}
 #archiveNote{font-size:13px;font-weight:900;text-align:center}
-nav{background:#ff2e88;padding:12px;display:grid;grid-template-columns:repeat(10,1fr);gap:8px;border-radius:0 0 22px 22px}
-nav button{background:#fff;border:0;padding:12px 2px;border-radius:14px;font-weight:900;cursor:pointer;font-size:14px;white-space:nowrap;min-height:44px;min-width:0;overflow:hidden}
+nav{background:#ff2e88;padding:8px;display:grid;grid-template-columns:repeat(10,1fr);gap:8px;border-radius:0 0 22px 22px}
+nav button{background:#fff;border:0;padding:8px 4px;border-radius:14px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap;min-height:39px;min-width:0;overflow:hidden}
 nav button.active{background:#ff7a00;color:#fff}
 .page{display:none;max-width:1200px;margin:auto;padding:18px}.page.active{display:block}
 .btn{display:inline-block;background:linear-gradient(90deg,#ff7a00,#ffb347);color:#fff;border:0;padding:12px 18px;border-radius:20px;font-weight:900;cursor:pointer;margin:6px 5px 0 0;min-height:44px}
@@ -1002,7 +1002,10 @@ function render(){uid=0;fitTop();if(!S)return;
  autoKO();let live=S.matches.find(isLive)||S.matches.find(m=>m.status=="Upcoming")||S.matches.at(-1);
  liveBox.innerHTML=`<div class="grid">${mHTML(live)}</div>`;
  let tables=tableHTML("GROUP A",S.A)+tableHTML("GROUP B",S.B);tableBox.innerHTML=tables;homeTable.innerHTML=tables;
- newsBox.innerHTML=S.news.map(n=>`<div class="box"><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></div>`).join("")||'<div class="box">No news</div>';
+ newsBox.innerHTML=S.news.map((n,i)=>`<div class="box"><h3>${esc(n.title)}</h3>
+ ${n.date?`<p><small>📅 ${esc(n.date)}</small></p>`:""}<p>${esc(n.text)}</p>
+ ${sessionStorage.admin=="1"&&!viewingArchive?`<button class="btn btn-red btn-small" onclick="deleteNews(${i})">🗑️ Delete News</button>`:""}
+ </div>`).join("")||'<div class="box">No news</div>';
  teamsBox.innerHTML=teamsHTML(all);fixBox.innerHTML=fixturesHTML();koBox.innerHTML=bracketHTML();
  scorerBox.innerHTML=statTable("⚽ Top Scorers",countNames("scorers"),"Goals",playerLink);
  assistBox.innerHTML=statTable("🅰️ Top Assists",countNames("assists"),"Assists",playerLink);
@@ -1084,9 +1087,17 @@ async function deleteTeamPhoto(i){S.info[pTeam.value].photos.splice(i,1);
  try{let ok=await save();logAudit("DELETE_TEAM_PHOTO",pTeam.value);
  alert(ok?"🗑️ Photo deleted and confirmed by Firebase":"💾 Delete saved on phone only, waiting sync");
  if(ok)loadTeamForm()}catch(e){}}
-async function addNews(){S.news.unshift({title:nTitle.value,text:nText.value});document.activeElement.blur();
+async function addNews(){
+ let date=new Date().toLocaleDateString("en-GB",{timeZone:"Africa/Kampala",day:"numeric",month:"short",year:"numeric"});
+ S.news.unshift({title:nTitle.value,text:nText.value,date});document.activeElement.blur();
  try{let ok=await save();logAudit("NEWS",nTitle.value);
  alert(ok?"📢 News saved and confirmed by Firebase":"💾 News saved on phone only, waiting sync")}catch(e){}}
+async function deleteNews(i){
+ if(viewingArchive)return alert("Archive read-only");
+ if(!confirm("Delete news: "+S.news[i].title+"?"))return;
+ let title=S.news[i].title;S.news.splice(i,1);
+ try{let ok=await save();logAudit("DELETE_NEWS",title);
+ alert(ok?"🗑️ News deleted and confirmed by Firebase":"💾 Delete saved on phone only, waiting sync")}catch(e){}}
 async function addGallery(){let img=await upload(galleryFile.files[0],500,.55);
  if(img){S.gallery.unshift({img,cap:gCap.value});document.activeElement.blur();
  try{let ok=await save();logAudit("GALLERY",gCap.value);
