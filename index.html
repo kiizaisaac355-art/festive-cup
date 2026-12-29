@@ -31,15 +31,15 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
-body{background:#eaf6ff;color:#12002e;padding-top:300px;font-size:16px}
-.topbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:0 10px 0}
-header{background:linear-gradient(90deg,#5ee7df,#3a8dff,#2b2be4);border-radius:22px 22px 0 0;padding:12px 16px 10px;display:flex;gap:18px;align-items:center}
+body{background:#eaf6ff;color:#12002e;padding-top:310px;font-size:16px}
+.topbar{position:fixed;top:10px;left:0;right:0;z-index:1000;padding:0 10px 0}
+header{background:linear-gradient(90deg,#5ee7df,#3a8dff,#2b2be4);border-radius:22px 22px 0 0;padding:18px 16px 10px;display:flex;gap:18px;align-items:center}
 #tourneyLogo{width:72px;height:72px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88;background:#fff;cursor:pointer;flex:0 0 auto}
 .headerTitle{flex:1;min-width:0}
 header h1{font-size:27px;color:#fdfcfd;line-height:1.15}header p{font-size:34px;color:#fff;font-weight:800}.adminDot{cursor:pointer;opacity:.1;padding:8px 14px}
 .headerTools{margin-left:auto;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:13px;padding:7px;display:flex;flex-direction:column;gap:5px;align-items:stretch;min-width:125px}
 #netStatus{text-align:center;font-weight:900;padding:4px 8px;font-size:11px;border-radius:20px;background:#d9f7df;color:#087a2e}
-.headerTools label{color:#fff;margin:0;font-size:11px}
+.headerTools label{color:#fff;margin:2;font-size:11px}
 .headerTools select{width:100%;padding:5px 8px;margin:3px 0 0;border:0;border-radius:9px;font-weight:800;font-size:12px}
 #archiveNote{font-size:13px;font-weight:900;text-align:center}
 nav{background:#ff2e88;padding:8px;display:grid;grid-template-columns:repeat(10,1fr);gap:8px;border-radius:0 0 22px 22px}
@@ -167,6 +167,19 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 .possBar i{background:#ff2e88}.possBar u{background:#2b2be4;text-decoration:none}
 .chip{display:inline-block;background:#eaf6ff;border:1px solid #bcd9ff;border-radius:20px;padding:3px 10px;margin:3px;font-weight:700}
 .chip b{color:#d00;cursor:pointer;margin-left:6px}
+ @media(max-width:600px){
+body{padding-top:328px}
+table{min-width:0!important}
+th,td{padding:7px 3px;font-size:12px}
+table:not(.teamTable):not(.fixTable):not(.statTable) th:nth-child(8),
+table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(8),
+table:not(.teamTable):not(.fixTable):not(.statTable) th:nth-child(9),
+table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:none}
+.squadTable th:nth-child(4),.squadTable td:nth-child(4),
+.squadTable th:nth-child(6),.squadTable td:nth-child(6){display:none}
+.squadTable img{width:32px;height:32px}
+.teamTable img{width:34px;height:34px}
+}
 @media(max-width:600px){.pitch{height:580px}.playerDot{width:62px;font-size:10px}}
 </style></head><body>
 <div id="photoModal" onclick="closePhoto(event)"><button id="photoClose">×</button><img id="photoFull"><p id="photoCap"></p></div>
@@ -782,7 +795,7 @@ function showTeam(name){let info=S.info[name]||{},players=(S.players[name]||[]).
  <td><span class="link" onclick="showPlayer('${enc(name)}','${enc(p.name)}')">${esc(p.name)}</span></td>
  <td>${esc(p.pos)}</td><td>${ms.apps||"-"}</td><td>${ms.mins||"-"}</td><td><b>${playerStat(p.name,"scorers")}</b></td>
  <td>${playerStat(p.name,"assists")}</td><td>${playerStat(p.name,"yellow")}</td><td>${playerStat(p.name,"red")}</td>
- <td>${playerStat(p.name,"mom")}</td></tr>`}).join("")}</table></div></div>`}).join("")}`;
+ <td>${playerStat(p.name,"mom")}</td></tr>`}).join("")}</table></div></div>`}).join("")}<h2 class="title">⚽ Results & Fixtures</h2>${S.matches.filter(m=>realTeamName(m.home)==name||realTeamName(m.away)==name).map(mHTML).join("")}`;
  slideIdx=0;restartSlider();teamDetail.scrollIntoView({behavior:"smooth"})}
 function searchAll(){if(!S)return;let q=searchBox.value.toLowerCase();if(!q){searchResult.innerHTML="";return}
  let out=[];[...S.A,...S.B].filter(t=>t.toLowerCase().includes(q)).forEach(t=>out.push(teamLink(t)));
@@ -908,8 +921,7 @@ function fixturesHTML(){let stages=[...new Set(S.matches.map(m=>m.stage))];
  <td>${teamLink(bracketTeam(m.home))} <b>vs</b> ${teamLink(bracketTeam(m.away))}${m.scorers?`<br><small>⚽ ${nameLinks(m.scorers)}</small>`:""}</td>
  <td class="scoreCell">${m.status=="Upcoming"?"- : -":m.hg+" - "+m.ag+pensText(m)}</td>
  <td>${isLive(m)?`<span class="liveBadge">🔴 ${clockSpan(m)}</span>`:`<span class="badge">${esc(m.status)}</span>`}</td></tr>
- ${isLive(m)?`<tr class="fixStats"><td colspan="4"><b>📊 Live Stats</b>${statsHTML(m)}</td></tr>`:""}`).join("")}
- </table></div></div>`).join("")}
+  ${m.status!="Upcoming"?`<tr class="fixStats"><td colspan="4"><b>📊 Match Stats</b>${statsHTML(m)}<b>🕐 Timeline</b><p>${esc(m.events||"No events")}</p><b>👥 Lineups</b>${pitchHTML(m)}</td></tr>`:""}`).join("")} </table></div></div>`).join("")}
 function bracketTeam(name){let A=table(S.A),B=table(S.B);
  return {"Winner A":(A[0]?A[0].name:"Winner A")+" (1st A)","Runner B":(B[1]?B[1].name:"Runner B")+" (2nd B)",
  "Winner B":(B[0]?B[0].name:"Winner B")+" (1st B)","Runner A":(A[1]?A[1].name:"Runner A")+" (2nd A)",
