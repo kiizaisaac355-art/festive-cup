@@ -1268,8 +1268,8 @@ async function login(){const emails={"Super Admin":"kiiz.aisaac886@gmail.com","M
  try{await firebase.auth().signInWithEmailAndPassword(emails[adminRole.value],pass.value)}catch(e){return alert(e.message)}
  sessionStorage.admin="1";sessionStorage.adminName=adminName.value;sessionStorage.role=adminRole.value;
  loginBox.style.display="none";panel.style.display="block";whoBox.innerText=adminName.value;
- render();loadTeamForm();loadFinance();loadSponsorDashboard();logAudit("LOGIN",adminRole.value)}
-  let prevM=null,toastT;
+render();loadTeamForm();loadFinance();loadSponsorDashboard();logAudit("LOGIN",adminRole.value)} 
+let prevM=null,toastT;
 function toast(msg){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t)}
 t.innerText=msg;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",6000);
 try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
