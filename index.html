@@ -180,6 +180,7 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 .squadTable img{width:32px;height:32px}
 .teamTable img{width:34px;height:34px}
 }
+ #toast{position:fixed;left:12px;right:12px;bottom:18px;z-index:9999;background:#12002e;color:#fff;padding:16px;border-radius:16px;font-weight:900;text-align:center;display:none;box-shadow:0 10px 30px #0008}
 @media(max-width:600px){.pitch{height:580px}.playerDot{width:62px;font-size:10px}}
 </style></head><body>
 <div id="photoModal" onclick="closePhoto(event)"><button id="photoClose">×</button><img id="photoFull"><p id="photoCap"></p></div>
@@ -344,7 +345,7 @@ db.collection("cupArchive").onSnapshot(q=>{archiveList=[];
  if(S&&S.matches.length>=16&&!viewingArchive)render()},e=>console.log(e.message));
 db.collection("pollCounts").onSnapshot(q=>{pollCounts={};q.forEach(d=>pollCounts[d.id]=d.data());
  if(S&&S.matches.length>=16)renderVotes()},e=>console.log(e.message));
-function normalize(m){m=Object.assign({stage:"Match",home:"TBD",away:"TBD",date:"",time:"",iso:"",hg:"",ag:"",htHome:"",htAway:"",hp:"",ap:"",startedAt:"",status:"Upcoming",scorers:"",assists:"",yellow:"",red:"",mom:"",venue:"",events:"",subs:"",lineupHome:"",lineupAway:"",formationHome:"4-3-3",formationAway:"4-3-3",stats:{}},m||{});
+function normalize(m){m=Object.assign({stage:"Match",home:"TBD",away:"TBD",date:"",time:"",iso:"",hg:"",ag:"",htHome:"",htAway:"",hp:"",ap:"",startedAt:"",status:"Upcoming",scorers:"",assists:"",yellow:"",red:"",mom:"",venue:"",events:"",subs:"",lineupHome:"",lineupAway:"",lineupReleased:false,formationHome:"4-3-3",formationAway:"4-3-3",stats:{}},m||{});
  if(m.iso)m.iso=String(m.iso).replace("2026-","2027-");if(m.date)m.date=String(m.date).replace("2026","2027");return m}
 function defaultStats(){return{shotsHome:0,shotsAway:0,targetHome:0,targetAway:0,cornersHome:0,cornersAway:0,foulsHome:0,foulsAway:0,offsidesHome:0,offsidesAway:0,savesHome:0,savesAway:0,passesHome:0,passesAway:0,passesOkHome:0,passesOkAway:0}}
 function fillMatches(base){const KO=[["Semi-Final 1","Winner A","Runner B","2:00 PM"],["Semi-Final 2","Winner B","Runner A","4:00 PM"],["3rd Place","Loser SF1","Loser SF2","2:00 PM"],["🏆 FINAL","Winner SF1","Winner SF2","4:00 PM"]];
@@ -375,7 +376,7 @@ function merge(){if(!mainData||!matchesLoaded||!photosLoaded||viewingArchive)ret
  let base=(mainData.matches||[]).map(normalize);Object.keys(matchDocs).forEach(k=>base[+k]=normalize(matchDocs[k]));
  let raw={...mainData,matches:fillMatches(base)};
  let sig=JSON.stringify(raw)+"|"+Object.entries(photoDocs).map(([id,p])=>id+":"+(p.img||"").length).join(",");
- if(sig==dataSig)return;dataSig=sig;setS(resolvePhotos(raw));
+ if(sig==dataSig)return;dataSig=sig;checkNotify(raw.matches);setS(resolvePhotos(raw));
  try{render()}catch(e){console.log(e);netStatus.innerText="⚠️ "+e.message}}
 async function changeSeason(v){
  if(v=="live"){viewingArchive="";archiveNote.innerText="";seasonTitle.innerText=(mainData&&mainData.seasonYear)||"2027";dataSig="";photoSig="";merge();return}
@@ -731,7 +732,7 @@ function scorersHTML(m){
  <button onclick="showTab('${id}','lineups',this)">LINEUPS</button>
  ${m.status!="Upcoming"?`<button class="active" onclick="showTab('${id}','stats',this)">STATS</button>`:""}</div>
  <div class="tabPane ${m.status=="Upcoming"?"active":""}" id="${id}-timeline">${esc(m.events||"No events")}</div>
- <div class="tabPane" id="${id}-lineups">${pitchHTML(m)}</div>
+ <div class="tabPane" id="${id}-lineups">${(m.lineupReleased||m.status!="Upcoming")?pitchHTML(m):"⏳ Lineups not released yet"}</div>
  ${m.status!="Upcoming"?`<div class="tabPane active" id="${id}-stats">${statsHTML(m)}</div>`:""}</div>`}
 function posGroup(pos){pos=(pos||"").toLowerCase();
  return pos.includes("goal")?"🧤 GOALKEEPERS":pos.includes("defend")?"🛡️ DEFENDERS":pos.includes("mid")?"⚙️ MIDFIELDERS":"⚽ FORWARDS"}
@@ -1148,7 +1149,7 @@ function renderAdmin(all){
  <label>Away Formation</label>${formationSelect(i,"fa",m.formationAway)}${lineupSelects(i,m.away,m.lineupAway,"la")}
  <label>⭐ Man of the Match</label><select id="mom${i}"><option value="">-- Select MOTM --</option>
  ${allSquad(m).map(p=>`<option value="${esc(p.name)}" ${m.mom==p.name?"selected":""}>#${esc(p.num)} ${esc(p.name)} (${esc(p.team)})</option>`).join("")}</select>
- <button class="btn" onclick="upd(${i})">UPDATE MATCH</button></div>`).join("")}
+<button class="btn" onclick="toggleLineup(${i})">${m.lineupReleased?"🙈 HIDE LINEUP":"📢 RELEASE LINEUP"}</button><button class="btn" onclick="upd(${i})">UPDATE MATCH</button></div>`).join("")}
 function render(){uid=0;fitTop();if(!S)return;
  if(S.tourneyLogo&&tourneyLogo.src!=S.tourneyLogo)tourneyLogo.src=S.tourneyLogo;
  if(!viewingArchive)seasonTitle.innerText=S.seasonYear||"2027";
@@ -1268,4 +1269,20 @@ async function login(){const emails={"Super Admin":"kiiz.aisaac886@gmail.com","M
  sessionStorage.admin="1";sessionStorage.adminName=adminName.value;sessionStorage.role=adminRole.value;
  loginBox.style.display="none";panel.style.display="block";whoBox.innerText=adminName.value;
  render();loadTeamForm();loadFinance();loadSponsorDashboard();logAudit("LOGIN",adminRole.value)}
+  let prevM=null,toastT;
+function toast(msg){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t)}
+t.innerText=msg;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",6000);
+try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+function checkNotify(ms){if(!prevM){prevM=JSON.parse(JSON.stringify(ms));return}
+ms.forEach((m,i)=>{let o=prevM[i];if(!o)return;
+if(!o.lineupReleased&&m.lineupReleased)toast("📢 LINEUPS OUT: "+m.home+" vs "+m.away);
+if(o.status!=m.status&&m.status=="LIVE"&&o.status=="Upcoming")toast("🔴 KICK OFF: "+m.home+" vs "+m.away);
+if(o.status!=m.status&&m.status=="Half Time")toast("⏸️ HALF TIME: "+m.home+" "+m.hg+"-"+m.ag+" "+m.away);
+if(o.status!=m.status&&m.status=="Full Time")toast("🏁 FULL TIME: "+m.home+" "+m.hg+"-"+m.ag+" "+m.away);
+if((+m.hg||0)>(+o.hg||0)||(+m.ag||0)>(+o.ag||0))toast("⚽ GOAL! "+m.home+" "+m.hg+"-"+m.ag+" "+m.away)});
+prevM=JSON.parse(JSON.stringify(ms))}
+async function toggleLineup(i){let m=S.matches[i];
+if(!m.lineupReleased&&(lineupCount(m.lineupHome)!=11||lineupCount(m.lineupAway)!=11)&&!confirm("Lineup not 11 vs 11. Release anyway?"))return;
+m.lineupReleased=!m.lineupReleased;await save(i,{lineupReleased:m.lineupReleased});
+alert(m.lineupReleased?"📢 Lineup released to fans":"🙈 Lineup hidden")}
 </script></body></html>
