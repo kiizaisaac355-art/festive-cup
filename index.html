@@ -87,7 +87,9 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 .tabs button{background:#fff;border:0;padding:14px;font-weight:800;color:#666;cursor:pointer}
 .tabs button.active{background:#f1f1f1;color:#111;border-bottom:3px solid #ff2e88}
 .tabPane{display:none;padding:16px;text-align:left}.tabPane.active{display:block}
-.eplRow{display:grid;grid-template-columns:70px 1fr 70px;padding:11px 4px;text-align:center}
+.scorersGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;font-size:14px}
+.scorersGrid .scHome{text-align:left}.scorersGrid .scAway{text-align:right}
+.scorersGrid p{margin:3px 0}.eplRow{display:grid;grid-template-columns:70px 1fr 70px;padding:11px 4px;text-align:center}
 .eplRow span:first-child{text-align:left}.eplRow span:last-child{text-align:right}
 .teamHero{background:linear-gradient(90deg,#2b2be4,#ff2e88);color:#fff;border-radius:22px;padding:22px;display:flex;gap:18px;align-items:center;margin:12px 0}
 .teamHero img{width:105px;height:105px;border-radius:50%;object-fit:cover;border:4px solid #fff;cursor:pointer}
@@ -549,10 +551,10 @@ function resetMatch(i){if(confirm("Reset?")){clearMatch(S.matches[i]);
  save(i).then(()=>logAudit("RESET_MATCH",i)).catch(()=>{})}}
 function goal(i,side,d){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
  if(side=="h")m.hg=Math.max(0,(+m.hg||0)+d);else m.ag=Math.max(0,(+m.ag||0)+d);
- if(d>0){let sel=document.getElementById("goalScorer"),scorer=sel?sel.value:"",
+  if(d>0){let sel=document.getElementById("goalScorer"),scorer=sel?sel.value:"",pen=document.getElementById("goalPen")?.checked,og=document.getElementById("goalOG")?.checked,
  team=side=="h"?realTeamName(m.home):realTeamName(m.away);
- if(scorer&&findPlayerTeam(scorer)==team)m.scorers=(m.scorers?m.scorers+", ":"")+scorer;
- m.events=(m.events?m.events+"\n":"")+matchMinute(m)+"' ⚽ GOAL "+(scorer&&findPlayerTeam(scorer)==team?scorer+" ":"")+"("+team+") "+m.hg+"-"+m.ag}
+ if(scorer&&!og&&findPlayerTeam(scorer)==team)m.scorers=(m.scorers?m.scorers+", ":"")+scorer;
+ m.events=(m.events?m.events+"\n":"")+matchMinute(m)+"' ⚽ GOAL "+(scorer&&(og||findPlayerTeam(scorer)==team)?scorer+" "+(og?"(OG) ":pen?"(pen.) ":""):"")+"("+team+") "+m.hg+"-"+m.ag}
  save(i).then(()=>logAudit("GOAL",m.home+" "+m.hg+"-"+m.ag+" "+m.away)).catch(()=>{})}
 function addSub(i){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
  let min=+subMin.value||matchMinute(m);if(!subOut.value||!subIn.value)return alert("No OUT/IN");
@@ -686,11 +688,30 @@ function showTab(id,tab,btn){let c=document.getElementById(id);
 function sideHTML(t){return `<div class="teamSide">${logoOf(t)?`<img src="${esc(logoOf(t))}" onclick="openPhoto(this.src,'${esc(t)}')">`:"👥"}
  <h3><span class="link" onclick="goTeam('${enc(t)}')">${esc(t)}</span></h3>
  ${rankOf(t)!="-"?`<span class="posPill ${rankOf(t)[0]<=2?'posUp':'posDown'}">${rankOf(t)}</span>`:""}</div>`}
-function mHTML(m){let id="m"+(uid++);
+function scorersHTML(m){
+ let home={},away={},found=false;
+ String(m.events||"").split("\n").forEach(line=>{
+  let x=line.match(/(\d+)'[^⚽]*⚽\s*GOAL\s+(.+)/i);if(!x)return;
+  let rest=x[2].trim(),pen=/penalty|\(pen/i.test(rest),og=/\(OG\)/i.test(rest);
+   let name=rest.replace(/\s*\(pen[^)]*\)/i,"").replace(/\s*\(OG\)/i,"").replace(/\s*penalty/i,"")
+   .replace(/\s+\d+-\d+\s*$/,"").replace(/\s*\([^)]*\)\s*$/,"").trim();
+  if(!name)return;
+  let tm=rest.replace(/\s+\d+-\d+\s*$/,"").match(/\(([^)]*)\)\s*$/);
+  let team=tm?tm[1]:findPlayerTeam(name);
+  let side=team==realTeamName(m.away)?away:home;
+  (side[name]=side[name]||[]).push(x[1]+"'"+(og?" (OG)":pen?" (pen.)":""));found=true});
+ if(!found)String(m.scorers||"").split(",").map(x=>x.trim()).filter(Boolean).forEach(name=>{
+  let side=findPlayerTeam(name)==realTeamName(m.away)?away:home;
+  (side[name]=side[name]||[]).push("")});
+ let col=(obj,cls)=>`<div class="${cls}">${Object.entries(obj)
+  .map(([n,mins])=>`<p>⚽ ${playerLink(n)} ${mins.filter(Boolean).join(", ")}</p>`).join("")}</div>`;
+ if(!Object.keys(home).length&&!Object.keys(away).length)return"";
+ return `<div class="scorersGrid">${col(home,"scHome")}${col(away,"scAway")}</div>`}
+  function mHTML(m){let id="m"+(uid++);
  return `<div class="card matchCard" id="${id}"><div class="matchTop"><div class="matchMeta">${esc(m.stage)} ${esc(m.date)} ${esc(m.time)}</div>
  <div class="scoreRow">${sideHTML(m.home)}<div><div class="bigScore">${m.status=="Upcoming"?"-":m.hg} - ${m.status=="Upcoming"?"-":m.ag}</div>
  <p>${esc(pensText(m))}</p>${isLive(m)?`<span class="livePill">🔴 ${clockSpan(m)}</span>`:`<span class="badge">${esc(m.status)}</span>`}</div>
- ${sideHTML(m.away)}</div><p>${m.scorers?"⚽ "+nameLinks(m.scorers):""}</p></div>
+ ${sideHTML(m.away)}</div>${scorersHTML(m)}</div>
  <div class="tabs" style="grid-template-columns:repeat(${m.status=="Upcoming"?2:3},1fr)">
  <button class="${m.status=="Upcoming"?"active":""}" onclick="showTab('${id}','timeline',this)">TIMELINE</button>
  <button onclick="showTab('${id}','lineups',this)">LINEUPS</button>
@@ -813,7 +834,9 @@ function renderStatEditor(){if(panel.style.display!="block"||!statMatch.options.
  <p>Lineups ${lineupCount(m.lineupHome)}/11 | ${lineupCount(m.lineupAway)}/11</p>
  <button class="btn btn-green" onclick="startMatch(${i})">▶ START</button>
  <label>⚽ Goal Scorer, pick first then tap GOAL</label>
- <select id="goalScorer"><option value="">-- No scorer / own goal --</option>${playerOptions(pitchPlayers(m))}</select>
+ <select id="goalScorer"><option value="">-- No scorer --</option>${playerOptions(pitchPlayers(m))}</select>
+ <label><input type="checkbox" id="goalPen" style="width:auto"> ⚽ Penalty goal</label>
+ <label><input type="checkbox" id="goalOG" style="width:auto"> ⚽ Own goal</label>
  <button class="btn" onclick="goal(${i},'h',1)">⚽ GOAL HOME</button>
  <button class="btn" onclick="goal(${i},'a',1)">⚽ GOAL AWAY</button>
  <button class="btn btn-small" onclick="goal(${i},'h',-1)">-H</button>
@@ -893,7 +916,7 @@ function bracketCard(m,title){if(!m)return `<div class="box"><h3>${title}</h3><p
  ${isLive(m)?`<span class="liveBadge">🔴 ${clockSpan(m)}</span>`:`<span class="badge">${esc(m.status)}</span>`}</p>
  <table class="teamTable"><tr><td>${teamLink(bracketTeam(m.home))}</td><td style="text-align:right"><b>${m.status=="Upcoming"?"-":m.hg}</b></td></tr>
  <tr><td>${teamLink(bracketTeam(m.away))}</td><td style="text-align:right"><b>${m.status=="Upcoming"?"-":m.ag}</b></td></tr></table>
- <p>${esc(pensText(m))}</p>${m.scorers?`<p>⚽ ${nameLinks(m.scorers)}</p>`:""}</div>`}
+ <p>${esc(pensText(m))}</p>${scorersHTML(m)}</div>`}
 function bracketHTML(){let champ=winner(S.matches[15]);
  return `<h2 class="title">🏆 Road to Final</h2><p style="text-align:center">As it stands</p>
  ${bracketCard(S.matches[12],"Semi-Final 1")}${bracketCard(S.matches[13],"Semi-Final 2")}
