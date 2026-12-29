@@ -33,7 +33,7 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
 body{background:#eaf6ff;color:#12002e;padding-top:300px;font-size:16px}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:0 10px 0}
-header{background:linear-gradient(90deg,#5ee7df,#3a8dff,#2b2be4);border-radius:22px 22px 0 0;padding:6px 16px 10px;display:flex;gap:18px;align-items:center}
+header{background:linear-gradient(90deg,#5ee7df,#3a8dff,#2b2be4);border-radius:22px 22px 0 0;padding:12px 16px 10px;display:flex;gap:18px;align-items:center}
 #tourneyLogo{width:72px;height:72px;border-radius:50%;object-fit:cover;border:4px solid #ff2e88;background:#fff;cursor:pointer;flex:0 0 auto}
 .headerTitle{flex:1;min-width:0}
 header h1{font-size:27px;color:#fdfcfd;line-height:1.15}header p{font-size:34px;color:#fff;font-weight:800}.adminDot{cursor:pointer;opacity:.1;padding:8px 14px}
@@ -420,7 +420,7 @@ function exportBackup(){if(!S)return alert("No data");let year=seasonYear.value|
 async function importBackup(){if(viewingArchive)return alert("Switch Live first");
  let f=importFile.files[0];if(!f)return alert("Choose JSON");if(!confirm("IMPORT replaces LIVE data. Continue?"))return;
  try{let x=JSON.parse(await f.text());setS({...x.main,matches:x.matches||[]});dataSig="";
- let ok=await save();logAudit("IMPORT_BACKUP",x.year||"");alert(ok?"✅ Imported and confirmed by Firebase":"💾 Import saved on phone only, waiting sync")}
+ let ok=await save("ALL");logAudit("IMPORT_BACKUP",x.year||"");alert(ok?"✅ Imported and confirmed by Firebase":"💾 Import saved on phone only, waiting sync")}
  catch(e){alert("❌ Import not confirmed: "+e.message)}}
 async function archiveSeason(){if(viewingArchive)return alert("Switch Live first");if(!S)return;
  let year=String(seasonYear.value||S.seasonYear||"").trim();if(!/^\d{4}$/.test(year))return alert("Enter year");
@@ -442,7 +442,7 @@ async function carryForward(){if(viewingArchive)return alert("Switch Live first"
  o.push(blank("Semi-Final 1","Winner A","Runner B","","2:00 PM",""),blank("Semi-Final 2","Winner B","Runner A","","4:00 PM",""),
  blank("3rd Place","Loser SF1","Loser SF2","","2:00 PM",""),blank("🏆 FINAL","Winner SF1","Winner SF2","","4:00 PM",""));
  S={...S,seasonYear:year,matches:o,fees:{},feeStatus:{},news:[],awards:{}};dataSig="";
- try{let ok=await save();logAudit("CARRY_FORWARD",year);alert(ok?"➡️ "+year+" started and confirmed":"💾 Saved on phone only, waiting sync")}
+ try{let ok=await save("ALL");logAudit("CARRY_FORWARD",year);alert(ok?"➡️ "+year+" started and confirmed":"💾 Saved on phone only, waiting sync")}
  catch(e){}}
 const pages=[["home","HOME"],["teams","TEAMS"],["fixtures","FIXTURES"],["table","TABLE"],["knockout","BRACKET"],["stats","STATS"],["vote","VOTE"],["awards","AWARDS"],["gallery","GALLERY"],["sponsors","SPONSORS"]];
 nav.innerHTML=pages.map((p,i)=>`<button data-page="${p[0]}" class="${i==0?'active':''}" onclick="showPage('${p[0]}',this)">${p[1]}</button>`).join("");netBanner();fitTop();
@@ -465,14 +465,15 @@ function staffLink(t,r,n){return `<span class="link" onclick="showStaff('${enc(t
 function goTeam(e){showPage("teams");showTeam(decodeURIComponent(e))}
 function goPlayer(e){let n=decodeURIComponent(e),t=findPlayerTeam(n);showPage("teams");if(t)showTeam(t);showPlayer(enc(t),enc(n))}
 function findPlayerTeam(n){for(let t in S.players)if((S.players[t]||[]).map(parsePlayer).some(p=>p.name.toLowerCase()==String(n).toLowerCase()))return t;return ""}function playerKey(t,n){return t+"|"+String(n).toLowerCase()}
-async function save(i){
+async function save(i,fields){
  if(viewingArchive){alert("❌ NOT SAVED: Archive is read-only");throw new Error("Archive read-only")}
  let batch=db.batch();
- if(i!==undefined)batch.set(db.collection("cupMatches").doc(String(i)),S.matches[i]);
+ if(typeof i==="number"&&fields)batch.update(db.collection("cupMatches").doc(String(i)),fields);
+ else if(typeof i==="number")batch.set(db.collection("cupMatches").doc(String(i)),S.matches[i]);
  else{let main={...S};delete main.matches;delete main.fees;main=stripPhotoData(main,batch);
   if(kbOf(main)>950){alert("❌ NOT SAVED: Main is "+kbOf(main)+" KB, too large");throw new Error("Main too large")}
   batch.set(db.collection("cup").doc("main"),main);
-  S.matches.forEach((m,j)=>batch.set(db.collection("cupMatches").doc(String(j)),m))}
+  if(i==="ALL")S.matches.forEach((m,j)=>batch.set(db.collection("cupMatches").doc(String(j)),m))}
  render();
  if(!navigator.onLine){batch.commit().catch(e=>alert("❌ Sync failed: "+e.message));
   alert("💾 Saved on phone only. Waiting for internet to confirm Firebase save.");return false}
@@ -491,10 +492,10 @@ async function buildAll(){if(viewingArchive)return alert("Archive read-only");
  o.push(blank("Semi-Final 1","Winner A","Runner B","","2:00 PM",""),blank("Semi-Final 2","Winner B","Runner A","","4:00 PM",""),
  blank("3rd Place","Loser SF1","Loser SF2","","2:00 PM",""),blank("🏆 FINAL","Winner SF1","Winner SF2","","4:00 PM",""));
  S={seasonYear:seasonYear.value||"2027",A,B,matches:o,players:{},info:{},playerInfo:{},fees:{},feeStatus:{},news:[],gallery:[],awards:{},sponsors:S?S.sponsors||[]:[],tourneyLogo:S?S.tourneyLogo||"":""};
- dataSig="";try{let ok=await save();logAudit("DRAW",A.concat(B).join(","));alert(ok?"🎲 Draw saved and confirmed by Firebase":"💾 Draw saved on phone only, waiting sync")}catch(e){}}
+ dataSig="";try{let ok= await save("ALL");logAudit("DRAW",A.concat(B).join(","));alert(ok?"🎲 Draw saved and confirmed by Firebase":"💾 Draw saved on phone only, waiting sync")}catch(e){}}
 function clearMatch(m){Object.assign(m,{status:"Upcoming",hg:"",ag:"",htHome:"",htAway:"",hp:"",ap:"",startedAt:"",scorers:"",assists:"",yellow:"",red:"",mom:"",events:"",subs:"",stats:defaultStats()})}
 async function resetAllMatches(){if(confirm("RESET ALL?")){S.matches.forEach(clearMatch);
- try{let ok=await save();logAudit("RESET_MATCHES","");alert(ok?"♻️ Reset confirmed by Firebase":"💾 Reset saved on phone only, waiting sync")}catch(e){}}}function parsePlayer(p){let x=String(p).split("|").map(v=>v.trim());
+ try{let ok=await save("ALL");logAudit("RESET_MATCHES","");alert(ok?"♻️ Reset confirmed by Firebase":"💾 Reset saved on phone only, waiting sync")}catch(e){}}}function parsePlayer(p){let x=String(p).split("|").map(v=>v.trim());
  return x.length>1?{num:x[0],name:x[1],pos:x[2]||"",photo:x.slice(3).join("|")||""}:{num:"",name:String(p).trim(),pos:"",photo:""}}
 function countNames(f){let o={};S.matches.forEach(m=>{let v=f=="mom"?(m.mom?[m.mom]:[]):String(m[f]||"").split(",");
  v.map(x=>x.trim()).filter(Boolean).forEach(n=>o[n]=(o[n]||0)+1)});return Object.entries(o).sort((a,b)=>b[1]-a[1])}
@@ -540,22 +541,22 @@ function startMatch(i){let m=S.matches[i];if(m.status=="LIVE")return;
  if(h!=11||a!=11){if(!confirm(`⚠️ LINEUP ${m.home} ${h}/11, ${m.away} ${a}/11. Start anyway?`))return}
  else if(!confirm("START?"))return;
  m.status="LIVE";m.startedAt=Date.now();m.htHome="";m.htAway="";if(m.hg==="")m.hg=0;if(m.ag==="")m.ag=0;
- save(i).then(()=>logAudit("START_MATCH",m.home+" vs "+m.away)).catch(()=>{})}
+save(i,{status:m.status,startedAt:m.startedAt,htHome:"",htAway:"",hg:m.hg,ag:m.ag}).then(()=>logAudit("START_MATCH",m.home+" vs "+m.away)).catch(()=>{})}
 function halfTime(i){let m=S.matches[i];m.status="Half Time";m.htHome=m.hg;m.htAway=m.ag;m.startedAt="";
- save(i).then(()=>logAudit("HALF_TIME",m.home+" "+m.hg+"-"+m.ag+" "+m.away)).catch(()=>{})}
+ save(i,{status:m.status,htHome:m.htHome,htAway:m.htAway,startedAt:""}).then(()=>logAudit("HALF_TIME",m.home+" "+m.hg+"-"+m.ag+" "+m.away)).catch(()=>{})}
 function secondHalf(i){let m=S.matches[i];m.status="LIVE";m.startedAt=Date.now()-45*60000;
- save(i).then(()=>logAudit("SECOND_HALF",m.home+" vs "+m.away)).catch(()=>{})}
+ save(i,{status:m.status,startedAt:m.startedAt}).then(()=>logAudit("SECOND_HALF",m.home+" vs "+m.away)).catch(()=>{})}
 function endMatch(i){if(confirm("END?")){let m=S.matches[i];m.status="Full Time";m.startedAt="";
- save(i).then(()=>logAudit("END_MATCH",m.home+" "+m.hg+"-"+m.ag+" "+m.away)).catch(()=>{})}}
+ save(i,{status:m.status,startedAt:""}).then(()=>logAudit("END_MATCH",m.home+" "+m.hg+"-"+m.ag+" "+m.away)).catch(()=>{})}}
 function resetMatch(i){if(confirm("Reset?")){clearMatch(S.matches[i]);
  save(i).then(()=>logAudit("RESET_MATCH",i)).catch(()=>{})}}
 function goal(i,side,d){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
  if(side=="h")m.hg=Math.max(0,(+m.hg||0)+d);else m.ag=Math.max(0,(+m.ag||0)+d);
-  if(d>0){let sel=document.getElementById("goalScorer"),scorer=sel?sel.value:"",pen=document.getElementById("goalPen")?.checked,og=document.getElementById("goalOG")?.checked,
+ if(d>0){let sel=document.getElementById("goalScorer"),scorer=sel?sel.value:"",pen=document.getElementById("goalPen")?.checked,og=document.getElementById("goalOG")?.checked,
  team=side=="h"?realTeamName(m.home):realTeamName(m.away);
  if(scorer&&!og&&findPlayerTeam(scorer)==team)m.scorers=(m.scorers?m.scorers+", ":"")+scorer;
  m.events=(m.events?m.events+"\n":"")+matchMinute(m)+"' ⚽ GOAL "+(scorer&&(og||findPlayerTeam(scorer)==team)?scorer+" "+(og?"(OG) ":pen?"(pen.) ":""):"")+"("+team+") "+m.hg+"-"+m.ag}
- save(i).then(()=>logAudit("GOAL",m.home+" "+m.hg+"-"+m.ag+" "+m.away)).catch(()=>{})}
+ save(i,{hg:m.hg,ag:m.ag,scorers:m.scorers||"",events:m.events||""}).then(()=>logAudit("GOAL",m.home+" "+m.hg+"-"+m.ag+" "+m.away)).catch(()=>{})}
 function addSub(i){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
  let min=+subMin.value||matchMinute(m);if(!subOut.value||!subIn.value)return alert("No OUT/IN");
  if(subOut.value==subIn.value)return alert("Same player");
@@ -563,7 +564,7 @@ function addSub(i){let m=S.matches[i];if(m.status=="Upcoming")return alert("STAR
  if(String(m.subs||"").includes("|"+subIn.value))return alert("Already came on");
  m.subs=(m.subs?m.subs+"\n":"")+`${min}|${subOut.value}|${subIn.value}`;
  m.events=(m.events?m.events+"\n":"")+`${min}' 🔄 ${subIn.value} ON, ${subOut.value} OFF`;
- save(i).then(()=>logAudit("SUB",subIn.value+" on for "+subOut.value)).catch(()=>{})}
+ save(i,{subs:m.subs||"",events:m.events||""}).then(()=>logAudit("SUB",subIn.value+" on for "+subOut.value)).catch(()=>{})}
 function showPlayer(teamEnc,nameEnc){let team=decodeURIComponent(teamEnc||""),name=decodeURIComponent(nameEnc);
  let p=((S.players||{})[team]||[]).map(parsePlayer).find(x=>x.name.toLowerCase()==name.toLowerCase())||{name};
  let info=S.playerInfo[playerKey(team,name)]||{};staffDetail.innerHTML="";let ms=playerMatchStats(name,team);
@@ -853,7 +854,9 @@ function renderStatEditor(){if(panel.style.display!="block"||!statMatch.options.
  <button class="btn btn-small" onclick="changeStat(${i},'${s[0]}',-1)">-</button> ${m.stats[s[0]]}
  <button class="btn btn-small" onclick="changeStat(${i},'${s[0]}',1)">+</button></span></div>`).join("")}
 function changeStat(i,k,d){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
- m.stats[k]=Math.max(0,(m.stats[k]||0)+d);save(i).catch(()=>{})}
+ if(d<0&&(m.stats[k]||0)<=0)return;
+ m.stats[k]=Math.max(0,(m.stats[k]||0)+d);
+ save(i,{["stats."+k]:firebase.firestore.FieldValue.increment(d)}).catch(()=>{})}
 firebase.auth().onAuthStateChanged(u=>{
  fanUser=u&&u.providerData.some(p=>p.providerId=="google.com")?u:null;
  if(document.getElementById("fanBox"))fanBox.innerHTML=fanUser?`✅ ${esc(fanUser.displayName||fanUser.email)}`:"🔒 Not signed in"});
@@ -1175,7 +1178,7 @@ async function upd(i){let m=S.matches[i],g=id=>document.getElementById(id+i).val
  events:g("ev"),subs:g("sb"),formationHome:g("fh"),formationAway:g("fa"),
  lineupHome:lh.join("\n"),lineupAway:la.join("\n"),mom:g("mom")});
  document.activeElement.blur();
- try{let ok=await save(i);logAudit("UPDATE_MATCH",m.home+" "+m.hg+"-"+m.ag+" "+m.away+" "+ns);
+ try{let ok=await save(i,{home:m.home,away:m.away,iso:m.iso,date:m.date,hg:m.hg,ag:m.ag,hp:m.hp,ap:m.ap,status:m.status,startedAt:m.startedAt||"",scorers:m.scorers,assists:m.assists,yellow:m.yellow,red:m.red,events:m.events,subs:m.subs,formationHome:m.formationHome,formationAway:m.formationAway,lineupHome:m.lineupHome,lineupAway:m.lineupAway,mom:m.mom});logAudit("UPDATE_MATCH",m.home+" "+m.hg+"-"+m.ag+" "+m.away+" "+ns);
  alert(ok?"✅ Match saved and confirmed by Firebase":"💾 Match saved on phone only, waiting sync")}catch(e){}}
 function upload(file,maxW=500,quality=.55){return new Promise(r=>{if(!file)return r("");
  let img=new Image(),reader=new FileReader();reader.onload=e=>img.src=e.target.result;img.onerror=()=>r("");
