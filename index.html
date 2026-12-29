@@ -113,8 +113,7 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 .teamsTable th:nth-child(5){width:10%;text-align:right}.teamsTable td:nth-child(5){text-align:right}
 .squadTable th:nth-child(1){width:45px}.squadTable th:nth-child(2){width:70px}.squadTable th:nth-child(3){width:24%}
 .squadTable td:nth-child(n+5),.squadTable th:nth-child(n+5){text-align:center;width:55px}
-.slider{position:relative;border-radius:20px;overflow:hidden;background:#2b2be4;margin:12px 0}
-.slide,.hslide{display:none;position:relative}.slide.active,.hslide.active{display:block}
+.slider{position:relative;border-radius:20px;overflow:hidden;background:#2b2be4;margin:12px 0}.slide,.hslide{display:none;position:relative}.slide.active,.hslide.active{display:block}
 .slide img{width:100%;height:340px;object-fit:cover;display:block;cursor:pointer}
 .hslide img{width:100%;height:340px;object-fit:cover;object-position:center;display:block;cursor:pointer}
 .slide p{position:absolute;bottom:0;left:0;right:0;color:#fff;font-weight:900;padding:35px 14px 12px;background:linear-gradient(transparent,rgba(43,43,228,.95))}
@@ -142,6 +141,31 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 @media(min-width:601px) and (max-width:999px){body{padding-top:330px}header h1{font-size:22px}header p{font-size:22px}#tourneyLogo{width:64px;height:64px}.headerTools{min-width:155px;padding:9px}nav{grid-template-columns:repeat(5,1fr)}nav button{font-size:12px}.page{padding:14px}.hslide img{height:300px}.slide img{height:290px}.heroOverlay{width:62%;padding:22px 16px 50px 22px}.heroOverlay h2{font-size:34px}.heroOverlay small{font-size:11px}.title{font-size:24px}body{font-size:15px}.matchCard{width:560px}.bigScore{font-size:44px}.sponsorBanner{height:270px}}
 @media(max-width:600px){body{font-size:14px;padding-top:310px}header{padding:10px;gap:9px;flex-wrap:wrap}header h1{font-size:16px}header p{font-size:15px}#tourneyLogo{width:50px;height:50px;border-width:3px}.headerTools{order:3;width:100%;min-width:0;flex-direction:row;align-items:center;padding:5px}.headerTools #netStatus{flex:0 0 auto;font-size:10px;padding:4px 7px}.headerTools select{margin:0;padding:5px 7px;font-size:11px}#archiveNote{display:none}nav{gap:5px;padding:8px;grid-template-columns:repeat(5,1fr)}nav button{font-size:10px;padding:9px 1px;border-radius:9px;min-height:40px}.page{padding:10px}.hslide img{height:240px}.slide img{height:215px}.heroOverlay{width:86%;padding:16px 14px 48px 16px;gap:7px;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.15) 70%,transparent)}.heroOverlay h2{font-size:25px}.heroOverlay small{font-size:9px;letter-spacing:1px;max-width:280px}.heroOverlay .btn{padding:9px 18px;font-size:12px;min-height:38px}.slideBtn{bottom:46px;width:36px;height:36px}.slide p{font-size:13px;padding:28px 10px 9px}.hslide p{font-size:11px;padding:30px 56px 10px 12px}.title{font-size:19px;margin:20px 0 6px}.box,.card{padding:13px;border-radius:16px}.count{font-size:25px}th,td{font-size:12.5px;padding:8px 5px}.btn{font-size:13px;padding:10px 14px;min-height:42px}input,select,textarea{font-size:14px;padding:10px}.bigScore{font-size:32px}.teamSide h3{font-size:14px}.teamSide img{width:52px;height:52px}.teamHero{padding:15px}.teamHero img{width:68px;height:68px}.teamHero h2{font-size:20px}.float{font-size:13px;padding:10px 12px;right:10px;bottom:10px}.gallery-item img{height:130px}table{min-width:700px}.statTable,.fixTable,.teamTable{min-width:0}.statGrid{grid-template-columns:repeat(2,1fr)}.statCard b{font-size:26px}.sponsorBanner{height:210px}.sponsorBody{grid-template-columns:1fr;text-align:center;padding:18px}.sponsorLogo,.sponsorNoLogo{margin:auto;width:110px;height:110px}.sponsorBody h2{font-size:25px}.sponsorDesc{font-size:15px}.sponsorServices{text-align:left}}
 @media(max-width:380px){body{padding-top:300px}header h1{font-size:14px}nav button{font-size:9px}.heroOverlay h2{font-size:22px}.heroOverlay{width:92%}.hslide img{height:220px}.slide img{height:190px}}
+.pitch{background:#b9e3a8;height:620px;border:2px solid #fff;box-shadow:inset 0 0 0 2px #8fce7a;color:#111}
+.pitch:before{content:"";position:absolute;left:4%;right:4%;top:3%;bottom:3%;border:2px solid #ffffffcc;pointer-events:none}
+.pitch .half{position:absolute;left:4%;right:4%;top:50%;border-top:2px solid #ffffffcc}
+.pitch .circle{position:absolute;left:50%;top:50%;width:110px;height:110px;border:2px solid #ffffffcc;border-radius:50%;transform:translate(-50%,-50%)}
+.pitch .boxT,.pitch .boxB{position:absolute;left:24%;right:24%;height:11%;border:2px solid #ffffffcc}
+.pitch .boxT{top:3%;border-top:0}.pitch .boxB{bottom:3%;border-bottom:0}
+.pitch .sixT,.pitch .sixB{position:absolute;left:37%;right:37%;height:5%;border:2px solid #ffffffcc}
+.pitch .sixT{top:3%;border-top:0}.pitch .sixB{bottom:3%;border-bottom:0}
+.pHead{position:absolute;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;z-index:3;font-weight:900;font-size:14px}
+.pHead span{background:#fff;border-radius:20px;padding:3px 12px}
+.playerDot{width:72px;line-height:1.15;z-index:2}
+.playerDot .ava{width:38px;height:38px;margin:auto;border-radius:10px;background:#fff;border:2px solid #fff;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 1px 4px #0004}
+.playerDot .pbadge{display:inline-block;background:#ffd600;color:#111;border-radius:6px;padding:0 6px;font-size:10px;margin-top:-7px;position:relative}
+.playerDot .nm{display:block;text-shadow:0 1px 0 #ffffffaa}
+.eplRow{grid-template-columns:52px 1fr 52px;padding:7px 10px 2px;font-weight:800}
+.eplRow small{color:#555;font-weight:700}
+.barWrap{display:flex;gap:4px;margin:0 62px 6px;height:7px}
+.barWrap i{display:block;height:100%;border-radius:5px;background:#e3e3e3;position:relative;overflow:hidden;flex:1}
+.barWrap i b{position:absolute;top:0;bottom:0;background:#ff2e88}
+.barWrap .bl b{right:0}.barWrap .br b{left:0;background:#2b2be4}
+.possBar{display:flex;height:14px;border-radius:8px;overflow:hidden;margin:4px 10px 10px}
+.possBar i{background:#ff2e88}.possBar u{background:#2b2be4;text-decoration:none}
+.chip{display:inline-block;background:#eaf6ff;border:1px solid #bcd9ff;border-radius:20px;padding:3px 10px;margin:3px;font-weight:700}
+.chip b{color:#d00;cursor:pointer;margin-left:6px}
+@media(max-width:600px){.pitch{height:580px}.playerDot{width:62px;font-size:10px}}
 </style></head><body>
 <div id="photoModal" onclick="closePhoto(event)"><button id="photoClose">×</button><img id="photoFull"><p id="photoCap"></p></div>
 <div class="topbar"><header>
@@ -210,8 +234,7 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 <label>Venue</label><input id="venue" value="Ruborogota Playground">
 <label>Matches Per Day</label><select id="perDay"><option value="2">2/day</option><option value="1">1/day</option></select>
 <button class="btn" style="width:100%" onclick="buildAll()">🎲 DRAW</button>
-<button class="btn btn-red" style="width:100%" onclick="resetAllMatches()">♻️ RESET ALL MATCHES</button></div>
-<div class="box"><h3>2. Team / Players</h3>
+<button class="btn btn-red" style="width:100%" onclick="resetAllMatches()">♻️ RESET ALL MATCHES</button></div><div class="box"><h3>2. Team / Players</h3>
 <label>Select Team</label><select id="pTeam" onchange="loadTeamForm()"></select>
 <label>Team Logo Photo</label><input id="logoFile" type="file" accept="image/*">
 <label>Coach Name</label><input id="pCoach" placeholder="Coach name">
@@ -344,8 +367,7 @@ async function changeSeason(v){
  try{let d=await db.collection("cupArchive").doc(String(v)).get();if(!d.exists)return alert("Archive not found");
  let x=d.data(),matches=x.matches||[];
  if(!matches.length){let md=await db.collection("cupArchive").doc(String(v)+"-matches").get();if(md.exists)matches=md.data().matches||[]}
- viewingArchive=String(v);archiveNote.innerText="📜 Read-only archive";seasonTitle.innerText=v;photoSig="";
- setS(resolvePhotos({...x.main,matches}));render();showPage("home")}catch(e){alert(e.message)}}
+ viewingArchive=String(v);archiveNote.innerText="📜 Read-only archive";seasonTitle.innerText=v;photoSig=""; setS(resolvePhotos({...x.main,matches}));render();showPage("home")}catch(e){alert(e.message)}}
 function kbOf(x){return Math.round(new Blob([JSON.stringify(x||{})]).size/1024)}
 function meterRow(label,kb){let color=kb<600?"#00b894":kb<=800?"#ffb347":"#ff2e88",icon=kb<600?"🟢":kb<=800?"🟡":"🔴",pct=Math.min(100,Math.round(kb/1024*100));
  return `<div class="meterRow"><b>${icon} ${label}: ${kb} KB / 1024 KB (${pct}%)</b><div class="meterBar"><div class="meterFill" style="width:${pct}%;background:${color}"></div></div></div>`}
@@ -470,8 +492,7 @@ async function buildAll(){if(viewingArchive)return alert("Archive read-only");
  dataSig="";try{let ok=await save();logAudit("DRAW",A.concat(B).join(","));alert(ok?"🎲 Draw saved and confirmed by Firebase":"💾 Draw saved on phone only, waiting sync")}catch(e){}}
 function clearMatch(m){Object.assign(m,{status:"Upcoming",hg:"",ag:"",htHome:"",htAway:"",hp:"",ap:"",startedAt:"",scorers:"",assists:"",yellow:"",red:"",mom:"",events:"",subs:"",stats:defaultStats()})}
 async function resetAllMatches(){if(confirm("RESET ALL?")){S.matches.forEach(clearMatch);
- try{let ok=await save();logAudit("RESET_MATCHES","");alert(ok?"♻️ Reset confirmed by Firebase":"💾 Reset saved on phone only, waiting sync")}catch(e){}}}
-function parsePlayer(p){let x=String(p).split("|").map(v=>v.trim());
+ try{let ok=await save();logAudit("RESET_MATCHES","");alert(ok?"♻️ Reset confirmed by Firebase":"💾 Reset saved on phone only, waiting sync")}catch(e){}}}function parsePlayer(p){let x=String(p).split("|").map(v=>v.trim());
  return x.length>1?{num:x[0],name:x[1],pos:x[2]||"",photo:x.slice(3).join("|")||""}:{num:"",name:String(p).trim(),pos:"",photo:""}}
 function countNames(f){let o={};S.matches.forEach(m=>{let v=f=="mom"?(m.mom?[m.mom]:[]):String(m[f]||"").split(",");
  v.map(x=>x.trim()).filter(Boolean).forEach(n=>o[n]=(o[n]||0)+1)});return Object.entries(o).sort((a,b)=>b[1]-a[1])}
@@ -528,11 +549,15 @@ function resetMatch(i){if(confirm("Reset?")){clearMatch(S.matches[i]);
  save(i).then(()=>logAudit("RESET_MATCH",i)).catch(()=>{})}}
 function goal(i,side,d){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
  if(side=="h")m.hg=Math.max(0,(+m.hg||0)+d);else m.ag=Math.max(0,(+m.ag||0)+d);
- if(d>0)m.events=(m.events?m.events+"\n":"")+clockText(m)+" ⚽ GOAL "+(side=="h"?m.home:m.away)+" "+m.hg+"-"+m.ag;
+ if(d>0){let sel=document.getElementById("goalScorer"),scorer=sel?sel.value:"",
+ team=side=="h"?realTeamName(m.home):realTeamName(m.away);
+ if(scorer&&findPlayerTeam(scorer)==team)m.scorers=(m.scorers?m.scorers+", ":"")+scorer;
+ m.events=(m.events?m.events+"\n":"")+matchMinute(m)+"' ⚽ GOAL "+(scorer&&findPlayerTeam(scorer)==team?scorer+" ":"")+"("+team+") "+m.hg+"-"+m.ag}
  save(i).then(()=>logAudit("GOAL",m.home+" "+m.hg+"-"+m.ag+" "+m.away)).catch(()=>{})}
 function addSub(i){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
  let min=+subMin.value||matchMinute(m);if(!subOut.value||!subIn.value)return alert("No OUT/IN");
  if(subOut.value==subIn.value)return alert("Same player");
+ if(findPlayerTeam(subOut.value)!=findPlayerTeam(subIn.value))return alert("OUT and IN must be same team");
  if(String(m.subs||"").includes("|"+subIn.value))return alert("Already came on");
  m.subs=(m.subs?m.subs+"\n":"")+`${min}|${subOut.value}|${subIn.value}`;
  m.events=(m.events?m.events+"\n":"")+`${min}' 🔄 ${subIn.value} ON, ${subOut.value} OFF`;
@@ -602,29 +627,57 @@ function autoKO(){if(S.matches.length<16||viewingArchive)return;
  if(A[0]&&B[1]&&B[0]&&A[1]){S.matches[12].home=A[0].name;S.matches[12].away=B[1].name;S.matches[13].home=B[0].name;S.matches[13].away=A[1].name}}
  let w1=winner(S.matches[12]),w2=winner(S.matches[13]);
  if(w1&&w2){S.matches[15].home=w1;S.matches[15].away=w2;S.matches[14].home=loser(S.matches[12]);S.matches[14].away=loser(S.matches[13])}
- let after=S.matches.slice(12).map(m=>m.home+"|"+m.away).join(",");
- if(after!=before&&after!=koSavedSig&&sessionStorage.admin=="1"){koSavedSig=after;let batch=db.batch();
+ let after=S.matches.slice(12).map(m=>m.home+"|"+m.away).join(","); if(after!=before&&after!=koSavedSig&&sessionStorage.admin=="1"){koSavedSig=after;let batch=db.batch();
  [12,13,14,15].forEach(i=>batch.set(db.collection("cupMatches").doc(String(i)),S.matches[i]));
  batch.commit().catch(e=>alert("❌ Knockout teams not saved: "+e.message))}}
 function realTeamName(name){let clean=String(name).replace(/ \((1st|2nd) [AB]\)$/,"");
  if(S.A.includes(clean)||S.B.includes(clean))return clean;
  let b=bracketTeam(name).replace(/ \((1st|2nd) [AB]\)$/,"");return S.A.includes(b)||S.B.includes(b)?b:clean}
 function possession(s){let t=(+s.passesHome||0)+(+s.passesAway||0);return t?pct(s.passesHome,t):50}
+function cardCount(m,f,team){let squad=(S.players[realTeamName(team)]||[]).map(p=>parsePlayer(p).name.toLowerCase());
+ return String(m[f]||"").split(",").map(x=>x.trim().toLowerCase()).filter(n=>n&&squad.includes(n)).length}
 function statsHTML(m){let s=Object.assign(defaultStats(),m.stats||{}),poss=possession(s);
- return [["Shots",s.shotsHome,s.shotsAway],["On target",s.targetHome,s.targetAway],["Possession",poss+"%",(100-poss)+"%"],
- ["Passes",s.passesHome,s.passesAway],["Fouls",s.foulsHome,s.foulsAway],["Corners",s.cornersHome,s.cornersAway]]
- .map(r=>`<div class="eplRow"><span>${r[1]}</span><span>${r[0]}</span><span>${r[2]}</span></div>`).join("")}
+ let accH=s.passesHome?Math.round(s.passesOkHome/s.passesHome*100):0,accA=s.passesAway?Math.round(s.passesOkAway/s.passesAway*100):0;
+ let rows=[["Shots",s.shotsHome,s.shotsAway],["On target",s.targetHome,s.targetAway],
+ ["Passes",s.passesHome,s.passesAway],["Pass accuracy",accH,accA,"%"],
+ ["Corners",s.cornersHome,s.cornersAway],["Offsides",s.offsidesHome,s.offsidesAway],
+ ["Saves",s.savesHome,s.savesAway],["Fouls",s.foulsHome,s.foulsAway],
+ ["Yellow cards",cardCount(m,"yellow",m.home),cardCount(m,"yellow",m.away)],
+ ["Red cards",cardCount(m,"red",m.home),cardCount(m,"red",m.away)]];
+ return `<div class="eplRow"><span>${poss}%</span><small>Possession</small><span>${100-poss}%</span></div>
+ <div class="possBar"><i style="width:${poss}%"></i><u style="width:${100-poss}%"></u></div>`+
+ rows.map(r=>{let t=(+r[1]||0)+(+r[2]||0),h=t?r[1]/t*100:0,a=t?r[2]/t*100:0,suf=r[3]||"";
+ return `<div class="eplRow"><span>${r[1]}${suf}</span><small>${r[0]}</small><span>${r[2]}${suf}</span></div>
+ <div class="barWrap"><i class="bl"><b style="width:${h}%"></b></i><i class="br"><b style="width:${a}%"></b></i></div>`}).join("")}
 function formationPos(f){const P={
  "4-3-3":[[50,92],[15,78],[38,82],[62,82],[85,78],[25,62],[50,65],[75,62],[20,42],[50,38],[80,42]],
  "4-4-2":[[50,92],[15,78],[38,82],[62,82],[85,78],[15,58],[38,62],[62,62],[85,58],[35,38],[65,38]],
  "3-5-2":[[50,92],[25,80],[50,84],[75,80],[12,58],[32,62],[50,65],[68,62],[88,58],[35,38],[65,38]],
  "4-2-3-1":[[50,92],[15,78],[38,82],[62,82],[85,78],[35,66],[65,66],[20,50],[50,52],[80,50],[50,36]],
  "3-4-3":[[50,92],[25,80],[50,84],[75,80],[15,60],[38,63],[62,63],[85,60],[20,40],[50,36],[80,40]]};return P[f]||P["4-3-3"]}
-function pitchHTML(m){let home=(m.lineupHome||"").split("\n").filter(Boolean).slice(0,11),away=(m.lineupAway||"").split("\n").filter(Boolean).slice(0,11);
- if(!home.length)return"No lineups";let hp=formationPos(m.formationHome),ap=formationPos(m.formationAway);
- return `<p><b>${esc(m.home)}</b> ${esc(m.formationHome||"4-3-3")} vs <b>${esc(m.away)}</b> ${esc(m.formationAway||"4-3-3")}</p><div class="pitch">
- ${home.map((p,i)=>`<div class="playerDot" onclick="goPlayer('${enc(p)}')" style="left:${hp[i][0]}%;top:${hp[i][1]}%"><b>${i+1}</b>${esc(p)}</div>`).join("")}
- ${away.map((p,i)=>`<div class="playerDot" onclick="goPlayer('${enc(p)}')" style="left:${ap[i][0]}%;top:${100-ap[i][1]}%"><b style="background:#2b2be4">${i+1}</b>${esc(p)}</div>`).join("")}</div>`}
+function squadPlayer(team,name){return (S.players[realTeamName(team)]||[]).map(parsePlayer)
+ .find(x=>x.name.toLowerCase()==String(name).toLowerCase())||{name,num:"",pos:"",photo:""}}
+function pitchHTML(m){let home=(m.lineupHome||"").split("\n").filter(Boolean).slice(0,11),
+ away=(m.lineupAway||"").split("\n").filter(Boolean).slice(0,11);
+ if(!home.length&&!away.length)return"No lineups yet";
+ let dot=(p,i,team,top)=>{let pl=squadPlayer(team,p),
+ pos=formationPos(team==m.home?m.formationHome:m.formationAway)[i]||[50,50];
+ let y=7+(92-pos[1])/56*37;if(!top)y=100-y;
+ let icons=(String(m.scorers||"").split(",").map(x=>x.trim()).includes(p)?"⚽":"")+
+ (String(m.yellow||"").split(",").map(x=>x.trim()).includes(p)?"🟨":"")+
+ (String(m.red||"").split(",").map(x=>x.trim()).includes(p)?"🟥":"")+
+ (String(m.subs||"").includes(p)?"🔄":"");
+ return `<div class="playerDot" onclick="goPlayer('${enc(p)}')" style="left:${pos[0]}%;top:${y}%">
+ ${pl.photo?`<img class="ava" src="${esc(pl.photo)}">`:`<div class="ava">👕</div>`}
+ <span class="pbadge">${esc((pl.pos||"").slice(0,3).toUpperCase()||"—")}</span>
+ <span class="nm">${esc(pl.num||i+1)} ${esc(p)} ${icons}</span></div>`};
+ return `<div class="pitch"><div class="half"></div><div class="circle"></div>
+ <div class="boxT"></div><div class="boxB"></div><div class="sixT"></div><div class="sixB"></div>
+ <div class="pHead" style="top:8px"><b>${miniLogo(realTeamName(m.home))}${esc(bracketTeam(m.home))}</b><span>${esc(m.formationHome||"4-3-3")}</span></div>
+ <div class="pHead" style="bottom:8px"><b>${miniLogo(realTeamName(m.away))}${esc(bracketTeam(m.away))}</b><span>${esc(m.formationAway||"4-3-3")}</span></div>
+ ${home.map((p,i)=>dot(p,i,m.home,true)).join("")}
+ ${away.map((p,i)=>dot(p,i,m.away,false)).join("")}</div>
+ <p style="margin-top:8px"><b>Subs:</b> ${esc(m.subs||"None")}</p>`}
 function nameLinks(t){return String(t||"").split(",").map(x=>x.trim()).filter(Boolean).map(playerLink).join(", ")}
 function showTab(id,tab,btn){let c=document.getElementById(id);
  c.querySelectorAll(".tabPane").forEach(p=>p.classList.remove("active"));
@@ -713,18 +766,19 @@ function searchAll(){if(!S)return;let q=searchBox.value.toLowerCase();if(!q){sea
  let out=[];[...S.A,...S.B].filter(t=>t.toLowerCase().includes(q)).forEach(t=>out.push(teamLink(t)));
  Object.values(S.players).flat().forEach(p=>{let x=parsePlayer(p);if(x.name.toLowerCase().includes(q))out.push(playerLink(x.name))});
  searchResult.innerHTML=out.map(x=>`<p>${x}</p>`).join("")}
-const STATS=[["passesHome","Passes H"],["passesAway","Passes A"],["shotsHome","Shots H"],["shotsAway","Shots A"],
+const STATS=[["passesHome","Passes H"],["passesAway","Passes A"],["passesOkHome","Accurate Passes H"],["passesOkAway","Accurate Passes A"],
+["shotsHome","Shots H"],["shotsAway","Shots A"],
 ["targetHome","Target H"],["targetAway","Target A"],["cornersHome","Corners H"],["cornersAway","Corners A"],
+["offsidesHome","Offsides H"],["offsidesAway","Offsides A"],
 ["savesHome","Saves H"],["savesAway","Saves A"],["foulsHome","Fouls H"],["foulsAway","Fouls A"]];
 function pitchPlayers(m){let on=[];
  [m.home,m.away].forEach(team=>{let lineup=team==m.home?m.lineupHome:m.lineupAway;
  String(lineup||"").split("\n").filter(Boolean).forEach(line=>{let name=parsePlayer(line).name;
- let p=(S.players[team]||[]).map(parsePlayer).find(x=>x.name.toLowerCase()==name.toLowerCase())||{name,num:"",pos:""};
- on.push({team,...p})})});
+ let p=(S.players[realTeamName(team)]||[]).map(parsePlayer).find(x=>x.name.toLowerCase()==name.toLowerCase())||{name,num:"",pos:""};
+ on.push({team:realTeamName(team),...p})})});
  String(m.subs||"").split("\n").filter(Boolean).forEach(line=>{let p=line.split("|").map(x=>x.trim());
- on=on.filter(x=>x.name.toLowerCase()!=p[1].toLowerCase());let team=findPlayerTeam(p[2]);
- let pl=(S.players[team]||[]).map(parsePlayer).find(x=>x.name.toLowerCase()==p[2].toLowerCase())||{name:p[2],num:"",pos:""};
- on.push({team,...pl})});return on}
+ on=on.filter(x=>x.name.toLowerCase()!=String(p[1]||"").toLowerCase());let team=findPlayerTeam(p[2]);
+ let pl=(S.players[team]||[]).map(parsePlayer).find(x=>x.name.toLowerCase()==String(p[2]||"").toLowerCase())||{name:p[2],num:"",pos:""}; on.push({team,...pl})});return on}
 function benchPlayers(m){let on=pitchPlayers(m).map(p=>p.name.toLowerCase());
  let usedOff=String(m.subs||"").split("\n").filter(Boolean).map(l=>(l.split("|")[1]||"").trim().toLowerCase());
  let bench=[];[realTeamName(m.home),realTeamName(m.away)].forEach(team=>{ (S.players[team]||[]).map(parsePlayer).forEach(p=>{
@@ -732,6 +786,17 @@ function benchPlayers(m){let on=pitchPlayers(m).map(p=>p.name.toLowerCase());
 function playerOptions(list){if(!list.length)return `<option value="">No players available</option>`;
  return [...new Set(list.map(p=>p.team))].map(team=>`<optgroup label="${esc(team)}">
  ${list.filter(p=>p.team==team).map(p=>`<option value="${esc(p.name)}">#${esc(p.num)} ${esc(p.name)} (${esc(p.pos)})</option>`).join("")}</optgroup>`).join("")}
+function allSquad(m){return [m.home,m.away].flatMap(t=>(S.players[realTeamName(t)]||[])
+ .map(p=>({team:realTeamName(t),...parsePlayer(p)})))}
+function pickField(i,label,id,val,m){let names=String(val||"").split(",").map(x=>x.trim()).filter(Boolean);
+ return `<label>${label}</label><select id="pick_${id}${i}">${playerOptions(allSquad(m))}</select>
+ <button class="btn btn-small" onclick="addPick(${i},'${id}')">+ ADD</button>
+ <div>${names.map(n=>`<span class="chip">${esc(n)}<b onclick="removePick(${i},'${id}','${enc(n)}')">×</b></span>`).join("")||"None"}</div>
+ <input type="hidden" id="${id}${i}" value="${esc(val||"")}">`}
+function addPick(i,id){let sel=document.getElementById("pick_"+id+i),hid=document.getElementById(id+i);
+ if(!sel.value)return;hid.value=(hid.value?hid.value+", ":"")+sel.value;upd(i)}
+function removePick(i,id,encName){let n=decodeURIComponent(encName),hid=document.getElementById(id+i);
+ hid.value=hid.value.split(",").map(x=>x.trim()).filter(x=>x&&x!=n).join(", ");upd(i)}
 function lineupSelects(i,team,current,side){let real=realTeamName(team);
  let names=String(current||"").split("\n").map(x=>parsePlayer(x).name),squad=(S.players[real]||[]).map(parsePlayer);
  return `<label>${esc(bracketTeam(team))} Lineup (${names.filter(Boolean).length}/11)</label>`+
@@ -747,6 +812,8 @@ function renderStatEditor(){if(panel.style.display!="block"||!statMatch.options.
  ${isLive(m)?`<span class="liveBadge">🔴 ${clockSpan(m)}</span>`:esc(m.status)}</h3>
  <p>Lineups ${lineupCount(m.lineupHome)}/11 | ${lineupCount(m.lineupAway)}/11</p>
  <button class="btn btn-green" onclick="startMatch(${i})">▶ START</button>
+ <label>⚽ Goal Scorer, pick first then tap GOAL</label>
+ <select id="goalScorer"><option value="">-- No scorer / own goal --</option>${playerOptions(pitchPlayers(m))}</select>
  <button class="btn" onclick="goal(${i},'h',1)">⚽ GOAL HOME</button>
  <button class="btn" onclick="goal(${i},'a',1)">⚽ GOAL AWAY</button>
  <button class="btn btn-small" onclick="goal(${i},'h',-1)">-H</button>
@@ -854,8 +921,7 @@ function bracketHTML(){let champ=winner(S.matches[15]);
 function feeStatusOf(paid,total){if(!total)return"-";if(paid>=total)return"Paid";if(paid>0)return"Partial";return"Unpaid"}
 async function loadFinance(){try{let q=await db.collection("finance").get();financeDocs={};q.forEach(d=>financeDocs[d.id]=d.data())}
  catch(e){financeDocs={}}if(S)renderAdmin([...S.A,...S.B])}
-function feesHTML(all){
- if(!Object.keys(financeDocs).length)
+function feesHTML(all){ if(!Object.keys(financeDocs).length)
  return `<p>🔒 Private finance: only Super Admin / Treasurer can see amounts.</p>
  <div class="tableWrap"><table class="teamTable"><tr><th>Team</th><th>Status</th></tr>
  ${all.map(t=>`<tr><td>${teamLink(t)}</td><td>${esc(S.feeStatus[t]||"-")}</td></tr>`).join("")}</table></div>`;
@@ -1025,8 +1091,7 @@ function renderAdmin(all){
  adminMatches.innerHTML=S.matches.map((m,i)=>`<div class="box"><b>${esc(bracketTeam(m.home))} vs ${esc(bracketTeam(m.away))}
  ${isLive(m)?`<span class="liveBadge">🔴 ${clockSpan(m)} ${m.hg}-${m.ag}</span>`:esc(m.status)}</b><br>
  <button class="btn btn-green" onclick="startMatch(${i})">START</button>
- <button class="btn" onclick="goal(${i},'h',1)">⚽ HOME</button><button class="btn" onclick="goal(${i},'a',1)">⚽ AWAY</button>
- <button class="btn btn-blue" onclick="halfTime(${i})">HT</button><button class="btn btn-green" onclick="secondHalf(${i})">2ND</button>
+ <button class="btn" onclick="goal(${i},'h',1)">⚽ HOME</button><button class="btn" onclick="goal(${i},'a',1)">⚽ AWAY</button> <button class="btn btn-blue" onclick="halfTime(${i})">HT</button><button class="btn btn-green" onclick="secondHalf(${i})">2ND</button>
  <button class="btn btn-red" onclick="endMatch(${i})">END</button>
  <label>Match Date</label><input id="date${i}" type="date" value="${m.iso?m.iso.slice(0,10):"2027-12-20"}">
  <label>Match Time</label><input id="time${i}" type="time" value="${m.iso?m.iso.slice(11,16):"14:00"}">
@@ -1035,15 +1100,16 @@ function renderAdmin(all){
  <label>Home Penalties</label><input id="hp${i}" type="number" value="${m.hp}">
  <label>Away Penalties</label><input id="ap${i}" type="number" value="${m.ap}">
  <label>Match Status</label><select id="st${i}">${["Upcoming","LIVE","Half Time","Full Time"].map(s=>`<option ${m.status==s?"selected":""}>${s}</option>`).join("")}</select>
- <label>Scorers, Comma Separated</label><input id="sc${i}" value="${esc(m.scorers)}" placeholder="Player 1, Player 2">
- <label>Assists, Comma Separated</label><input id="as${i}" value="${esc(m.assists)}" placeholder="Player 1, Player 2">
- <label>Yellow Cards, Comma Separated</label><input id="yc${i}" value="${esc(m.yellow)}">
- <label>Red Cards, Comma Separated</label><input id="rc${i}" value="${esc(m.red)}">
+ ${pickField(i,"⚽ Scorers","sc",m.scorers,m)}
+ ${pickField(i,"🅰️ Assists","as",m.assists,m)}
+ ${pickField(i,"🟨 Yellow Cards","yc",m.yellow,m)}
+ ${pickField(i,"🟥 Red Cards","rc",m.red,m)}
  <label>Timeline Events, One Per Line</label><textarea id="ev${i}">${esc(m.events)}</textarea>
  <label>Substitutions: Minute|OUT|IN</label><textarea id="sb${i}">${esc(m.subs)}</textarea>
  <label>Home Formation</label>${formationSelect(i,"fh",m.formationHome)}${lineupSelects(i,m.home,m.lineupHome,"lh")}
  <label>Away Formation</label>${formationSelect(i,"fa",m.formationAway)}${lineupSelects(i,m.away,m.lineupAway,"la")}
- <label>Man of the Match</label><input id="mom${i}" value="${esc(m.mom)}" placeholder="MOTM name">
+ <label>⭐ Man of the Match</label><select id="mom${i}"><option value="">-- Select MOTM --</option>
+ ${allSquad(m).map(p=>`<option value="${esc(p.name)}" ${m.mom==p.name?"selected":""}>#${esc(p.num)} ${esc(p.name)} (${esc(p.team)})</option>`).join("")}</select>
  <button class="btn" onclick="upd(${i})">UPDATE MATCH</button></div>`).join("")}
 function render(){uid=0;fitTop();if(!S)return;
  if(S.tourneyLogo&&tourneyLogo.src!=S.tourneyLogo)tourneyLogo.src=S.tourneyLogo;
@@ -1096,7 +1162,7 @@ function upload(file,maxW=500,quality=.55){return new Promise(r=>{if(!file)retur
 async function saveTourneyLogo(){let img=await upload(tourneyLogoFile.files[0],300,.6);
  if(img){S.tourneyLogo=img;
  try{let ok=await save();logAudit("CUP_LOGO","");
- alert(ok?"✅ Cup logo saved and confirmed by Firebase":"💾 Logo saved on phone only, waiting sync")}catch(e){}}}
+ alert(ok?"🏆 Cup logo saved and confirmed by Firebase":"💾 Logo saved on phone only, waiting sync")}catch(e){}}}
 function renderTeamPhotoAdmin(){let photos=(S.info[pTeam.value]||{}).photos||[];
  teamPhotoAdmin.innerHTML=photos.map((p,i)=>`<p><img src="${esc(p.img)}" style="width:55px;height:55px;object-fit:cover">
  <button class="btn btn-red btn-small" onclick="deleteTeamPhoto(${i})">Delete</button></p>`).join("")}
