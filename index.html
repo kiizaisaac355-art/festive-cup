@@ -1272,7 +1272,7 @@ render();loadTeamForm();loadFinance();loadSponsorDashboard();logAudit("LOGIN",ad
 let prevM=null,toastT;
 function toast(msg){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t)}
 t.innerText=msg;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",6000);
-try{navigator.vibrate&&navigator.vibrate(200)}catch(e){} try{let c=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());let o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.35)}catch(e){}}
+try{navigator.vibrate&&navigator.vibrate(200)}catch(e){} try{let c=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());c.resume();let o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.35)}catch(e){}}
 function checkNotify(ms){if(!prevM){prevM=JSON.parse(JSON.stringify(ms));return}
 ms.forEach((m,i)=>{let o=prevM[i];if(!o)return;
 if(!o.lineupReleased&&m.lineupReleased)toast("📢 LINEUPS OUT: "+m.home+" vs "+m.away);
