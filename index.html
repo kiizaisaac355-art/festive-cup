@@ -501,6 +501,12 @@ function goPlayer(e){let n=decodeURIComponent(e),t=findPlayerTeam(n);showPage("t
 function findPlayerTeam(n){for(let t in S.players)if((S.players[t]||[]).map(parsePlayer).some(p=>p.name.toLowerCase()==String(n).toLowerCase()))return t;return ""}function playerKey(t,n){return t+"|"+String(n).toLowerCase()}
 async function save(i,fields){
  if(viewingArchive){alert("❌ NOT SAVED: Archive is read-only");throw new Error("Archive read-only")}
+  if(typeof i==="number"&&S.matches[i]&&S.matches[i].status=="Full Time"&&!S.matches[i].unlocked){
+  let keys=fields?Object.keys(fields):[];
+  let ending=fields&&fields.status=="Full Time"&&keys.every(k=>["status","startedAt","unlocked"].includes(k));
+  if(!ending&&!keys.includes("unlocked")){
+   alert("🔒 LOCKED: Match is Full Time. Unlock first to correct.");
+   setTimeout(()=>location.reload(),300);throw new Error("Match locked")}}
  let batch=db.batch();
  if(typeof i==="number"&&fields)batch.update(db.collection("cupMatches").doc(String(i)),fields);
  else if(typeof i==="number")batch.set(db.collection("cupMatches").doc(String(i)),S.matches[i]);
@@ -580,8 +586,11 @@ function halfTime(i){let m=S.matches[i];m.status="Half Time";m.htHome=m.hg;m.htA
  save(i,{status:m.status,htHome:m.htHome,htAway:m.htAway,startedAt:""}).then(()=>logAudit("HALF_TIME",m.home+" "+m.hg+"-"+m.ag+" "+m.away)).catch(()=>{})}
 function secondHalf(i){let m=S.matches[i];m.status="LIVE";m.startedAt=Date.now()-45*60000;
  save(i,{status:m.status,startedAt:m.startedAt}).then(()=>logAudit("SECOND_HALF",m.home+" vs "+m.away)).catch(()=>{})}
-function endMatch(i){if(confirm("END?")){let m=S.matches[i];m.status="Full Time";m.startedAt="";
- save(i,{status:m.status,startedAt:""}).then(()=>logAudit("END_MATCH",m.home+" "+m.hg+"-"+m.ag+" "+m.away)).catch(()=>{})}}
+function endMatch(i){if(confirm("END? Match will LOCK.")){let m=S.matches[i];m.status="Full Time";m.startedAt="";m.unlocked=false;
+ save(i,{status:m.status,startedAt:"",unlocked:false}).then(()=>logAudit("END_MATCH",m.home+" "+m.hg+"-"+m.ag+" "+m.away)).catch(()=>{})}}
+function unlockMatch(i){let m=S.matches[i];
+ if(!confirm(m.unlocked?"LOCK again?":"UNLOCK Full Time match for correction?"))return;
+ m.unlocked=!m.unlocked;save(i,{unlocked:m.unlocked}).then(()=>logAudit(m.unlocked?"UNLOCK_MATCH":"LOCK_MATCH",m.home+" vs "+m.away)).catch(()=>{})}
 function resetMatch(i){if(confirm("Reset?")){clearMatch(S.matches[i]);
  save(i).then(()=>logAudit("RESET_MATCH",i)).catch(()=>{})}}
 function goal(i,side,d){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
@@ -933,6 +942,9 @@ function renderStatEditor(){if(panel.style.display!="block"||!statMatch.options.
  statEditor.innerHTML=`<h3>${esc(m.home)} ${m.hg===""?"-":m.hg}-${m.ag===""?"-":m.ag} ${esc(m.away)}
  ${isLive(m)?`<span class="liveBadge">🔴 ${clockSpan(m)}</span>`:esc(m.status)}</h3>
  <p>Lineups ${lineupCount(m.lineupHome)}/11 | ${lineupCount(m.lineupAway)}/11</p>
+   ${m.status=="Full Time"?`<p><b>${m.unlocked?"🔓 UNLOCKED for correction":"🔒 LOCKED Full Time"}</b>
+  <button class="btn btn-small" onclick="unlockMatch(${i})">${m.unlocked?"🔒 LOCK AGAIN":"🔓 UNLOCK"}</button></p>`:""}
+  <fieldset ${m.status=="Full Time"&&!m.unlocked?"disabled":""} style="border:0;padding:0;margin:0">
   <div class="clockRow"><button class="btn btn-green" onclick="startMatch(${i})">▶ START</button>
   <button class="btn btn-blue" onclick="halfTime(${i})">HT</button>
   <button class="btn btn-green" onclick="secondHalf(${i})">2ND</button>
@@ -947,7 +959,7 @@ function renderStatEditor(){if(panel.style.display!="block"||!statMatch.options.
  ${liveSubHTML(i,m)}`+
  STATS.map(s=>`<div class="statRow"><span>${s[1]}</span><span>
  <button class="btn btn-small" onclick="changeStat(${i},'${s[0]}',-1)">-</button> ${m.stats[s[0]]}
- <button class="btn btn-small" onclick="changeStat(${i},'${s[0]}',1)">+</button></span></div>`).join("")}
+ <button class="btn btn-small" onclick="changeStat(${i},'${s[0]}',1)">+</button></span></div>`).join("")+"</fieldset>"}
 function changeStat(i,k,d){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
  if(d<0&&(m.stats[k]||0)<=0)return;
  m.stats[k]=Math.max(0,(m.stats[k]||0)+d);
@@ -1248,6 +1260,9 @@ function renderAdmin(all){
  if(oldS)statMatch.value=oldS;renderStatEditor();
  adminMatches.innerHTML=S.matches.map((m,i)=>`<div class="box"><b>${esc(bracketTeam(m.home))} vs ${esc(bracketTeam(m.away))}
  ${isLive(m)?`<span class="liveBadge">🔴 ${clockSpan(m)} ${m.hg}-${m.ag}</span>`:esc(m.status)}</b><br>
+   ${m.status=="Full Time"?`<p><b>${m.unlocked?"🔓 UNLOCKED for correction":"🔒 LOCKED Full Time"}</b>
+  <button class="btn btn-small" onclick="unlockMatch(${i})">${m.unlocked?"🔒 LOCK AGAIN":"🔓 UNLOCK"}</button></p>`:""}
+  <fieldset ${m.status=="Full Time"&&!m.unlocked?"disabled":""} style="border:0;padding:0;margin:0">
  <button class="btn btn-green" onclick="startMatch(${i})">START</button>
  <button class="btn" onclick="goal(${i},'h',1)">⚽ HOME</button><button class="btn" onclick="goal(${i},'a',1)">⚽ AWAY</button> <button class="btn btn-blue" onclick="halfTime(${i})">HT</button><button class="btn btn-green" onclick="secondHalf(${i})">2ND</button>
  <button class="btn btn-red" onclick="endMatch(${i})">END</button>
@@ -1268,7 +1283,7 @@ function renderAdmin(all){
  <label>Away Formation</label>${formationSelect(i,"fa",m.formationAway)}${lineupSelects(i,m.away,m.lineupAway,"la")}
  <label>⭐ Man of the Match</label><select id="mom${i}"><option value="">-- Select MOTM --</option>
  ${allSquad(m).map(p=>`<option value="${esc(p.name)}" ${m.mom==p.name?"selected":""}>#${esc(p.num)} ${esc(p.name)} (${esc(p.team)})</option>`).join("")}</select>
-<button class="btn" onclick="toggleLineup(${i})">${m.lineupReleased?"🙈 HIDE LINEUP":"📢 RELEASE LINEUP"}</button><button class="btn" onclick="upd(${i})">UPDATE MATCH</button></div>`).join("")}
+<button class="btn" onclick="toggleLineup(${i})">${m.lineupReleased?"🙈 HIDE LINEUP":"📢 RELEASE LINEUP"}</button><button class="btn" onclick="upd(${i})">UPDATE MATCH</button></fieldset></div>`).join("")}
 function render(){uid=0;fitTop();if(!S)return;
  if(S.tourneyLogo&&tourneyLogo.src!=S.tourneyLogo)tourneyLogo.src=S.tourneyLogo;
  if(!viewingArchive)seasonTitle.innerText=S.seasonYear||"2027";
