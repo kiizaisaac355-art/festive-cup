@@ -222,10 +222,10 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <div id="vote" class="page"><div class="box"><h3>👤 Fan Login</h3><div id="fanBox">Checking login...</div>
 <button class="btn btn-blue" onclick="fanLogin()">Sign in with Google</button><button class="btn btn-red" onclick="fanLogout()">Sign Out</button>
 <p>One vote per Google account per poll. Ballot is private.</p></div>
-<div class="box"><h3>🔮 Predict Score</h3><label>Select Match</label><select id="voteMatch"></select>
+<div class="box"><h3>🔮 Predict Score</h3><label>Select Match</label><select id="voteMatch" onchange="updateVoteState()"></select><p id="predState"></p>
 <label>Home Goals</label><input id="predHome" type="number"><label>Away Goals</label><input id="predAway" type="number">
 <button class="btn" onclick="predict()">Predict Once</button><div id="predBox"></div></div>
-<div class="box"><h3>⭐ Man of the Match</h3><label>Select Match</label><select id="motmMatch" onchange="fillMotmPlayers()"></select><label>Select Player</label><select id="motmPlayer"></select><button class="btn btn-blue" onclick="voteMotm()">Vote Once Per Match</button><div id="motmBox"></div></div> <div class="box"><h3>🏆 Man of the Tournament</h3><label>Select Player</label><select id="momVote"></select>
+<div class="box"><h3>⭐ Man of the Match</h3><label>Select Match</label><select id="motmMatch" onchange="fillMotmPlayers();updateVoteState()"></select><p id="motmState"></p><label>Select Player</label><select id="motmPlayer"></select><button class="btn btn-blue" onclick="voteMotm()">Vote Once Per Match</button><div id="motmBox"></div></div> <div class="box"><h3>🏆 Man of the Tournament</h3><label>Select Player</label><select id="momVote"></select>
 <button class="btn btn-blue" onclick="voteMom()">Vote Once For Tournament</button><div id="momBox"></div></div></div>
 <div id="awards" class="page"><div id="awardBox"></div></div>
 <div id="gallery" class="page"><div class="gallery" id="galleryBox"></div></div>
@@ -930,12 +930,18 @@ async function resetFanVotes(){
  tx.set(ballotRef,{pollId,uid:fanUser.uid,choice,choiceKey:key,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
  tx.update(countRef,{counts,total:(data.total||0)+1})});
  alert("✅ Vote saved and confirmed: "+label)}catch(e){alert("❌ Vote NOT saved: "+e.message)}}
-async function predict(){if(predHome.value===""||predAway.value==="")return alert("Enter score");
+function predOpen(m){return m&&m.status=="Upcoming"}
+function motmOpen(m){return m&&(isLive(m)||m.status=="Full Time")}
+function updateVoteState(){if(!S)return;let p=S.matches[+voteMatch.value],t=S.matches[+motmMatch.value];
+ predState.innerHTML=p?(predOpen(p)?"✅ Open: predict before kickoff":"🔒 Locked: match is "+esc(p.status)):"";
+ motmState.innerHTML=t?(motmOpen(t)?"✅ Open: vote Man of the Match":"🔒 Locked: MOTM opens when match goes LIVE"):""}
+async function predict(){let m=S.matches[+voteMatch.value];if(!predOpen(m))return alert("🔒 Prediction locked. This match is "+(m?m.status:"")+". Predict before kickoff.");
+ if(predHome.value==""||predAway.value=="")return alert("Enter score");
  let choice=predHome.value+"-"+predAway.value;secureVote("pred_"+voteMatch.value,choice,choice)}
 function fillMotmPlayers(){if(!S||!motmMatch.value&&motmMatch.value!=="0")return;let m=S.matches[+motmMatch.value];if(!m)return;let old=motmPlayer.value;
  motmPlayer.innerHTML=[m.home,m.away].flatMap(t=>(S.players[t]||[]).map(p=>`<option value="${esc(parsePlayer(p).name)}">${esc(parsePlayer(p).name)} (${esc(t)})</option>`)).join("");
  if([...motmPlayer.options].some(o=>o.value==old))motmPlayer.value=old}
-async function voteMotm(){if(!motmPlayer.value)return alert("Select player");secureVote("motm_"+motmMatch.value,motmPlayer.value,motmPlayer.value+" ⭐ MOTM")}
+async function voteMotm(){let m=S.matches[+motmMatch.value];if(!motmOpen(m))return alert("🔒 MOTM locked. Voting opens when the match goes LIVE.");  if(!motmPlayer.value)return alert("Select player");secureVote("motm_"+motmMatch.value,motmPlayer.value,motmPlayer.value+" ⭐ MOTM")}
 async function voteMom(){if(!momVote.value)return alert("Select player");secureVote("mom_tournament",momVote.value,momVote.value)}
 function renderVotes(){
  let mom=pollCounts.mom_tournament||{counts:{}},rows=Object.entries(mom.counts||{}).sort((a,b)=>b[1]-a[1]);
@@ -1217,8 +1223,8 @@ function render(){uid=0;fitTop();if(!S)return;
  cardBox.innerHTML=statTable("🟨 Yellow Cards",countNames("yellow"),"Cards",playerLink)+statTable("🟥 Red Cards",countNames("red"),"Cards",playerLink);
  awardBox.innerHTML=awardsHTML();
  let oldVote=voteMatch.value,oldMom=momVote.value,oldMotm=motmMatch.value;
- voteMatch.innerHTML=S.matches.map((m,i)=>`<option value="${i}">${esc(bracketTeam(m.home))} vs ${esc(bracketTeam(m.away))}</option>`).join("");
- if(oldVote)voteMatch.value=oldVote;  motmMatch.innerHTML=voteMatch.innerHTML;if(oldMotm)motmMatch.value=oldMotm;fillMotmPlayers();
+ voteMatch.innerHTML=S.matches.map((m,i)=>`<option value="${i}">${isLive(m)?"🔴 LIVE ":m.status=="Full Time"?"✅ FT ":"🕐 "}${esc(bracketTeam(m.home))} vs ${esc(bracketTeam(m.away))}</option>`).join("");
+ if(oldVote)voteMatch.value=oldVote;  motmMatch.innerHTML=voteMatch.innerHTML;if(oldMotm)motmMatch.value=oldMotm;  if(!predOpen(S.matches[+voteMatch.value])){let n=S.matches.findIndex(predOpen);if(n>=0)voteMatch.value=n}  if(!motmOpen(S.matches[+motmMatch.value])){let n=S.matches.findIndex(m=>isLive(m));if(n<0)n=S.matches.findIndex(motmOpen);if(n>=0)motmMatch.value=n}  fillMotmPlayers();updateVoteState();
  momVote.innerHTML=Object.entries(S.players).flatMap(([t,ps])=>ps.map(p=>`<option value="${esc(parsePlayer(p).name)}">${esc(parsePlayer(p).name)} (${esc(t)})</option>`)).join("");
  if([...momVote.options].some(o=>o.value==oldMom))momVote.value=oldMom;
  renderVotes();renderSponsors();renderAdmin(all);tickClocks();fitTop()}
