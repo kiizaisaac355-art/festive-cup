@@ -685,6 +685,7 @@ function formationPos(f){const P={
  "3-4-3":[[50,92],[25,80],[50,84],[75,80],[15,60],[38,63],[62,63],[85,60],[20,40],[50,36],[80,40]]};return P[f]||P["4-3-3"]}
 function squadPlayer(team,name){return (S.players[realTeamName(team)]||[]).map(parsePlayer)
  .find(x=>x.name.toLowerCase()==String(name).toLowerCase())||{name,num:"",pos:"",photo:""}}
+function subsHTML(m){let rows=String(m.subs||"").split("\n").filter(Boolean).map(l=>l.split("|").map(x=>x.trim()));if(!rows.length)return `<p style="margin-top:8px"><b>Subs:</b> None</p>`;let sec=team=>{let r=rows.filter(p=>findPlayerTeam(p[2])==realTeamName(team)||findPlayerTeam(p[1])==realTeamName(team));return r.length?`<p style="margin:10px 0 4px"><b>${miniLogo(realTeamName(team))} ${esc(bracketTeam(team))} substitutions</b></p>`+r.map(p=>`<p style="margin:3px 0">${esc(p[0])}' <span style="color:#d32f2f;font-weight:bold">🔴 OFF ${esc(p[1])}</span> → <span style="color:#168a3a;font-weight:bold">🟢 ON ${esc(p[2])}</span></p>`).join(""):""};return `<div style="margin-top:8px;text-align:left">${sec(m.home)}${sec(m.away)}</div>`}
 function pitchHTML(m){let home=(m.lineupHome||"").split("\n").filter(Boolean).slice(0,11),
  away=(m.lineupAway||"").split("\n").filter(Boolean).slice(0,11);
  if(!home.length&&!away.length)return"No lineups yet";
@@ -705,7 +706,7 @@ function pitchHTML(m){let home=(m.lineupHome||"").split("\n").filter(Boolean).sl
  <div class="pHead" style="bottom:8px"><b>${miniLogo(realTeamName(m.away))}${esc(bracketTeam(m.away))}</b><span>${esc(m.formationAway||"4-3-3")}</span></div>
  ${home.map((p,i)=>dot(p,i,m.home,true)).join("")}
  ${away.map((p,i)=>dot(p,i,m.away,false)).join("")}</div>
- <p style="margin-top:8px"><b>Subs:</b> ${esc(m.subs||"None")}</p>`}
+ ${subsHTML(m)}`}
 function nameLinks(t){return String(t||"").split(",").map(x=>x.trim()).filter(Boolean).map(playerLink).join(", ")}
 function showTab(id,tab,btn){let c=document.getElementById(id);
  c.querySelectorAll(".tabPane").forEach(p=>p.classList.remove("active"));
