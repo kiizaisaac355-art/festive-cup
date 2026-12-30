@@ -94,11 +94,20 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 .teamHero{background:linear-gradient(90deg,#2b2be4,#ff2e88);color:#fff;border-radius:22px;padding:22px;display:flex;gap:18px;align-items:center;margin:12px 0}
 .teamHero img{width:105px;height:105px;border-radius:50%;object-fit:cover;border:4px solid #fff;cursor:pointer}
 #photoModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:2000;align-items:center;justify-content:center;flex-direction:column;padding:18px}
-#photoModal img{max-width:100%;max-height:82vh;border-radius:16px}#photoModal p{color:#fff;font-weight:900;margin-top:12px}
+#photoModal img{width:100%;max-width:520px;max-height:88vh;object-fit:contain;border-radius:16px}#photoModal p{color:#fff;font-weight:900;margin-top:12px}
 #photoClose{position:absolute;top:16px;right:16px;width:48px;height:48px;border-radius:50%;border:0;background:#ff2e88;color:#fff;font-size:24px;cursor:pointer}
-.profileHero{background:linear-gradient(135deg,#2b2be4,#ff2e88);color:#fff;border-radius:22px;padding:24px;text-align:center;margin:12px 0}
-.profileHero img{width:175px;height:175px;border-radius:50%;object-fit:cover;border:5px solid #fff;cursor:pointer}
-.statGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin:12px 0}
+.profileHero{background:linear-gradient(135deg,#171a4d,#2b2be4);color:#fff;border-radius:18px;padding:16px;text-align:center;margin:10px 0}
+.profileHero img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #fff;cursor:pointer}
+.vTable{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:14px;box-shadow:0 4px 16px #2b2be414}
+.vTable th{width:38%;text-align:left;background:#eef1ff;color:#333a66;padding:9px 11px;border-bottom:1px solid #e7e9f5}
+.vTable td{text-align:left;padding:9px 11px;border-bottom:1px solid #eef0f6;font-weight:600}
+.personTable{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+.personTable th{background:#171a4d;color:#fff;text-align:left;padding:9px 8px;font-size:12px;letter-spacing:.4px}
+.personTable td{text-align:left;padding:8px;border-bottom:1px solid #eceef6;vertical-align:middle}
+.personTable img{width:38px;height:38px;border-radius:50%;object-fit:cover;cursor:pointer;vertical-align:middle}
+.subText{display:block;color:#778;font-size:12px;font-weight:500;margin-top:2px}
+.countryText{white-space:nowrap;font-size:13px}
+ .statGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:7px;margin:10px 0}
 .statCard{background:#fff;border-radius:16px;padding:18px;text-align:center;border-top:6px solid #ffb347;box-shadow:0 8px 22px #2b2be422}
 .statCard b{font-size:32px;color:#111;display:block}.statCard small{font-size:15px;color:#333}
 .statTable,.fixTable,.teamTable{min-width:0}
@@ -264,11 +273,11 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <label>Select Team</label><select id="pTeam" onchange="loadTeamForm()"></select>
 <label>Team Logo Photo</label><input id="logoFile" type="file" accept="image/*">
 <label>Coach Name</label><input id="pCoach" placeholder="Coach name">
-<label>Coach Photo</label><input id="coachFile" type="file" accept="image/*">
+<label>Coach Country</label><select id="pCoachCountry"></select><label>Coach Photo</label><input id="coachFile" type="file" accept="image/*">
 <label>Coach History</label><textarea id="pCoachHistory" placeholder="Coach history"></textarea>
 <label>Captain Name Only</label><input id="pCaptain" placeholder="Captain name only">
 <label>Manager Name</label><input id="pManager" placeholder="Manager name">
-<label>Manager Photo</label><input id="managerFile" type="file" accept="image/*">
+<label>Manager Country</label><select id="pManagerCountry"></select><label>Manager Photo</label><input id="managerFile" type="file" accept="image/*">
 <label>Manager History</label><textarea id="pManagerHistory" placeholder="Manager history"></textarea>
 <label>Management</label><input id="pManagement" placeholder="Management name">
 <label>Sponsor</label><input id="pSponsor" placeholder="Sponsor name">
@@ -278,7 +287,7 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <button class="btn btn-blue" onclick="saveTeam()">Save Team</button>
 <h3>👤 Player Profile</h3><label>Select Player</label><select id="profilePlayer" onchange="loadPlayerProfile()"></select>
 <label>Player Photo</label><input id="playerPhotoFile" type="file" accept="image/*">
-<label>Player Age</label><input id="plAge" placeholder="Age">
+<label>Player Country</label><select id="plCountry"></select><label>Player Age</label><input id="plAge" placeholder="Age">
 <label>Player Date of Birth</label><input id="plDob" placeholder="DOB">
 <label>Player Height</label><input id="plHeight" placeholder="Height">
 <label>Strong Foot</label><select id="plFoot"><option value="">Foot</option><option>Right</option><option>Left</option><option>Both</option></select>
@@ -594,7 +603,7 @@ function showPlayer(teamEnc,nameEnc){let team=decodeURIComponent(teamEnc||""),na
  let p=((S.players||{})[team]||[]).map(parsePlayer).find(x=>x.name.toLowerCase()==name.toLowerCase())||{name};
  let info=S.playerInfo[playerKey(team,name)]||{};staffDetail.innerHTML="";let ms=playerMatchStats(name,team);
  playerDetail.innerHTML=`<div class="profileHero">${p.photo?`<img src="${esc(p.photo)}" onclick="openPhoto(this.src,'${esc(name)}')">`:"👤"}
- <h2>#${esc(p.num||"")} ${esc(name)}</h2><p>${team?teamLink(team):""} ${esc(p.pos||"")}</p></div>
+ <h2>#${esc(p.num||"")} ${esc(name)}</h2><p>${esc(info.country||"-")} • ${team?teamLink(team):""} • ${esc(p.pos||"")}</p></div>
  <div class="statGrid"><div class="statCard"><b>${ms.apps}</b><small>APPS</small></div>
  <div class="statCard"><b>${ms.mins}</b><small>MINS</small></div>
  <div class="statCard"><b>${playerStat(name,"scorers")}</b><small>GOALS</small></div>
@@ -602,15 +611,15 @@ function showPlayer(teamEnc,nameEnc){let team=decodeURIComponent(teamEnc||""),na
  <div class="statCard"><b>${playerStat(name,"yellow")}</b><small>🟨</small></div>
  <div class="statCard"><b>${playerStat(name,"red")}</b><small>🟥</small></div>
  <div class="statCard"><b>${playerStat(name,"mom")}</b><small>MOTM</small></div></div>
- <div class="box"><h3>👤 Profile</h3><p>Age: ${esc(info.age||"-")} | DOB: ${esc(info.dob||"-")} | Height: ${esc(info.height||"-")}</p>
- <p>Foot: ${esc(info.foot||"-")} | Former: ${esc(info.former||"-")}</p></div>
+ <div class="box"><h3>👤 Profile</h3><table class="vTable"><tr><th>Country</th><td>${esc(info.country||"-")}</td></tr><tr><th>Team</th><td>${team?teamLink(team):"-"}</td></tr><tr><th>Position</th><td>${esc(p.pos||"-")}</td></tr><tr><th>Age</th><td>${esc(info.age||"-")}</td></tr><tr><th>DOB</th><td>${esc(info.dob||"-")}</td></tr><tr><th>Height</th><td>${esc(info.height||"-")}</td></tr>
+ <tr><th>Strong foot</th><td>${esc(info.foot||"-")}</td></tr><tr><th>Former team</th><td>${esc(info.former||"-")}</td></tr></table></div>
  <div class="box"><h3>📜 History</h3><p>${esc(info.history||"No history yet")}</p></div>`;
  playerDetail.scrollIntoView({behavior:"smooth"})}
 function showStaff(teamEnc,role){let team=decodeURIComponent(teamEnc),info=S.info[team]||{},c=role=="coach";
  let name=c?info.coach:info.manager,photo=c?info.coachPhoto:info.managerPhoto;playerDetail.innerHTML="";
  staffDetail.innerHTML=`<div class="profileHero">${photo?`<img src="${esc(photo)}" onclick="openPhoto(this.src,'${esc(name||"")}')">`:"👤"}
- <h2>${esc(name||"-")}</h2><p>${c?"Coach":"Manager"} ${teamLink(team)}</p></div>
- <div class="box"><p>${esc((c?info.coachHistory:info.managerHistory)||"-")}</p></div>`;
+ <h2>${esc(name||"-")}</h2><p>${esc((c?info.coachCountry:info.managerCountry)||"-")} • ${c?"Coach":"Manager"} • ${teamLink(team)}</p></div>
+ <div class="box"><table class="vTable"><tr><th>Role</th><td>${c?"👔 Coach":"🧑‍💼 Manager"}</td></tr><tr><th>Country</th><td>${esc((c?info.coachCountry:info.managerCountry)||"-")}</td></tr><tr><th>Team</th><td>${teamLink(team)}</td></tr></table><h3>📜 History</h3><p>${esc((c?info.coachHistory:info.managerHistory)||"-")}</p></div>`;
  staffDetail.scrollIntoView({behavior:"smooth"})}
 function fairPlay(team){let pl=((S.players||{})[team]||[]).map(p=>parsePlayer(p).name.toLowerCase()),pts=0;
  S.matches.forEach(m=>{String(m.yellow||"").split(",").forEach(n=>{if(pl.includes(n.trim().toLowerCase()))pts++});
@@ -790,26 +799,25 @@ function showTeam(name){let info=S.info[name]||{},players=(S.players[name]||[]).
  ${lm?`<span class="liveBadge">🔴 LIVE ${clockSpan(lm)} ${lm.hg}-${lm.ag}</span>`:""}
  <p>${teamForm(name).map(f=>`<span class="form ${f}">${f}</span>`).join("")}</p></div></div>
  <div class="box"><h3>👔 Team Officials</h3><div class="tableWrap"><table class="teamTable"><tr><th>Role</th><th>Photo</th><th>Name</th></tr>
- <tr><td>👔 Coach</td><td>${info.coachPhoto?`<img src="${esc(info.coachPhoto)}" onclick="openPhoto(this.src,'${esc(info.coach||"")}')">`:"👤"}</td>
- <td>${info.coach?staffLink(name,"coach",info.coach):"-"}</td></tr>
- <tr><td>©️ Captain</td><td>${capPlayer&&capPlayer.photo?`<img src="${esc(capPlayer.photo)}" onclick="openPhoto(this.src,'${esc(capPlayer.name)}')">`:"©️"}</td>
- <td>${capName?playerLink(capName):"-"}</td></tr>
- <tr><td>🧑‍💼 Manager</td><td>${info.managerPhoto?`<img src="${esc(info.managerPhoto)}" onclick="openPhoto(this.src,'${esc(info.manager||"")}')">`:"👤"}</td>
- <td>${info.manager?staffLink(name,"manager",info.manager):"-"}</td></tr>
- <tr><td>🏢 Management</td><td>-</td><td>${esc(info.management||"-")}</td></tr>
- <tr><td>🤝 Sponsors</td><td>-</td><td>${esc(info.sponsor||"-")}</td></tr></table></div></div>
+ <tr><td>${info.coachPhoto?`<img src="${esc(info.coachPhoto)}" onclick="openPhoto(this.src,'${esc(info.coach||"")}')">`:"👤"}</td>
+ <td>${info.coach?staffLink(name,"coach",info.coach):"-"}<span class="subText">👔 Coach</span></td><td class="countryText">${esc(info.coachCountry||"-")}</td></tr>
+ <tr><td>${capPlayer&&capPlayer.photo?`<img src="${esc(capPlayer.photo)}" onclick="openPhoto(this.src,'${esc(capPlayer.name)}')">`:"©️"}</td>
+ <td>${capName?playerLink(capName):"-"}<span class="subText">©️ Captain</span></td><td class="countryText">${esc(playerCountry(name,capName))}</td></tr>
+ <tr><td>${info.managerPhoto?`<img src="${esc(info.managerPhoto)}" onclick="openPhoto(this.src,'${esc(info.manager||"")}')">`:"👤"}</td>
+ <td>${info.manager?staffLink(name,"manager",info.manager):"-"}<span class="subText">🧑‍💼 Manager</span></td><td class="countryText">${esc(info.managerCountry||"-")}</td></tr>
+ <tr><td>🏢</td><td colspan="2"><span class="subText">Management</span>${esc(info.management||"-")}</td></tr>
+ <tr><td>🤝</td><td colspan="2"><span class="subText">Sponsors</span>${esc(info.sponsor||"-")}</td></tr></table></div></div>
  <div class="box"><h3>📜 History</h3><p>${esc(info.history||"-")}</p></div>
  <h2 class="title">📸 ${esc(name)} Photos</h2>${teamSliderHTML(name,info.photos||[])}<h2 class="title">Squad</h2>
  ${["🧤 GOALKEEPERS","🛡️ DEFENDERS","⚙️ MIDFIELDERS","⚽ FORWARDS"].map(g=>{
  let list=players.filter(p=>posGroup(p.pos)==g);if(!list.length)return"";
- return `<div class="box"><h3>${g}</h3><div class="tableWrap"><table class="teamTable squadTable" style="min-width:760px">
- <tr><th>#</th><th>Photo</th><th>Player</th><th>Position</th><th>Apps</th><th>Mins</th><th>⚽</th><th>🅰️</th><th>🟨</th><th>🟥</th><th>⭐</th></tr>
+ return `<div class="box"><h3>${g}</h3><div class="tableWrap"><table class="personTable">
+ <tr><th>#</th><th>Photo</th><th>Player</th><th>Record</th></tr>
  ${list.map(p=>{let ms=playerMatchStats(p.name,name);
  return `<tr><td>${esc(p.num)}</td><td>${p.photo?`<img src="${esc(p.photo)}" onclick="openPhoto(this.src,'${esc(p.name)}')">`:"👤"}</td>
- <td><span class="link" onclick="showPlayer('${enc(name)}','${enc(p.name)}')">${esc(p.name)}</span></td>
- <td>${esc(p.pos)}</td><td>${ms.apps||"-"}</td><td>${ms.mins||"-"}</td><td><b>${playerStat(p.name,"scorers")}</b></td>
- <td>${playerStat(p.name,"assists")}</td><td>${playerStat(p.name,"yellow")}</td><td>${playerStat(p.name,"red")}</td>
- <td>${playerStat(p.name,"mom")}</td></tr>`}).join("")}</table></div></div>`}).join("")}<h2 class="title">⚽ Results & Fixtures</h2>${S.matches.filter(m=>realTeamName(m.home)==name||realTeamName(m.away)==name).map(mHTML).join("")}`;
+ <td><span class="link" onclick="showPlayer('${enc(name)}','${enc(p.name)}')">${esc(p.name)}</span><span class="subText countryText">${esc(playerCountry(name,p.name))} • ${esc(p.pos)}</span></td>
+ <td><span class="subText">${ms.apps||0} apps • ${ms.mins||0} mins</span><span class="subText">⚽ ${playerStat(p.name,"scorers")} • 🅰️ ${playerStat(p.name,"assists")}</span></td>
+ </tr>`}).join("")}</table></div></div>`}).join("")}<h2 class="title">⚽ Results & Fixtures</h2>${S.matches.filter(m=>realTeamName(m.home)==name||realTeamName(m.away)==name).map(mHTML).join("")}`;
  slideIdx=0;restartSlider();teamDetail.scrollIntoView({behavior:"smooth"})}
 function searchAll(){if(!S)return;let q=searchBox.value.toLowerCase();if(!q){searchResult.innerHTML="";return}
  let out=[];[...S.A,...S.B].filter(t=>t.toLowerCase().includes(q)).forEach(t=>out.push(teamLink(t)));
@@ -1218,21 +1226,24 @@ async function saveTourneyLogo(){let img=await upload(tourneyLogoFile.files[0],3
 function renderTeamPhotoAdmin(){let photos=(S.info[pTeam.value]||{}).photos||[];
  teamPhotoAdmin.innerHTML=photos.map((p,i)=>`<p><img src="${esc(p.img)}" style="width:55px;height:55px;object-fit:cover">
  <button class="btn btn-red btn-small" onclick="deleteTeamPhoto(${i})">Delete</button></p>`).join("")}
-function loadTeamForm(){if(!S||!pTeam.value)return;let info=S.info[pTeam.value]||{};
- pCoach.value=info.coach||"";pCoachHistory.value=info.coachHistory||"";pCaptain.value=parsePlayer(info.captain||"").name;
- pManager.value=info.manager||"";pManagerHistory.value=info.managerHistory||"";
+const COUNTRIES=["🇺🇬 Uganda","🇰🇪 Kenya","🇹🇿 Tanzania","🇷🇼 Rwanda","🇧🇮 Burundi","🇸🇸 South Sudan","🇨🇩 DR Congo","🇪🇹 Ethiopia","🇸🇴 Somalia","🇳🇬 Nigeria","🇬🇭 Ghana","🇨🇲 Cameroon","🇸🇳 Senegal","🇲🇦 Morocco","🇪🇬 Egypt","🇿🇦 South Africa","🇿🇲 Zambia","🇿🇼 Zimbabwe","🇲🇼 Malawi","🇲🇿 Mozambique","🇦🇴 Angola","🇨🇮 Ivory Coast","🇲🇱 Mali","🇩🇿 Algeria","🇹🇳 Tunisia","🇬🇧 England","🇫🇷 France","🇪🇸 Spain","🇵🇹 Portugal","🇳🇱 Netherlands","🇧🇪 Belgium","🇩🇪 Germany","🇮🇹 Italy","🇧🇷 Brazil","🇦🇷 Argentina","🇺🇸 USA","🌍 Other"];
+function fillCountries(){[pCoachCountry,pManagerCountry,plCountry].forEach(sel=>{if(sel&&!sel.options.length)sel.innerHTML='<option value="">Select country</option>'+COUNTRIES.map(c=>`<option>${c}</option>`).join("")})}
+function playerCountry(team,name){return ((S.playerInfo||{})[playerKey(team,name)]||{}).country||"-"}
+function loadTeamForm(){fillCountries();if(!S||!pTeam.value)return;let info=S.info[pTeam.value]||{};
+pCoach.value=info.coach||"";pCoachCountry.value=info.coachCountry||"";pCoachHistory.value=info.coachHistory||"";pCaptain.value=parsePlayer(info.captain||"").name;
+pManager.value=info.manager||"";pManagerCountry.value=info.managerCountry||"";pManagerHistory.value=info.managerHistory||"";
  pManagement.value=info.management||"";pSponsor.value=info.sponsor||"";pHistory.value=info.history||"";
  pPlayers.value=(S.players[pTeam.value]||[]).map(p=>{let x=parsePlayer(p);return `${x.num} | ${x.name} | ${x.pos}`}).join("\n");
  profilePlayer.innerHTML=(S.players[pTeam.value]||[]).map(p=>`<option>${esc(parsePlayer(p).name)}</option>`).join("");
  loadPlayerProfile();renderTeamPhotoAdmin()}
 function loadPlayerProfile(){let info=S.playerInfo[playerKey(pTeam.value,profilePlayer.value||"")]||{};
- plAge.value=info.age||"";plDob.value=info.dob||"";plHeight.value=info.height||"";plFoot.value=info.foot||"";
+fillCountries();plCountry.value=info.country||"";plAge.value=info.age||"";plDob.value=info.dob||"";plHeight.value=info.height||"";plFoot.value=info.foot||"";
  plFormer.value=info.former||"";plHistory.value=info.history||""}
 async function savePlayerProfile(){let name=profilePlayer.value;if(!name)return;
  let img=await upload(playerPhotoFile.files[0],300,.5);
  if(img)S.players[pTeam.value]=S.players[pTeam.value].map(p=>{let x=parsePlayer(p);
  return x.name==name?`${x.num} | ${x.name} | ${x.pos} | ${img}`:p});
- S.playerInfo[playerKey(pTeam.value,name)]={age:plAge.value,dob:plDob.value,height:plHeight.value,
+ S.playerInfo[playerKey(pTeam.value,name)]={country:plCountry.value,age:plAge.value,dob:plDob.value,height:plHeight.value,
  foot:plFoot.value,former:plFormer.value,history:plHistory.value};
  document.activeElement.blur();
  try{let ok=await save();logAudit("PLAYER_PROFILE",pTeam.value+" "+name);
@@ -1244,8 +1255,8 @@ async function saveTeam(){let old=S.info[pTeam.value]||{};
  let oldP={};(S.players[pTeam.value]||[]).forEach(p=>{let x=parsePlayer(p);oldP[x.name.toLowerCase()]=x.photo});
  S.players[pTeam.value]=pPlayers.value.split("\n").filter(Boolean).map(line=>{let x=parsePlayer(line);
  return `${x.num} | ${x.name} | ${x.pos} | ${x.photo||oldP[x.name.toLowerCase()]||""}`});
- S.info[pTeam.value]={...old,logo,coach:pCoach.value,coachPhoto,coachHistory:pCoachHistory.value,
- captain:parsePlayer(pCaptain.value).name,manager:pManager.value,managerPhoto,managerHistory:pManagerHistory.value,
+ S.info[pTeam.value]={...old,logo,coach:pCoach.value,coachCountry:pCoachCountry.value,coachPhoto,coachHistory:pCoachHistory.value,
+captain:parsePlayer(pCaptain.value).name,manager:pManager.value,managerCountry:pManagerCountry.value,managerPhoto,managerHistory:pManagerHistory.value,
  management:pManagement.value,sponsor:pSponsor.value,history:pHistory.value,photos:old.photos||[]};
  document.activeElement.blur();
  try{let ok=await save();logAudit("TEAM",pTeam.value);
