@@ -190,7 +190,7 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 .teamTable img{width:34px;height:34px}
 }
  #toast{position:fixed;left:12px;right:12px;bottom:18px;z-index:9999;background:linear-gradient(90deg,#2b2be4,#ff7a00);color:#fff;padding:16px;border-radius:16px;font-weight:900;text-align:center;display:none;box-shadow:0 10px 30px #0008}
-.adminNav .btn{flex:1 1 0;margin:0;text-align:center;padding:9px 2px;font-size:14px;white-space:nowrap} @media(max-width:600px){.adminNav .btn{flex:1 1 30%}} .pickRow{display:grid;grid-template-columns:1.1fr 1.6fr 64px auto;gap:6px;align-items:center} .pickRow select,.pickRow input{margin:0;min-width:0} .pickRow .btn{margin:0;white-space:nowrap} @media(max-width:600px){.pitch{height:580px}.playerDot{width:62px;font-size:10px}.pickRow{grid-template-columns:1fr 1.4fr 56px auto}}
+.adminNav .btn{flex:1 1 0;margin:0;text-align:center;padding:9px 2px;font-size:14px;white-space:nowrap} @media(max-width:600px){.adminNav .btn{flex:1 1 30%}} .pickRow{display:grid;grid-template-columns:1.1fr 1.6fr 64px auto;gap:6px;align-items:center} .pickRow select,.pickRow input{margin:0;min-width:0} .pickRow .btn{margin:0;white-space:nowrap} @media(max-width:600px){.pitch{height:580px}.playerDot{width:62px;font-size:10px}.pickRow{grid-template-columns:1fr 1.4fr 56px auto}} .ctrlRow{display:grid;grid-template-columns:1.1fr 1.6fr 64px 104px auto;gap:6px;align-items:center;margin:6px 0} .ctrlRow select,.ctrlRow input{margin:0;min-width:0} .ctrlRow .btn{margin:0;white-space:nowrap} .clockRow{display:flex;gap:6px;margin:6px 0} .clockRow .btn{flex:1 1 0;margin:0;padding:9px 2px;white-space:nowrap} @media(max-width:600px){.ctrlRow{grid-template-columns:1fr 1.4fr 54px 82px auto}.clockRow .btn{font-size:13px}}
 </style></head><body>
 <div id="photoModal" onclick="closePhoto(event)"><button id="photoClose">×</button><img id="photoFull"><p id="photoCap"></p></div>
 <div class="topbar"><header>
@@ -858,7 +858,7 @@ function fillPickPlayers(i,id){let t=document.getElementById("team_"+id+i).value
 function addPick(i,id){let sel=document.getElementById("pick_"+id+i),hid=document.getElementById(id+i),
  team=document.getElementById("team_"+id+i).value,min=document.getElementById("min_"+id+i).value;
  if(!sel.value)return alert("Select player");
- let entry=sel.value+" ("+team+")"+(min?" "+min+"'":"");
+ let pl=allSquad(S.matches[i]).find(x=>x.name==sel.value&&x.team==team);  let entry=sel.value+(pl&&pl.pos?" ("+pl.pos+")":"")+" ("+team+")"+(min?" "+min+"'":"");
  hid.value=(hid.value?hid.value+", ":"")+entry;upd(i)}
 function removePick(i,id,encName){let n=decodeURIComponent(encName),hid=document.getElementById(id+i);
  hid.value=hid.value.split(",").map(x=>x.trim()).filter(x=>x&&x!=n).join(", ");upd(i)}
@@ -871,24 +871,24 @@ function formationSelect(i,id,val){return `<select id="${id}${i}">${["4-3-3","4-
  .map(f=>`<option ${val==f?"selected":""}>${f}</option>`).join("")}</select>`}
 function adminTyping(){let a=document.activeElement;
  return panel.style.display=="block"&&a&&panel.contains(a)&&["INPUT","TEXTAREA","SELECT"].includes(a.tagName)}
-function renderStatEditor(){if(panel.style.display!="block"||!statMatch.options.length)return;
+function liveChips(i,field,val){let names=String(val||"").split(",").map(x=>x.trim()).filter(Boolean);  return `<div>${names.map(n=>`<span class="chip">${esc(n)}<b onclick="liveRemove(${i},'${field}','${enc(n)}')">×</b></span>`).join("")||"None"}</div>`} function liveRow(i,label,id,field,val,m,extra){let home=realTeamName(m.home);  return `<label>${label}</label><div class="${extra?"ctrlRow":"pickRow"}">  <select id="lteam_${id}" onchange="fillLive(${i},'${id}')"><option value="${esc(home)}">${esc(bracketTeam(m.home))}</option><option value="${esc(realTeamName(m.away))}">${esc(bracketTeam(m.away))}</option></select>  <select id="lpick_${id}">${playerOptions(pitchPlayers(m).filter(p=>p.team==home))}</select>  <input id="lmin_${id}" type="number" min="1" max="120" value="${matchMinute(m)||""}" placeholder="Min">${extra||""}  <button class="btn btn-small" onclick="${id=="sc"?`liveGoal(${i})`:`liveAdd(${i},'${id}','${field}')`}">+ ADD</button></div>${liveChips(i,field,val)}`} function fillLive(i,id){let t=document.getElementById("lteam_"+id).value;  document.getElementById("lpick_"+id).innerHTML=playerOptions(pitchPlayers(S.matches[i]).filter(p=>p.team==t))} function liveEntry(i,id){let m=S.matches[i],team=document.getElementById("lteam_"+id).value,  name=document.getElementById("lpick_"+id).value,min=document.getElementById("lmin_"+id).value||matchMinute(m);  if(!name){alert("Select player");return null}  let pl=pitchPlayers(m).find(x=>x.name==name&&x.team==team)||allSquad(m).find(x=>x.name==name&&x.team==team);  return {team,name,min,entry:name+(pl&&pl.pos?" ("+pl.pos+")":"")+" ("+team+") "+min+"'"}} function liveAdd(i,id,field){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");  let e=liveEntry(i,id);if(!e)return;m[field]=(m[field]?m[field]+", ":"")+e.entry;  let icon=field=="assists"?"🅰️ Assist":field=="yellow"?"🟨 Yellow":"🟥 Red";  m.events=(m.events?m.events+"
+":"")+e.min+"' "+icon+" "+e.entry;  save(i,{[field]:m[field],events:m.events}).catch(()=>{})} function liveGoal(i){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");  let e=liveEntry(i,"sc");if(!e)return;let type=document.getElementById("goalType").value,og=type=="og",pen=type=="pen";  let scoring=og?(e.team==realTeamName(m.home)?realTeamName(m.away):realTeamName(m.home)):e.team;  if(scoring==realTeamName(m.home))m.hg=(+m.hg||0)+1;else m.ag=(+m.ag||0)+1;  if(!og)m.scorers=(m.scorers?m.scorers+", ":"")+e.entry;  m.events=(m.events?m.events+"
+":"")+e.min+"' ⚽ GOAL "+e.name+" "+(og?"(OG) ":pen?"(pen.) ":"")+"("+scoring+") "+m.hg+"-"+m.ag;  save(i,{hg:m.hg,ag:m.ag,scorers:m.scorers||"",events:m.events}).then(()=>logAudit("GOAL",m.home+" "+m.hg+"-"+m.ag+" "+m.away)).catch(()=>{})} function liveRemove(i,field,encName){let m=S.matches[i],n=decodeURIComponent(encName);  if(!confirm("Remove "+n+"? Score and timeline not changed."))return;  m[field]=String(m[field]||"").split(",").map(x=>x.trim()).filter(x=>x&&x!=n).join(", ");  save(i,{[field]:m[field]}).catch(()=>{})} function renderStatEditor(){if(panel.style.display!="block"||!statMatch.options.length)return;
  let i=+statMatch.value,m=S.matches[i];if(!m)return;m.stats=Object.assign(defaultStats(),m.stats||{});
  statEditor.innerHTML=`<h3>${esc(m.home)} ${m.hg===""?"-":m.hg}-${m.ag===""?"-":m.ag} ${esc(m.away)}
  ${isLive(m)?`<span class="liveBadge">🔴 ${clockSpan(m)}</span>`:esc(m.status)}</h3>
  <p>Lineups ${lineupCount(m.lineupHome)}/11 | ${lineupCount(m.lineupAway)}/11</p>
- <button class="btn btn-green" onclick="startMatch(${i})">▶ START</button>
- <label>⚽ Goal Scorer, pick first then tap GOAL</label>
- <select id="goalScorer"><option value="">-- No scorer --</option>${playerOptions(pitchPlayers(m))}</select>
- <label><input type="checkbox" id="goalPen" style="width:auto"> ⚽ Penalty goal</label>
- <label><input type="checkbox" id="goalOG" style="width:auto"> ⚽ Own goal</label>
- <button class="btn" onclick="goal(${i},'h',1)">⚽ GOAL HOME</button>
- <button class="btn" onclick="goal(${i},'a',1)">⚽ GOAL AWAY</button>
- <button class="btn btn-small" onclick="goal(${i},'h',-1)">-H</button>
- <button class="btn btn-small" onclick="goal(${i},'a',-1)">-A</button><br>
- <button class="btn btn-blue" onclick="halfTime(${i})">HT</button>
- <button class="btn btn-green" onclick="secondHalf(${i})">2ND</button>
- <button class="btn btn-red" onclick="endMatch(${i})">END</button>
- <button class="btn" onclick="resetMatch(${i})">RESET</button>
+  <div class="clockRow"><button class="btn btn-green" onclick="startMatch(${i})">▶ START</button>
+  <button class="btn btn-blue" onclick="halfTime(${i})">HT</button>
+  <button class="btn btn-green" onclick="secondHalf(${i})">2ND</button>
+  <button class="btn btn-red" onclick="endMatch(${i})">END</button>
+  <button class="btn" onclick="resetMatch(${i})">RESET</button></div>
+  ${liveRow(i,"⚽ Scorers","sc","scorers",m.scorers,m,`<select id="goalType"><option value="">Normal</option><option value="pen">Penalty</option><option value="og">Own Goal</option></select>`)}
+  ${liveRow(i,"🅰️ Assists","as","assists",m.assists,m)}
+  ${liveRow(i,"🟨 Yellow Cards","yc","yellow",m.yellow,m)}
+  ${liveRow(i,"🟥 Red Cards","rc","red",m.red,m)}
+  <div class="clockRow"><button class="btn btn-small" onclick="goal(${i},'h',-1)">Undo Home -1</button>
+  <button class="btn btn-small" onclick="goal(${i},'a',-1)">Undo Away -1</button></div>
  <div class="box"><h4>🔄 Substitution</h4><label>Substitution Minute</label><input id="subMin" type="number" value="${matchMinute(m)}">
  <label>Player OUT</label><select id="subOut">${playerOptions(pitchPlayers(m))}</select>
  <label>Player IN</label><select id="subIn">${playerOptions(benchPlayers(m))}</select>
