@@ -622,8 +622,15 @@ function showStaff(teamEnc,role){let team=decodeURIComponent(teamEnc),info=S.inf
  <div class="box"><table class="vTable"><tr><th>Role</th><td>${c?"👔 Coach":"🧑‍💼 Manager"}</td></tr><tr><th>Country</th><td>${esc((c?info.coachCountry:info.managerCountry)||"-")}</td></tr><tr><th>Team</th><td>${teamLink(team)}</td></tr></table><h3>📜 History</h3><p>${esc((c?info.coachHistory:info.managerHistory)||"-")}</p></div>`;
  staffDetail.scrollIntoView({behavior:"smooth"})}
 function fairPlay(team){let pl=((S.players||{})[team]||[]).map(p=>parsePlayer(p).name.toLowerCase()),pts=0;
- S.matches.forEach(m=>{String(m.yellow||"").split(",").forEach(n=>{if(pl.includes(n.trim().toLowerCase()))pts++});
- String(m.red||"").split(",").forEach(n=>{if(pl.includes(n.trim().toLowerCase()))pts+=3})});return pts}
+ S.matches.forEach(m=>{let y={},r={};
+  String(m.yellow||"").split(",").map(n=>n.trim().toLowerCase()).filter(n=>pl.includes(n)).forEach(n=>y[n]=(y[n]||0)+1);
+  String(m.red||"").split(",").map(n=>n.trim().toLowerCase()).filter(n=>pl.includes(n)).forEach(n=>r[n]=1);
+  [...new Set([...Object.keys(y),...Object.keys(r)])].forEach(n=>{
+   if(r[n]&&y[n]>=2)pts+=3;
+   else if(r[n]&&y[n]==1)pts+=5;
+   else if(r[n])pts+=4;
+   else pts+=1})});
+ return pts}
 function headToHead(a,b){let pa=0,pb=0,gd=0;
  S.matches.filter(m=>String(m.stage).startsWith("Group")&&m.hg!==""&&m.status!="Upcoming"&&((m.home==a&&m.away==b)||(m.home==b&&m.away==a))).forEach(m=>{
  let ga=m.home==a?+m.hg:+m.ag,gb=m.home==a?+m.ag:+m.hg;gd+=ga-gb;
@@ -1051,7 +1058,9 @@ function bracketHTML(){let champ=winner(S.matches[15]);
   if(!gkMap[k])gkMap[k]={name:gk,team:team,CS:0,GA:0};
   gkMap[k].GA+=x[2];if(x[2]==0)gkMap[k].CS++})});
  let cs=Object.values(gkMap).sort((a,b)=>b.CS-a.CS||a.GA-b.GA)[0]||{name:"-",team:"",CS:0};
- let fair=[...S.A,...S.B].sort((a,b)=>fairPlay(a)-fairPlay(b))[0]||"-";
+ let played=t=>S.matches.filter(m=>m.status!="Upcoming"&&m.hg!==""&&(m.home==t||m.away==t)).length;
+ let fair=[...S.A,...S.B].filter(t=>played(t)>0)
+ .sort((a,b)=>fairPlay(a)-fairPlay(b)||played(b)-played(a))[0]||"-";
  let rows=[["🏆 Champions",winner(S.matches[15]),"","","team"],["🥈 Runners-up",loser(S.matches[15]),"","","team"],
  ["🥉 3rd Place",winner(S.matches[14]),"","","team"],
  ["⚽ Golden Boot",top("scorers")[0],findPlayerTeam(top("scorers")[0]),top("scorers")[1]+" goals","player"],
