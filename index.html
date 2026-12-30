@@ -229,8 +229,18 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <label>Password</label><input id="pass" type="password" placeholder="Password">
 <button class="btn" style="width:100%" onclick="login()">LOGIN</button></div>
 <div id="panel" style="display:none">
-<div class="box" style="display:flex;justify-content:space-between"><b id="whoBox"></b><button class="btn btn-red" onclick="logout()">LOGOUT</button></div>
-<div class="box"><h3>0. Backup / Archive / Secure</h3><div id="storageMeter">⏳ Calculating size...</div>
+<div class="box" style="display:flex;justify-content:space-between"><b id="whoBox"></b><button class="btn btn-red" onclick="logout()">LOGOUT</button></div><div style="position:sticky;top:0;z-index:99;background:#111;padding:8px;display:flex;gap:6px;flex-wrap:wrap;border-radius:10px">
+<button class="btn btn-small" onclick="goSec('sec0')">0 Backup</button>
+<button class="btn btn-small" onclick="goSec('sec1')">1 Draw</button>
+<button class="btn btn-small" onclick="goSec('sec2')">2 Teams</button>
+<button class="btn btn-small" onclick="goSec('sec3')">3 Fees</button>
+<button class="btn btn-small" onclick="goSec('sec4')">4 News</button>
+<button class="btn btn-small btn-red" onclick="goSec('sec5')">🔴 Live</button>
+<button class="btn btn-small" onclick="goSec('sec6')">6 Matches</button>
+<button class="btn btn-small" onclick="goSec('sec7')">7 Awards</button>
+<button class="btn btn-small" onclick="goSec('sec8')">📊 Sponsors</button>
+</div>
+<div class="box" id="sec0"><h3>0. Backup / Archive / Secure</h3><div id="storageMeter">⏳ Calculating size...</div>
 <button class="btn btn-green" onclick="optimizeAllPhotos()">🗜️ Optimize All Photos Smaller</button>
 <button class="btn btn-blue" onclick="migratePhotosSeparate()">🗂️ Migrate Photos Separate</button>
 <label>Season Year</label><input id="seasonYear" type="number" value="2027">
@@ -243,14 +253,14 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <button class="btn" onclick="migrateFees()">🔒 Move Fees to Private Finance</button>
 <button class="btn btn-blue" onclick="loadAudit()">🧾 Load Audit Log</button><div id="auditBox"></div>
 <p>Green under 600 KB, yellow 600-800 KB, red over 800 KB. Sponsor marketing photos also use space.</p></div>
-<div class="box"><h3>1. Draw</h3><label>Tournament Cup Logo Photo</label><input id="tourneyLogoFile" type="file" accept="image/*">
+<div class="box" id="sec1"><h3>0. Draw</h3><label>Tournament Cup Logo Photo</label><input id="tourneyLogoFile" type="file" accept="image/*">
 <button class="btn btn-blue" onclick="saveTourneyLogo()">Save Cup Logo</button>
 <label>8 Teams, One Team Per Line</label><textarea id="teamsInput" rows="8" placeholder="Team 1&#10;Team 2"></textarea>
 <label>Tournament Start Date</label><input id="start" type="date" value="2027-12-20">
 <label>Venue</label><input id="venue" value="Ruborogota Playground">
 <label>Matches Per Day</label><select id="perDay"><option value="2">2/day</option><option value="1">1/day</option></select>
 <button class="btn" style="width:100%" onclick="buildAll()">🎲 DRAW</button>
-<button class="btn btn-red" style="width:100%" onclick="resetAllMatches()">♻️ RESET ALL MATCHES</button></div><div class="box"><h3>2. Team / Players</h3>
+<button class="btn btn-red" style="width:100%" onclick="resetAllMatches()">♻️ RESET ALL MATCHES</button></div><div class="box" id="sec2"><h3>0. Team / Players</h3>
 <label>Select Team</label><select id="pTeam" onchange="loadTeamForm()"></select>
 <label>Team Logo Photo</label><input id="logoFile" type="file" accept="image/*">
 <label>Coach Name</label><input id="pCoach" placeholder="Coach name">
@@ -278,22 +288,22 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <h3>📸 Team Photo</h3><label>Team Photo File</label><input id="teamPhotoFile" type="file" accept="image/*">
 <label>Team Photo Caption</label><input id="teamPhotoCap" placeholder="Caption">
 <button class="btn btn-green" onclick="addTeamPhoto()">Add Team Photo</button><div id="teamPhotoAdmin"></div></div>
-<div class="box"><h3>3. Private Fees</h3><label>Select Team</label><select id="feeTeam"></select>
+<div class="box" id="sec3"><h3>0. Private Fees</h3><label>Select Team</label><select id="feeTeam"></select>
 <label>Amount Paid</label><input id="feePaid" type="number" placeholder="Paid">
 <label>Total Fee</label><input id="feeTotal" type="number" placeholder="Total">
 <button class="btn" onclick="saveFee()">Save Private Fee</button><div id="feeBox"></div></div>
-<div class="box"><h3>4. News / Gallery</h3><label>News Title</label><input id="nTitle" placeholder="News title">
+<div class="box" id="sec4"><h3>0. News / Gallery</h3><label>News Title</label><input id="nTitle" placeholder="News title">
 <label>News Text</label><textarea id="nText" placeholder="News text"></textarea><button class="btn" onclick="addNews()">Post News</button>
 <label>Gallery Photo</label><input id="galleryFile" type="file" accept="image/*">
 <label>Gallery Caption</label><input id="gCap" placeholder="Caption">
 <button class="btn btn-blue" onclick="addGallery()">Add Gallery Photo</button></div>
-<div class="box"><h3>5. Live Match Control</h3><label>Select Match</label><select id="statMatch" onchange="renderStatEditor()"></select><div id="statEditor"></div></div>
-<div class="box"><h3>6. Matches Edit</h3><div id="adminMatches"></div></div>
-<div class="box"><h3>7. Awards</h3><label>Player of Tournament</label><input id="awPlayer" placeholder="Player name">
+<div class="box" id="sec5"><h3>0. Live Match Control</h3><label>Select Match</label><select id="statMatch" onchange="renderStatEditor()"></select><div id="statEditor"></div></div>
+<div class="box" id="sec6"><h3>0. Matches Edit</h3><div id="adminMatches"></div></div>
+<div class="box" id="sec7"><h3>0. Awards</h3><label>Player of Tournament</label><input id="awPlayer" placeholder="Player name">
 <label>Best Coach</label><input id="awCoach" placeholder="Coach name">
 <label>Best Captain</label><input id="awCaptain" placeholder="Captain name">
 <button class="btn" onclick="saveAwards()">Save Awards</button></div>
-<div class="box"><h3>📊 Admin Dashboard / Sponsors</h3><label>Dashboard Date</label><input id="analyticsDate" type="date">
+<div class="box"id="sec8"><h3>📊 Admin Dashboard / Sponsors</h3><label>Dashboard Date</label><input id="analyticsDate" type="date">
 <button class="btn btn-green" onclick="loadSponsorDashboard()">📊 Load Dashboard</button>
 <div id="sponsorDashboard"><p>Dashboard loads after Super Admin login. Unique phone counted once per day.</p></div>
 <div id="sponsorAdmin"></div>
@@ -465,6 +475,7 @@ function showPage(id,b){document.querySelectorAll('.page').forEach(x=>x.classLis
  if(b)b.classList.add('active');else{let btn=document.querySelector(`nav button[data-page="${id}"]`);if(btn)btn.classList.add('active')}
  scrollTo(0,0);fitTop();
  if(typeof trackPage=="function")trackPage(id);if(id=="sponsors"&&typeof trackSponsorImpressions=="function")trackSponsorImpressions()}
+function goSec(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
 function openAdmin(){showPage("admin");if(sessionStorage.admin=="1"){loginBox.style.display="none";panel.style.display="block";
  if(S){render();loadTeamForm();loadFinance();loadSponsorDashboard()}}}
 let taps=0,timer;document.querySelector("header").onclick=e=>{if(e.target.closest(".headerTools")||e.target.classList.contains("adminDot")||e.target.id=="tourneyLogo")return;
