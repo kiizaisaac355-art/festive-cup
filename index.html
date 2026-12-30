@@ -98,18 +98,18 @@ tr.qualify td:first-child{box-shadow:inset 5px 0 #00c853}tr.liveRow{background:#
 #photoClose{position:absolute;top:16px;right:16px;width:48px;height:48px;border-radius:50%;border:0;background:#ff2e88;color:#fff;font-size:24px;cursor:pointer}
 .profileHero{background:linear-gradient(135deg,#171a4d,#2b2be4);color:#fff;border-radius:18px;padding:16px;text-align:center;margin:10px 0}
 .profileHero img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #fff;cursor:pointer}
-.vTable{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:14px;box-shadow:0 4px 16px #2b2be414}
+.vTable{width:100%;min-width:0;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:14px;box-shadow:0 4px 16px #2b2be414}
 .vTable th{width:38%;text-align:left;background:#eef1ff;color:#333a66;padding:9px 11px;border-bottom:1px solid #e7e9f5}
 .vTable td{text-align:left;padding:9px 11px;border-bottom:1px solid #eef0f6;font-weight:600}
-.personTable{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+.personTable{width:100%;min-width:0;border-collapse:collapse;background:#fff;font-size:14px}
 .personTable th{background:#171a4d;color:#fff;text-align:left;padding:9px 8px;font-size:12px;letter-spacing:.4px}
 .personTable td{text-align:left;padding:8px;border-bottom:1px solid #eceef6;vertical-align:middle}
 .personTable img{width:38px;height:38px;border-radius:50%;object-fit:cover;cursor:pointer;vertical-align:middle}
 .subText{display:block;color:#778;font-size:12px;font-weight:500;margin-top:2px}
 .countryText{white-space:nowrap;font-size:13px}
  .statGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:7px;margin:10px 0}
-.statCard{background:#fff;border-radius:16px;padding:18px;text-align:center;border-top:6px solid #ffb347;box-shadow:0 8px 22px #2b2be422}
-.statCard b{font-size:32px;color:#111;display:block}.statCard small{font-size:15px;color:#333}
+.statCard{background:#fff;border-radius:12px;padding:9px 4px;text-align:center;border-top:6px solid #ffb347;box-shadow:0 8px 22px #2b2be422}
+.statCard b{font-size:20px;color:#111;display:block}.statCard small{font-size:15px;color:#333}
 .statTable,.fixTable,.teamTable{min-width:0}
 .statTable td:first-child{width:55px;color:#888;font-weight:900}
 .statTable td:last-child{width:80px;font-weight:900;color:#2b2be4}
@@ -798,7 +798,7 @@ function showTeam(name){let info=S.info[name]||{},players=(S.players[name]||[]).
  <div><small>${groupOf(name)} ${rankOf(name)}</small><h2>${esc(name)}</h2>
  ${lm?`<span class="liveBadge">🔴 LIVE ${clockSpan(lm)} ${lm.hg}-${lm.ag}</span>`:""}
  <p>${teamForm(name).map(f=>`<span class="form ${f}">${f}</span>`).join("")}</p></div></div>
- <div class="box"><h3>👔 Team Officials</h3><div class="tableWrap"><table class="teamTable"><tr><th>Role</th><th>Photo</th><th>Name</th></tr>
+ <div class="box"><h3>👔 Team Officials</h3><div class="tableWrap"><table class="personTable"><tr><th>Photo</th><th>Official</th><th>Country</th></tr>
  <tr><td>${info.coachPhoto?`<img src="${esc(info.coachPhoto)}" onclick="openPhoto(this.src,'${esc(info.coach||"")}')">`:"👤"}</td>
  <td>${info.coach?staffLink(name,"coach",info.coach):"-"}<span class="subText">👔 Coach</span></td><td class="countryText">${esc(info.coachCountry||"-")}</td></tr>
  <tr><td>${capPlayer&&capPlayer.photo?`<img src="${esc(capPlayer.photo)}" onclick="openPhoto(this.src,'${esc(capPlayer.name)}')">`:"©️"}</td>
