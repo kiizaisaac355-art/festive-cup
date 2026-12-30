@@ -1041,15 +1041,24 @@ function bracketHTML(){let champ=winner(S.matches[15]);
  ${bracketCard(S.matches[14],"🥉 3rd Place")}
  <div class="box" style="text-align:center"><h2>🏆 Champion</h2><h3>${champ?teamLink(champ):"To be decided"}</h3></div>`}
  function awardsHTML(){let top=f=>countNames(f)[0]||["-",0];
- let cs=[...table(S.A),...table(S.B)].sort((a,b)=>b.CS-a.CS)[0]||{name:"-",CS:0};
+  let gkMap={};
+ S.matches.forEach(m=>{if(m.status=="Upcoming"||isLive(m)||m.hg===""||m.ag==="")return;
+ [[m.home,m.lineupHome,+m.ag],[m.away,m.lineupAway,+m.hg]].forEach(x=>{
+  let team=realTeamName(x[0]),names=String(x[1]||"").split(NL).map(v=>parsePlayer(v).name).filter(Boolean);
+  let gk=names.find(n=>{let p=(S.players[team]||[]).map(parsePlayer).find(q=>q.name.toLowerCase()==n.toLowerCase());
+   return p&&String(p.pos).toLowerCase().includes("goal")})||names[0];
+  if(!gk)return;let k=gk.toLowerCase();
+  if(!gkMap[k])gkMap[k]={name:gk,team:team,CS:0,GA:0};
+  gkMap[k].GA+=x[2];if(x[2]==0)gkMap[k].CS++})});
+ let cs=Object.values(gkMap).sort((a,b)=>b.CS-a.CS||a.GA-b.GA)[0]||{name:"-",team:"",CS:0};
  let fair=[...S.A,...S.B].sort((a,b)=>fairPlay(a)-fairPlay(b))[0]||"-";
  let rows=[["🏆 Champions",winner(S.matches[15]),"","","team"],["🥈 Runners-up",loser(S.matches[15]),"","","team"],
  ["🥉 3rd Place",winner(S.matches[14]),"","","team"],
  ["⚽ Golden Boot",top("scorers")[0],findPlayerTeam(top("scorers")[0]),top("scorers")[1]+" goals","player"],
  ["🅰️ Top Assists",top("assists")[0],findPlayerTeam(top("assists")[0]),top("assists")[1]+" assists","player"],
  ["⭐ Player of Tournament",S.awards.player||top("mom")[0],findPlayerTeam(S.awards.player||top("mom")[0]),top("mom")[1]+" MOTM","player"],
- ["🧤 Golden Glove",cs.name,cs.name=="-"?"":cs.name,cs.CS+" clean sheets","team"],
- ["🟨 Fair Play",fair,fair=="-"?"":fair,fair=="-"?"-":fairPlay(fair)+" pts","team"],
+  ["🧤 Golden Glove",cs.name,cs.team||"",cs.CS+" clean sheets","player"],
+ ["🟨 Fair Play",fair,"",fair=="-"?"-":fairPlay(fair)+" pts","team"],
  ["👔 Best Coach",S.awards.coach||"-","","-","plain"],["🎖️ Best Captain",S.awards.captain||"-","","-","player"]];
  let past=archiveList.length?`<div class="box"><h3>🏆 Past Champions</h3><div class="tableWrap">
  <table class="teamTable"><tr><th>Season</th><th>Champion</th></tr>
