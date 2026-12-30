@@ -316,7 +316,7 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <button class="btn btn-green" onclick="loadSponsorDashboard()">📊 Load Dashboard</button>
 <div id="sponsorDashboard"><p>Dashboard loads after Super Admin login. Unique phone counted once per day.</p></div>
 <div id="sponsorAdmin"></div>
-<button class="btn btn-blue" onclick="saveSponsors()">Save 5 Sponsors</button></div>
+<button class="btn btn-blue" onclick="saveSponsors()">Save all Sponsors</button></div>
 </div></div>
 <a class="float" href="https://wa.me/256706594216">💬 WhatsApp</a>
 
@@ -1117,13 +1117,13 @@ function renderSponsorAdmin(){
  <label>Phone / WhatsApp</label><input id="spPhone${i}" value="${esc(s.phone||"")}">
  <label>Website / Facebook Link</label><input id="spLink${i}" value="${esc(s.link||"")}">
  <label>Sponsor Logo Photo</label><input id="spLogo${i}" type="file" accept="image/*">
- <label>Big Marketing Photo / Banner</label><input id="spBanner${i}" type="file" accept="image/*"></div>`).join("")}
-async function saveSponsors(){
- let old=sponsorsList(),next=[];
- for(let i=0;i<5;i++){
+ <label>Big Marketing Photo / Banner</label><input id="spBanner${i}" type="file" accept="image/*"> <button class="btn btn-green" onclick="saveSponsors(${i})">💾 Save Sponsor ${i+1} Only</button></div>`).join("")}
+async function saveSponsors(only){
+ let old=sponsorsList(),next=old.map(s=>({...s}));
+ for(let i=0;i<5;i++){if(only!==undefined&&i!==only)continue;
   let logo=await upload(document.getElementById("spLogo"+i).files[0],250,.55)||old[i].logo||"";
   let banner=await upload(document.getElementById("spBanner"+i).files[0],700,.5)||old[i].banner||"";
-  next.push({name:document.getElementById("spName"+i).value,
+   next[i]=({name:document.getElementById("spName"+i).value,
    business:document.getElementById("spBusiness"+i).value,
    description:document.getElementById("spDesc"+i).value,
    services:document.getElementById("spServices"+i).value,
