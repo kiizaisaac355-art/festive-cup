@@ -225,8 +225,8 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <div class="box"><h3>🔮 Predict Score</h3><label>Select Match</label><select id="voteMatch"></select>
 <label>Home Goals</label><input id="predHome" type="number"><label>Away Goals</label><input id="predAway" type="number">
 <button class="btn" onclick="predict()">Predict Once</button><div id="predBox"></div></div>
-<div class="box"><h3>⭐ Vote MOTM / Player</h3><label>Select Player</label><select id="momVote"></select>
-<button class="btn btn-blue" onclick="voteMom()">Vote Once</button><div id="momBox"></div></div></div>
+<div class="box"><h3>⭐ Man of the Match</h3><label>Select Match</label><select id="motmMatch" onchange="fillMotmPlayers()"></select><label>Select Player</label><select id="motmPlayer"></select><button class="btn btn-blue" onclick="voteMotm()">Vote Once Per Match</button><div id="motmBox"></div></div> <div class="box"><h3>🏆 Man of the Tournament</h3><label>Select Player</label><select id="momVote"></select>
+<button class="btn btn-blue" onclick="voteMom()">Vote Once For Tournament</button><div id="momBox"></div></div></div>
 <div id="awards" class="page"><div id="awardBox"></div></div>
 <div id="gallery" class="page"><div class="gallery" id="galleryBox"></div></div>
 <div id="sponsors" class="page"><h2 class="title">🤝 Our Sponsors</h2>
@@ -258,7 +258,7 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <button class="btn btn-blue" onclick="importBackup()">⬆️ Import Backup JSON</button>
 <button class="btn" onclick="archiveSeason()">🏆 Archive This Season</button>
 <button class="btn btn-blue" onclick="carryForward()">➡️ Carry Teams/Players to Next Season</button>
-<button class="btn btn-green" onclick="initSecurePolls()">🔐 Initialize Secure Polls</button>
+<button class="btn btn-green" onclick="initSecurePolls()">🔐 Initialize Secure Polls</button> <button class="btn btn-red" onclick="resetFanVotes()">🗑️ Reset Fan Votes</button>
 <button class="btn" onclick="migrateFees()">🔒 Move Fees to Private Finance</button>
 <button class="btn btn-blue" onclick="loadAudit()">🧾 Load Audit Log</button><div id="auditBox"></div>
 <p>Green under 600 KB, yellow 600-800 KB, red over 800 KB. Sponsor marketing photos also use space.</p></div>
@@ -901,12 +901,25 @@ function choiceKey(s){return String(s).replace(/[^a-zA-Z0-9]/g,"_")}
 async function initSecurePolls(){if(!S)return alert("No data");let batch=db.batch();
  S.matches.forEach((m,i)=>{
  batch.set(db.collection("polls").doc("pred_"+i),{type:"prediction",match:i,open:true,title:m.home+" vs "+m.away},{merge:true});
- batch.set(db.collection("pollCounts").doc("pred_"+i),{counts:{},total:0},{merge:true})});
+ batch.set(db.collection("pollCounts").doc("pred_"+i),{counts:{},total:0},{merge:true});  batch.set(db.collection("polls").doc("motm_"+i),{type:"motm",match:i,open:true,title:"MOTM "+m.home+" vs "+m.away},{merge:true});  batch.set(db.collection("pollCounts").doc("motm_"+i),{counts:{},total:0},{merge:true})});
  batch.set(db.collection("polls").doc("mom_tournament"),{type:"mom",open:true,title:"Player / MOTM"},{merge:true});
  batch.set(db.collection("pollCounts").doc("mom_tournament"),{counts:{},total:0},{merge:true});
  try{await batch.commit();logAudit("INIT_POLLS","");alert("🔐 Secure polls initialized and confirmed by Firebase")}
  catch(e){alert("❌ Polls NOT initialized: "+e.message)}}
-async function secureVote(pollId,choice,label){
+async function resetFanVotes(){
+ if(!confirm("⚠️ RESET ALL FAN VOTES?\n\nThis deletes ALL predictions, ALL Man of the Match votes and ALL Man of the Tournament votes.\nFans will be able to vote again.\n\nThis cannot be undone."))return;
+ if(!confirm("Are you really sure? Press OK to delete every fan vote."))return;
+ try{
+  let ballots=await db.collection("ballots").get(),docs=ballots.docs;
+  for(let i=0;i<docs.length;i+=400){let b=db.batch();docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}
+  let b=db.batch();
+  S.matches.forEach((m,i)=>{b.set(db.collection("pollCounts").doc("pred_"+i),{counts:{},total:0});
+   b.set(db.collection("pollCounts").doc("motm_"+i),{counts:{},total:0})});
+  b.set(db.collection("pollCounts").doc("mom_tournament"),{counts:{},total:0});
+  await b.commit();logAudit("RESET_FAN_VOTES",docs.length+" ballots");
+  alert("🗑️ All fan votes reset. Deleted "+docs.length+" ballots. Fans can vote again.")
+ }catch(e){alert("❌ Reset NOT done: "+e.message)}}
+ async function secureVote(pollId,choice,label){
  if(viewingArchive)return alert("Archive read-only");if(!fanUser)return alert("Sign in with Google first");
  let key=choiceKey(choice),ballotRef=db.collection("ballots").doc(pollId+"_"+fanUser.uid),
  countRef=db.collection("pollCounts").doc(pollId);
@@ -919,11 +932,19 @@ async function secureVote(pollId,choice,label){
  alert("✅ Vote saved and confirmed: "+label)}catch(e){alert("❌ Vote NOT saved: "+e.message)}}
 async function predict(){if(predHome.value===""||predAway.value==="")return alert("Enter score");
  let choice=predHome.value+"-"+predAway.value;secureVote("pred_"+voteMatch.value,choice,choice)}
+function fillMotmPlayers(){if(!S||!motmMatch.value&&motmMatch.value!=="0")return;let m=S.matches[+motmMatch.value];if(!m)return;let old=motmPlayer.value;
+ motmPlayer.innerHTML=[m.home,m.away].flatMap(t=>(S.players[t]||[]).map(p=>`<option value="${esc(parsePlayer(p).name)}">${esc(parsePlayer(p).name)} (${esc(t)})</option>`)).join("");
+ if([...motmPlayer.options].some(o=>o.value==old))motmPlayer.value=old}
+async function voteMotm(){if(!motmPlayer.value)return alert("Select player");secureVote("motm_"+motmMatch.value,motmPlayer.value,motmPlayer.value+" ⭐ MOTM")}
 async function voteMom(){if(!momVote.value)return alert("Select player");secureVote("mom_tournament",momVote.value,momVote.value)}
 function renderVotes(){
  let mom=pollCounts.mom_tournament||{counts:{}},rows=Object.entries(mom.counts||{}).sort((a,b)=>b[1]-a[1]);
  momBox.innerHTML=rows.length?rows.map((x,i)=>`<p>${i+1}. ⭐ ${esc(x[0].replaceAll("_"," "))} <b>${x[1]} votes</b></p>`).join(""):"<p>No secure votes yet</p>";
- let preds=Object.entries(pollCounts).filter(x=>x[0].startsWith("pred_"))
+let motms=Object.entries(pollCounts).filter(x=>x[0].startsWith("motm_"))
+ .flatMap(([id,data])=>Object.entries(data.counts||{}).map(([name,n])=>({id,name,n}))).sort((a,b)=>b.n-a.n);
+ motmBox.innerHTML=motms.length?motms.map(x=>{let m=S.matches[+x.id.slice(5)];
+ return `<p>⭐ ${m?esc(m.home)+" vs "+esc(m.away):""} <b>${esc(x.name.replaceAll("_"," "))}</b> (${x.n})</p>`}).join(""):"<p>No MOTM votes yet</p>"; 
+let preds=Object.entries(pollCounts).filter(x=>x[0].startsWith("pred_"))
  .flatMap(([id,data])=>Object.entries(data.counts||{}).map(([score,n])=>({id,score,n}))).sort((a,b)=>b.n-a.n);
  predBox.innerHTML=preds.length?preds.map(x=>{let m=S.matches[+x.id.slice(5)];
  return `<p>🔮 ${m?esc(m.home)+" vs "+esc(m.away):""} <b>${esc(x.score.replaceAll("_","-"))}</b> (${x.n})</p>`}).join(""):"<p>No secure predictions yet</p>"}
@@ -1195,9 +1216,9 @@ function render(){uid=0;fitTop();if(!S)return;
  cleanBox.innerHTML=statTable("🧤 Clean Sheets",[...table(S.A),...table(S.B)].sort((a,b)=>b.CS-a.CS).map(r=>[r.name,r.CS]),"CS",teamLink);
  cardBox.innerHTML=statTable("🟨 Yellow Cards",countNames("yellow"),"Cards",playerLink)+statTable("🟥 Red Cards",countNames("red"),"Cards",playerLink);
  awardBox.innerHTML=awardsHTML();
- let oldVote=voteMatch.value,oldMom=momVote.value;
+ let oldVote=voteMatch.value,oldMom=momVote.value,oldMotm=motmMatch.value;
  voteMatch.innerHTML=S.matches.map((m,i)=>`<option value="${i}">${esc(bracketTeam(m.home))} vs ${esc(bracketTeam(m.away))}</option>`).join("");
- if(oldVote)voteMatch.value=oldVote;
+ if(oldVote)voteMatch.value=oldVote;  motmMatch.innerHTML=voteMatch.innerHTML;if(oldMotm)motmMatch.value=oldMotm;fillMotmPlayers();
  momVote.innerHTML=Object.entries(S.players).flatMap(([t,ps])=>ps.map(p=>`<option value="${esc(parsePlayer(p).name)}">${esc(parsePlayer(p).name)} (${esc(t)})</option>`)).join("");
  if([...momVote.options].some(o=>o.value==oldMom))momVote.value=oldMom;
  renderVotes();renderSponsors();renderAdmin(all);tickClocks();fitTop()}
