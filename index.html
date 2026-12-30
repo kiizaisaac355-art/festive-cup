@@ -191,6 +191,18 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 }
  #toast{position:fixed;left:12px;right:12px;bottom:18px;z-index:9999;background:linear-gradient(90deg,#2b2be4,#ff7a00);color:#fff;padding:16px;border-radius:16px;font-weight:900;text-align:center;display:none;box-shadow:0 10px 30px #0008}
 .adminNav .btn{flex:1 1 0;margin:0;text-align:center;padding:9px 2px;font-size:14px;white-space:nowrap} @media(max-width:600px){.adminNav .btn{flex:1 1 30%}} .pickRow{display:grid;grid-template-columns:1.1fr 1.6fr 64px auto;gap:6px;align-items:center} .pickRow select,.pickRow input{margin:0;min-width:0} .pickRow .btn{margin:0;white-space:nowrap} @media(max-width:600px){.pitch{height:580px}.playerDot{width:62px;font-size:10px}.pickRow{grid-template-columns:1fr 1.4fr 56px auto}} .ctrlRow{display:grid;grid-template-columns:1.1fr 1.6fr 64px 104px auto;gap:6px;align-items:center;margin:6px 0} .ctrlRow select,.ctrlRow input{margin:0;min-width:0} .ctrlRow .btn{margin:0;white-space:nowrap} .clockRow{display:flex;gap:6px;margin:6px 0} .clockRow .btn{flex:1 1 0;margin:0;padding:9px 2px;white-space:nowrap} @media(max-width:600px){.ctrlRow{grid-template-columns:1fr 1.4fr 54px 82px auto}.clockRow .btn{font-size:13px}} .subRow{display:grid;grid-template-columns:1.1fr 1.4fr 1.4fr 64px auto;gap:6px;align-items:center;margin:6px 0} .subRow select,.subRow input{margin:0;min-width:0} .subRow .btn{margin:0;white-space:nowrap} @media(max-width:600px){.subRow{grid-template-columns:1fr 1.3fr 1.3fr 54px auto}}
+ .newsCard{background:#eef0f3;border-radius:22px;overflow:hidden;margin:18px 0;box-shadow:0 8px 24px #0002}
+.newsHero{position:relative;background:linear-gradient(135deg,#2b2be4,#ff2e88)}
+.newsHero img{width:100%;height:340px;object-fit:cover;display:block}
+.newsHero.noImg{height:340px}
+.newsShade{position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.82))}
+.newsHead{position:absolute;left:0;right:0;bottom:0;padding:22px;color:#fff}
+.newsHead h3{font-family:Georgia,serif;font-size:34px;line-height:1.15;margin:0 0 10px;text-shadow:0 2px 10px #000}
+.newsMeta{font-size:15px;opacity:.92}
+.newsRead{width:100%;border:0;background:#eef0f3;padding:20px;font-size:19px;font-weight:700;cursor:pointer;color:#111}
+.newsBody{display:none;padding:0 22px 22px;font-size:17px;line-height:1.65;white-space:pre-line}
+.newsCard.open .newsBody{display:block}
+@media(max-width:600px){.newsHero img,.newsHero.noImg{height:260px}.newsHead h3{font-size:26px}}
 </style></head><body>
 <div id="photoModal" onclick="closePhoto(event)"><button id="photoClose">×</button><img id="photoFull"><p id="photoCap"></p></div>
 <div class="topbar"><header>
@@ -214,7 +226,7 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <div class="box sponsorLinkBox"><h3>🤝 Our Sponsors</h3><div id="sponsorLinkNames"></div>
 <button class="btn" onclick="showPage('sponsors')">VIEW SPONSORS</button></div>
 <h2 class="title">📢 News</h2><div id="newsBox"></div></div>
-<div id="teams" class="page"><div id="teamsBox"></div><div id="teamDetail"></div><div id="staffDetail"></div><div id="playerDetail"></div></div>
+<div id="teams" class="page"><div id="teamsBox"></div><div id="teamDetail"></div><div id="staffDetail"></div><div id="playerDetail"></div><h2 class="title">📢 Team News</h2><div id="newsBoxTeam"></div></div>
 <div id="fixtures" class="page"><div id="fixBox"></div></div>
 <div id="table" class="page"><h2 class="title">📊 Live Table</h2><div id="tableBox"></div></div>
 <div id="knockout" class="page"><div id="koBox"></div></div>
@@ -231,7 +243,7 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <div id="gallery" class="page"><div class="gallery" id="galleryBox"></div></div>
 <div id="sponsors" class="page"><h2 class="title">🤝 Our Sponsors</h2>
 <div class="box" style="text-align:center"><h3>Thank you to our sponsors</h3>
-<p>Support the businesses supporting Ruborogota football.</p></div><div id="sponsorBox"></div></div>
+<p>Support the businesses supporting Ruborogota football.</p></div><div id="sponsorBox"></div><h2 class="title">📢 Sponsor News</h2><div id="newsBoxSponsors"></div></div>
 <div id="admin" class="page"><div id="loginBox" class="box">
 <label>Admin Name</label><input id="adminName" placeholder="Your name">
 <label>Admin Role</label><select id="adminRole"><option>Super Admin</option><option>Match Reporter</option><option>Referee</option><option>Treasurer</option></select>
@@ -302,7 +314,9 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <label>Total Fee</label><input id="feeTotal" type="number" placeholder="Total">
 <button class="btn" onclick="saveFee()">Save Private Fee</button><div id="feeBox"></div></div>
 <div class="box" id="sec4"><h3>0. News / Gallery</h3><label>News Title</label><input id="nTitle" placeholder="News title">
-<label>News Text</label><textarea id="nText" placeholder="News text"></textarea><button class="btn" onclick="addNews()">Post News</button>
+<label>News Category</label><select id="nCat"><option>Latest News</option><option>Team News</option><option>Sponsor News</option><option>Match Report</option><option>Announcement</option></select>
+<label>News Photo</label><input id="nPhoto" type="file" accept="image/*">
+ <label>News Text</label><textarea id="nText" placeholder="News text"></textarea><button class="btn" onclick="addNews()">Post News</button>
 <label>Gallery Photo</label><input id="galleryFile" type="file" accept="image/*">
 <label>Gallery Caption</label><input id="gCap" placeholder="Caption">
 <button class="btn btn-blue" onclick="addGallery()">Add Gallery Photo</button></div>
@@ -1298,10 +1312,15 @@ function render(){uid=0;fitTop();if(!S)return;
  autoKO();let live=S.matches.find(isLive)||S.matches.find(m=>m.status=="Upcoming")||S.matches.at(-1);
  liveBox.innerHTML=`<div class="grid">${mHTML(live)}</div>`;
  let tables=tableHTML("GROUP A",S.A)+tableHTML("GROUP B",S.B);tableBox.innerHTML=tables;homeTable.innerHTML=tables;
- newsBox.innerHTML=S.news.map((n,i)=>`<div class="box"><h3>${esc(n.title)}</h3>
- ${n.date?`<p><small>📅 ${esc(n.date)}</small></p>`:""}<p>${esc(n.text)}</p>
- ${sessionStorage.admin=="1"&&!viewingArchive?`<button class="btn btn-red btn-small" onclick="deleteNews(${i})">🗑️ Delete News</button>`:""}
- </div>`).join("")||'<div class="box">No news</div>';
+let newsHTML=S.news.map((n,i)=>`<article class="newsCard">
+<div class="newsHero ${n.img?"":"noImg"}">${n.img?`<img loading="lazy" src="${esc(n.img)}">`:""}
+<div class="newsShade"></div><div class="newsHead"><h3>${esc(n.title)}</h3>
+<div class="newsMeta">${esc(n.cat||"Latest News")} • ${esc(n.date||"")}</div></div></div>
+<button class="newsRead" onclick="let c=this.parentElement;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'Read Less ↑':'Read More ↓'">Read More ↓</button>
+<div class="newsBody">${esc(n.text)}
+${sessionStorage.admin=="1"&&!viewingArchive?`<br><button class="btn btn-red btn-small" onclick="deleteNews(${i})">🗑️ Delete News</button>`:""}
+</div></article>`).join("")||'<div class="box">No news</div>';
+newsBox.innerHTML=newsHTML;newsBoxTeam.innerHTML=newsHTML;newsBoxSponsors.innerHTML=newsHTML;
  teamsBox.innerHTML=teamsHTML(all);fixBox.innerHTML=fixturesHTML();koBox.innerHTML=bracketHTML();
  scorerBox.innerHTML=statTable("⚽ Top Scorers",countNames("scorers"),"Goals",playerLink); assistBox.innerHTML=statTable("🅰️ Top Assists",countNames("assists"),"Assists",playerLink);
  motmBox.innerHTML=statTable("⭐ Man of the Match",countNames("mom"),"Awards",playerLink);
@@ -1387,7 +1406,8 @@ async function deleteTeamPhoto(i){S.info[pTeam.value].photos.splice(i,1);
  if(ok)loadTeamForm()}catch(e){}}
 async function addNews(){
  let date=new Date().toLocaleDateString("en-GB",{timeZone:"Africa/Kampala",day:"numeric",month:"short",year:"numeric"});
- S.news.unshift({title:nTitle.value,text:nText.value,date});document.activeElement.blur();
+let img=await upload(nPhoto.files[0],700,.6);
+S.news.unshift({title:nTitle.value,text:nText.value,cat:nCat.value,img,date});document.activeElement.blur();
  try{let ok=await save();logAudit("NEWS",nTitle.value);
  alert(ok?"📢 News saved and confirmed by Firebase":"💾 News saved on phone only, waiting sync")}catch(e){}}
 async function deleteNews(i){
