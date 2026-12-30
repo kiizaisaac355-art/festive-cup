@@ -686,6 +686,7 @@ function formationPos(f){const P={
 function squadPlayer(team,name){return (S.players[realTeamName(team)]||[]).map(parsePlayer)
  .find(x=>x.name.toLowerCase()==String(name).toLowerCase())||{name,num:"",pos:"",photo:""}}
 function subsHTML(m){let rows=String(m.subs||"").split("\n").filter(Boolean).map(l=>l.split("|").map(x=>x.trim()));if(!rows.length)return `<p style="margin-top:8px"><b>Subs:</b> None</p>`;let sec=team=>{let r=rows.filter(p=>findPlayerTeam(p[2])==realTeamName(team)||findPlayerTeam(p[1])==realTeamName(team));return r.length?`<p style="margin:10px 0 4px"><b>${miniLogo(realTeamName(team))} ${esc(bracketTeam(team))} substitutions</b></p>`+r.map(p=>`<p style="margin:3px 0">${esc(p[0])}' <span style="color:#d32f2f;font-weight:bold">🔴 OFF ${esc(p[1])}</span> → <span style="color:#168a3a;font-weight:bold">🟢 ON ${esc(p[2])}</span></p>`).join(""):""};return `<div style="margin-top:8px;text-align:left">${sec(m.home)}${sec(m.away)}</div>`}
+function eventsHTML(m){let rows=String(m.events||"").split("\n").filter(Boolean);if(!rows.length)return "No events";return rows.map(l=>{let x=l.match(/^(\d+)'\s*🔄\s*(.+?)\s+ON,\s*(.+?)\s+OFF$/);if(!x)return `<p style="margin:4px 0">${esc(l)}</p>`;let team=findPlayerTeam(x[2])||findPlayerTeam(x[3]);return `<p style="margin:6px 0">${x[1]}' <b>${team?miniLogo(team)+" "+esc(team):""}</b><br><span style="color:#d32f2f;font-weight:bold">🔴 OFF ${esc(x[3])}</span> → <span style="color:#168a3a;font-weight:bold">🟢 ON ${esc(x[2])}</span></p>`}).join("")}
 function pitchHTML(m){let home=(m.lineupHome||"").split("\n").filter(Boolean).slice(0,11),
  away=(m.lineupAway||"").split("\n").filter(Boolean).slice(0,11);
  if(!home.length&&!away.length)return"No lineups yet";
@@ -743,7 +744,7 @@ function scorersHTML(m){
  <button class="${m.status=="Upcoming"?"active":""}" onclick="showTab('${id}','timeline',this)">TIMELINE</button>
  <button onclick="showTab('${id}','lineups',this)">LINEUPS</button>
  ${m.status!="Upcoming"?`<button class="active" onclick="showTab('${id}','stats',this)">STATS</button>`:""}</div>
- <div class="tabPane ${m.status=="Upcoming"?"active":""}" id="${id}-timeline">${esc(m.events||"No events")}</div>
+ <div class="tabPane ${m.status=="Upcoming"?"active":""}" id="${id}-timeline">${eventsHTML(m)}</div>
  <div class="tabPane" id="${id}-lineups">${(m.lineupReleased||m.status!="Upcoming")?pitchHTML(m):"⏳ Lineups not released yet"}</div>
  ${m.status!="Upcoming"?`<div class="tabPane active" id="${id}-stats">${statsHTML(m)}</div>`:""}</div>`}
 function posGroup(pos){pos=(pos||"").toLowerCase();
@@ -934,7 +935,7 @@ function fixturesHTML(){let stages=[...new Set(S.matches.map(m=>m.stage))];
  <td>${teamLink(bracketTeam(m.home))} <b>vs</b> ${teamLink(bracketTeam(m.away))}${m.scorers?`<br><small>⚽ ${nameLinks(m.scorers)}</small>`:""}</td>
  <td class="scoreCell">${m.status=="Upcoming"?"- : -":m.hg+" - "+m.ag+pensText(m)}</td>
  <td>${isLive(m)?`<span class="liveBadge">🔴 ${clockSpan(m)}</span>`:`<span class="badge">${esc(m.status)}</span>`}</td></tr>
-  ${m.status!="Upcoming"?`<tr class="fixStats"><td colspan="4"><b>📊 Match Stats</b>${statsHTML(m)}<b>🕐 Timeline</b><p>${esc(m.events||"No events")}</p><b>👥 Lineups</b>${pitchHTML(m)}</td></tr>`:""}`).join("")} </table></div></div>`).join("")}
+  ${m.status!="Upcoming"?`<tr class="fixStats"><td colspan="4"><b>📊 Match Stats</b>${statsHTML(m)}<b>🕐 Timeline</b><p>${eventsHTML(m)}</p><b>👥 Lineups</b>${pitchHTML(m)}</td></tr>`:""}`).join("")} </table></div></div>`).join("")}
 function bracketTeam(name){let A=table(S.A),B=table(S.B);
  return {"Winner A":(A[0]?A[0].name:"Winner A")+" (1st A)","Runner B":(B[1]?B[1].name:"Runner B")+" (2nd B)",
  "Winner B":(B[0]?B[0].name:"Winner B")+" (1st B)","Runner A":(A[1]?A[1].name:"Runner A")+" (2nd A)",
