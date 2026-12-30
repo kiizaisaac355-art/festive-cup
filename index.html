@@ -190,7 +190,7 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 .teamTable img{width:34px;height:34px}
 }
  #toast{position:fixed;left:12px;right:12px;bottom:18px;z-index:9999;background:linear-gradient(90deg,#2b2be4,#ff7a00);color:#fff;padding:16px;border-radius:16px;font-weight:900;text-align:center;display:none;box-shadow:0 10px 30px #0008}
-@media(max-width:600px){.pitch{height:580px}.playerDot{width:62px;font-size:10px}}
+.adminNav .btn{flex:1 1 30%;margin:0;text-align:center;padding:9px 4px} .pickRow{display:grid;grid-template-columns:1.1fr 1.6fr 64px auto;gap:6px;align-items:center} .pickRow select,.pickRow input{margin:0;min-width:0} .pickRow .btn{margin:0;white-space:nowrap} @media(max-width:600px){.pitch{height:580px}.playerDot{width:62px;font-size:10px}.pickRow{grid-template-columns:1fr 1.4fr 56px auto}}
 </style></head><body>
 <div id="photoModal" onclick="closePhoto(event)"><button id="photoClose">×</button><img id="photoFull"><p id="photoCap"></p></div>
 <div class="topbar"><header>
@@ -238,7 +238,7 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <label>Password</label><input id="pass" type="password" placeholder="Password">
 <button class="btn" style="width:100%" onclick="login()">LOGIN</button></div>
 <div id="panel" style="display:none">
-<div class="box" style="display:flex;justify-content:space-between"><b id="whoBox"></b><button class="btn btn-red" onclick="logout()">LOGOUT</button></div><div style="position:sticky;top:var(--topH,320px);z-index:99;background:linear-gradient(90deg,#2b2be4,#3a8dff);padding:8px;display:flex;gap:6px;flex-wrap:wrap;border-radius:10px;box-shadow:0 8px 22px #2b2be444">
+<div class="box" style="display:flex;justify-content:space-between"><b id="whoBox"></b><button class="btn btn-red" onclick="logout()">LOGOUT</button></div><div class="adminNav" style="position:sticky;top:var(--topH,320px);z-index:99;background:linear-gradient(90deg,#2b2be4,#3a8dff);padding:8px;display:flex;gap:6px;flex-wrap:wrap;border-radius:10px;box-shadow:0 8px 22px #2b2be444">
 <button class="btn btn-small" onclick="goSec('sec0')">0 Backup</button>
 <button class="btn btn-small" onclick="goSec('sec1')">1 Draw</button>
 <button class="btn btn-small" onclick="goSec('sec2')">2 Teams</button>
@@ -532,7 +532,7 @@ async function resetAllMatches(){if(confirm("RESET ALL?")){S.matches.forEach(cle
  try{let ok=await save("ALL");logAudit("RESET_MATCHES","");alert(ok?"♻️ Reset confirmed by Firebase":"💾 Reset saved on phone only, waiting sync")}catch(e){}}}function parsePlayer(p){let x=String(p).split("|").map(v=>v.trim());
  return x.length>1?{num:x[0],name:x[1],pos:x[2]||"",photo:x.slice(3).join("|")||""}:{num:"",name:String(p).trim(),pos:"",photo:""}}
 function countNames(f){let o={};S.matches.forEach(m=>{let v=f=="mom"?(m.mom?[m.mom]:[]):String(m[f]||"").split(",");
- v.map(x=>x.trim()).filter(Boolean).forEach(n=>o[n]=(o[n]||0)+1)});return Object.entries(o).sort((a,b)=>b[1]-a[1])}
+ v.map(x=>x.trim().replace(/\s*\([^)]*\)/g,"").replace(/\s+\d+'?$/,"").trim()).filter(Boolean).forEach(n=>o[n]=(o[n]||0)+1)});return Object.entries(o).sort((a,b)=>b[1]-a[1])}
 function playerStat(n,f){return (countNames(f).find(x=>x[0].toLowerCase()==n.toLowerCase())||[0,0])[1]}
 function isLive(m){return ["LIVE","Half Time","Extra Time","Penalties"].includes(m.status)}
 function clockSeconds(startedAt,htDone){if(!startedAt)return htDone?45*60:0;
@@ -846,12 +846,20 @@ function playerOptions(list){if(!list.length)return `<option value="">No players
 function allSquad(m){return [m.home,m.away].flatMap(t=>(S.players[realTeamName(t)]||[])
  .map(p=>({team:realTeamName(t),...parsePlayer(p)})))}
 function pickField(i,label,id,val,m){let names=String(val||"").split(",").map(x=>x.trim()).filter(Boolean);
- return `<label>${label}</label><select id="pick_${id}${i}">${playerOptions(allSquad(m))}</select>
- <button class="btn btn-small" onclick="addPick(${i},'${id}')">+ ADD</button>
+ return `<label>${label}</label><div class="pickRow">
+ <select id="team_${id}${i}" onchange="fillPickPlayers(${i},'${id}')"><option value="${esc(realTeamName(m.home))}">${esc(bracketTeam(m.home))}</option><option value="${esc(realTeamName(m.away))}">${esc(bracketTeam(m.away))}</option></select>
+ <select id="pick_${id}${i}">${playerOptions(allSquad(m).filter(p=>p.team==realTeamName(m.home)))}</select>
+ <input id="min_${id}${i}" type="number" min="1" max="120" placeholder="Min">
+ <button class="btn btn-small" onclick="addPick(${i},'${id}')">+ ADD</button></div>
  <div>${names.map(n=>`<span class="chip">${esc(n)}<b onclick="removePick(${i},'${id}','${enc(n)}')">×</b></span>`).join("")||"None"}</div>
  <input type="hidden" id="${id}${i}" value="${esc(val||"")}">`}
-function addPick(i,id){let sel=document.getElementById("pick_"+id+i),hid=document.getElementById(id+i);
- if(!sel.value)return;hid.value=(hid.value?hid.value+", ":"")+sel.value;upd(i)}
+function fillPickPlayers(i,id){let t=document.getElementById("team_"+id+i).value;
+ document.getElementById("pick_"+id+i).innerHTML=playerOptions(allSquad(S.matches[i]).filter(p=>p.team==t))}
+function addPick(i,id){let sel=document.getElementById("pick_"+id+i),hid=document.getElementById(id+i),
+ team=document.getElementById("team_"+id+i).value,min=document.getElementById("min_"+id+i).value;
+ if(!sel.value)return alert("Select player");
+ let entry=sel.value+" ("+team+")"+(min?" "+min+"'":"");
+ hid.value=(hid.value?hid.value+", ":"")+entry;upd(i)}
 function removePick(i,id,encName){let n=decodeURIComponent(encName),hid=document.getElementById(id+i);
  hid.value=hid.value.split(",").map(x=>x.trim()).filter(x=>x&&x!=n).join(", ");upd(i)}
 function lineupSelects(i,team,current,side){let real=realTeamName(team);
