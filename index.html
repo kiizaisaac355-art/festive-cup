@@ -220,6 +220,8 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 .gallery-item:hover img{transform:scale(1.08)}
 .gallery-item:hover p{text-decoration:underline}
 }
+ #newsBoxSponsors .newsCard:not([data-cat="Sponsor News"]){display:none}
+#newsBoxTeam .newsCard:not([data-cat="Team News"]){display:none}
 </style></head><body>
 <div id="photoModal" onclick="closePhoto(event)"><button id="photoClose">×</button><img id="photoFull"><p id="photoCap"></p></div>
 <div class="topbar"><header>
@@ -1335,7 +1337,7 @@ function render(){uid=0;fitTop();if(!S)return;
  autoKO();let live=S.matches.find(isLive)||S.matches.find(m=>m.status=="Upcoming")||S.matches.at(-1);
  liveBox.innerHTML=`<div class="grid">${mHTML(live)}</div>`;
  let tables=tableHTML("GROUP A",S.A)+tableHTML("GROUP B",S.B);tableBox.innerHTML=tables;homeTable.innerHTML=tables;
-let newsHTML=S.news.map((n,i)=>`<article class="newsCard">
+let newsHTML=S.news.map((n,i)=>`<article class="newsCard" data-cat="${esc(n.cat||'Latest News')}">
 <div class="newsHero ${n.img?"":"noImg"}">${n.img?`<img loading="lazy" src="${esc(n.img)}">`:""}
 <div class="newsShade"></div><div class="newsHead"><h3>${esc(n.title)}</h3>
 <div class="newsMeta">${esc(n.cat||"Latest News")} • ${esc(n.date||"")}</div></div></div>
