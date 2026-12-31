@@ -1187,6 +1187,8 @@ function sponsorClick(i){
  let phone=String(s.phone||"").replace(/\D/g,"");
  if(phone.startsWith("0"))phone="256"+phone.slice(1);
  window.open(s.link||("https://wa.me/"+phone),"_blank")}
+function sponsorMap(i){
+window.open("https://www.google.com/maps/place/KDF+MEDIA/@-0.9919121,30.564263,631m/data=!3m1!1e3!4m6!3m5!1s0x19d961838dd7e1c3:0xf70b12ae9060a64e!8m2!3d-0.9936946!4d30.5644354!16s%2Fg%2F11_2nt376l!5m1!1e1?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D","_blank")}
 function sponsorCall(i){
  let s=sponsorsList()[i],d=kampalaDate();
  trackOnce("sponsorClicks",d+"_"+deviceId()+"_s"+i,{sponsor:String(i)});
@@ -1205,6 +1207,7 @@ function renderSponsors(){
  <p class="sponsorMeta">${s.location?"📍 "+esc(s.location)+"<br>":""}${s.phone?"📞 "+esc(s.phone):""}</p>
  <button class="btn btn-green" onclick="sponsorClick(${i})">💬 WhatsApp Sponsor</button>
  <button class="btn btn-blue" onclick="sponsorCall(${i})">📞 Call Sponsor</button>
+ <button class="btn" onclick="sponsorMap(${i})">📍 Open in Google Maps</button>
  ${s.link?`<button class="btn" onclick="sponsorClick(${i})">🌐 Visit Link</button>`:""}
  </div></div></section>`).join("");
  trackVisitor();
@@ -1221,6 +1224,7 @@ function renderSponsorAdmin(){
  <label>Marketing Description</label><textarea id="spDesc${i}" rows="4">${esc(s.description||"")}</textarea>
  <label>Services / Offers, One Per Line</label><textarea id="spServices${i}" rows="4">${esc(s.services||"")}</textarea>
  <label>Location</label><input id="spLocation${i}" value="${esc(s.location||"")}">
+ <label>Google Maps Link (optional)</label><input id="spMap${i}" value="${esc(s.map||"")}" placeholder="Paste Google Maps share link">
  <label>Phone / WhatsApp</label><input id="spPhone${i}" value="${esc(s.phone||"")}">
  <label>Website / Facebook Link</label><input id="spLink${i}" value="${esc(s.link||"")}">
  <label>Sponsor Logo Photo</label><input id="spLogo${i}" type="file" accept="image/*">
@@ -1235,6 +1239,7 @@ async function saveSponsors(only){
    description:document.getElementById("spDesc"+i).value,
    services:document.getElementById("spServices"+i).value,
    location:document.getElementById("spLocation"+i).value,
+   map:document.getElementById("spMap"+i).value,
    phone:document.getElementById("spPhone"+i).value,
    link:document.getElementById("spLink"+i).value,logo,banner})}
  S.sponsors=next;document.activeElement.blur();
