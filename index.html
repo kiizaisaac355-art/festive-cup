@@ -203,6 +203,23 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 .newsBody{display:none;padding:0 22px 22px;font-size:17px;line-height:1.65;white-space:pre-line}
 .newsCard.open .newsBody{display:block}
 @media(max-width:600px){.newsHero img,.newsHero.noImg{height:260px}.newsHead h3{font-size:26px}}
+ .galHead{display:flex;justify-content:space-between;align-items:start;gap:16px;margin:10px 2px 18px}
+.galHead h2{font-family:Georgia,serif;font-size:34px;margin:0;color:#111}
+.galHead p{color:#666;margin:6px 0 0;font-size:16px}
+.galArrows{display:flex;gap:10px}
+.galArrows button{width:48px;height:48px;border:0;border-radius:50%;background:#d9d9d9;color:#fff;font-size:28px;cursor:pointer}
+.galArrows button:hover{background:#2b2be4}
+.gallery{display:flex;flex-wrap:nowrap;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-width:none}
+.gallery::-webkit-scrollbar{display:none}
+.gallery-item{flex:0 0 min(330px,84vw);width:auto;max-width:none;scroll-snap-align:start;background:#f6f6f6;border-radius:24px;overflow:hidden;cursor:pointer;transition:transform .35s,box-shadow .35s}
+.gallery-item img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center 28%;display:block;transition:transform .6s}
+.gallery-item p{position:static;background:#f6f6f6;color:#111;font-weight:800;font-size:18px;line-height:1.35;padding:6px 20px 24px;margin:0;min-height:64px}
+.gallery-item p:before{content:attr(data-meta);display:block;color:#e4002b;font-size:13px;font-weight:800;margin:12px 0 8px}
+@media(hover:hover){
+.gallery-item:hover{transform:translateY(-8px);box-shadow:0 18px 38px #0003}
+.gallery-item:hover img{transform:scale(1.08)}
+.gallery-item:hover p{text-decoration:underline}
+}
 </style></head><body>
 <div id="photoModal" onclick="closePhoto(event)"><button id="photoClose">×</button><img id="photoFull"><p id="photoCap"></p></div>
 <div class="topbar"><header>
@@ -240,7 +257,7 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <div class="box"><h3>⭐ Man of the Match</h3><label>Select Match</label><select id="motmMatch" onchange="fillMotmPlayers();updateVoteState()"></select><p id="motmState"></p><label>Select Player</label><select id="motmPlayer"></select><button class="btn btn-blue" onclick="voteMotm()">Vote Once Per Match</button><div id="motmBox"></div></div> <div class="box"><h3>🏆 Man of the Tournament</h3><label>Select Player</label><select id="momVote"></select>
 <button class="btn btn-blue" onclick="voteMom()">Vote Once For Tournament</button><div id="momBox"></div></div></div>
 <div id="awards" class="page"><div id="awardBox"></div></div>
-<div id="gallery" class="page"><div class="gallery" id="galleryBox"></div></div>
+<div id="gallery" class="page"><div class="galHead"><div><h2>Today on Ruborogota</h2><p>The latest tournament photos</p></div><div class="galArrows"><button onclick="galleryBox.scrollBy({left:-340,behavior:'smooth'})">‹</button><button onclick="galleryBox.scrollBy({left:340,behavior:'smooth'})">›</button></div></div><div class="gallery" id="galleryBox"></div></div>
 <div id="sponsors" class="page"><h2 class="title">🤝 Our Sponsors</h2>
 <div class="box" style="text-align:center"><h3>Thank you to our sponsors</h3>
 <p>Support the businesses supporting Ruborogota football.</p></div><div id="sponsorBox"></div><h2 class="title">📢 Sponsor News</h2><div id="newsBoxSponsors"></div></div>
@@ -318,7 +335,8 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 <label>News Photo</label><input id="nPhoto" type="file" accept="image/*">
  <label>News Text</label><textarea id="nText" placeholder="News text"></textarea><button class="btn" onclick="addNews()">Post News</button>
 <label>Gallery Photo</label><input id="galleryFile" type="file" accept="image/*">
-<label>Gallery Caption</label><input id="gCap" placeholder="Caption">
+<label>Gallery Category</label><select id="gCat"><option>Latest Photos</option><option>Match Report</option><option>Team News</option><option>Fans</option><option>Sponsor News</option><option>Announcement</option></select>
+<label>Gallery Caption</label><input id="gCap" placeholder="Caption e.g. Ruborogota fans celebrate">
 <button class="btn btn-blue" onclick="addGallery()">Add Gallery Photo</button></div>
 <div class="box" id="sec5"><h3>0. Live Match Control</h3><label>Select Match</label><select id="statMatch" onchange="renderStatEditor()"></select><div id="statEditor"></div></div>
 <div class="box" id="sec6"><h3>0. Matches Edit</h3><div id="adminMatches"></div></div>
@@ -1302,12 +1320,12 @@ function render(){uid=0;fitTop();if(!S)return;
  if(S.tourneyLogo&&tourneyLogo.src!=S.tourneyLogo)tourneyLogo.src=S.tourneyLogo;
  if(!viewingArchive)seasonTitle.innerText=S.seasonYear||"2027";
  let all=[...S.A,...S.B],teamPhotos=[];
- all.forEach(t=>{((S.info[t]||{}).photos||[]).forEach(p=>teamPhotos.push({img:p.img,cap:t+(p.cap?" • "+p.cap:"")}))});
+ all.forEach(t=>{((S.info[t]||{}).photos||[]).forEach(p=>teamPhotos.push({img:p.img,cap:p.cap||t,cat:"Team News",date:t}))});
  let realPhotos=[...teamPhotos,...S.gallery];allPhotos=realPhotos.length?realPhotos:SAMPLE_PHOTOS;
  let sig=allPhotos.map(p=>p.img+p.cap).join("|")+"|"+viewingArchive;
  if(sig!=photoSig){photoSig=sig;homeSlider.innerHTML=homeSliderHTML(allPhotos);
  galleryBox.innerHTML=allPhotos.map((g,i)=>`<div class="gallery-item" onclick="openPhotoIdx(${i})">
- <img loading="lazy" src="${esc(g.img)}"><p>${esc(g.cap||"")}</p></div>`).join("");restartHomeSlider()}
+ <img loading="lazy" src="${esc(g.img)}"><p data-meta="${esc((g.cat||"Gallery")+" • "+(g.date||"Ruborogota"))}">${esc(g.cap||"Tournament Photo")}</p></div>`).join("");restartHomeSlider()}
  if(!all.length||S.matches.length<16){liveBox.innerHTML=`<div class="box">⏳ Loading ${S.matches.length}/16</div>`;return}
  autoKO();let live=S.matches.find(isLive)||S.matches.find(m=>m.status=="Upcoming")||S.matches.at(-1);
  liveBox.innerHTML=`<div class="grid">${mHTML(live)}</div>`;
@@ -1424,7 +1442,7 @@ async function editNewsPhoto(i,input){
  try{let ok=await save();logAudit("NEWS_PHOTO",S.news[i].title);
  alert(ok?"📸 News photo saved and confirmed by Firebase":"💾 Photo saved on phone only, waiting sync");render()}catch(e){alert("❌ "+e.message)}}
   async function addGallery(){let img=await upload(galleryFile.files[0],500,.55);
- if(img){S.gallery.unshift({img,cap:gCap.value});document.activeElement.blur();
+ if(img){let date=new Date().toLocaleDateString("en-GB",{timeZone:"Africa/Kampala",day:"numeric",month:"short",year:"numeric"}); S.gallery.unshift({img,cap:gCap.value,cat:gCat.value,date});document.activeElement.blur();
  try{let ok=await save();logAudit("GALLERY",gCap.value);
  alert(ok?"📸 Gallery photo saved and confirmed by Firebase":"💾 Photo saved on phone only, waiting sync")}catch(e){}}}
 function logout(){firebase.auth().signOut();sessionStorage.clear();location.reload()}
