@@ -1318,7 +1318,7 @@ let newsHTML=S.news.map((n,i)=>`<article class="newsCard">
 <div class="newsMeta">${esc(n.cat||"Latest News")} • ${esc(n.date||"")}</div></div></div>
 <button class="newsRead" onclick="let c=this.parentElement;c.classList.toggle('open');this.textContent=c.classList.contains('open')?'Read Less ↑':'Read More ↓'">Read More ↓</button>
 <div class="newsBody">${esc(n.text)}
-${sessionStorage.admin=="1"&&!viewingArchive?`<br><button class="btn btn-red btn-small" onclick="deleteNews(${i})">🗑️ Delete News</button>`:""}
+${sessionStorage.admin=="1"&&!viewingArchive?`<br><label>📸 Add / Change News Photo</label><input type="file" accept="image/*" onchange="editNewsPhoto(${i},this)"><button class="btn btn-red btn-small" onclick="deleteNews(${i})">🗑️ Delete News</button>`:""}
 </div></article>`).join("")||'<div class="box">No news</div>';
 newsBox.innerHTML=newsHTML;newsBoxTeam.innerHTML=newsHTML;newsBoxSponsors.innerHTML=newsHTML;
  teamsBox.innerHTML=teamsHTML(all);fixBox.innerHTML=fixturesHTML();koBox.innerHTML=bracketHTML();
@@ -1416,7 +1416,14 @@ async function deleteNews(i){
  let title=S.news[i].title;S.news.splice(i,1);
  try{let ok=await save();logAudit("DELETE_NEWS",title);
  alert(ok?"🗑️ News deleted and confirmed by Firebase":"💾 Delete saved on phone only, waiting sync")}catch(e){}}
-async function addGallery(){let img=await upload(galleryFile.files[0],500,.55);
+async function editNewsPhoto(i,input){
+ if(viewingArchive)return alert("Archive read-only");
+ let img=await upload(input.files[0],700,.6);
+ if(!img)return;
+ S.news[i].img=img;
+ try{let ok=await save();logAudit("NEWS_PHOTO",S.news[i].title);
+ alert(ok?"📸 News photo saved and confirmed by Firebase":"💾 Photo saved on phone only, waiting sync");render()}catch(e){alert("❌ "+e.message)}}
+  async function addGallery(){let img=await upload(galleryFile.files[0],500,.55);
  if(img){S.gallery.unshift({img,cap:gCap.value});document.activeElement.blur();
  try{let ok=await save();logAudit("GALLERY",gCap.value);
  alert(ok?"📸 Gallery photo saved and confirmed by Firebase":"💾 Photo saved on phone only, waiting sync")}catch(e){}}}
