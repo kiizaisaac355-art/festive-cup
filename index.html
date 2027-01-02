@@ -743,8 +743,8 @@ function realTeamName(name){let clean=String(name).replace(/ \((1st|2nd) [AB]\)$
  if(S.A.includes(clean)||S.B.includes(clean))return clean;
  let b=bracketTeam(name).replace(/ \((1st|2nd) [AB]\)$/,"");return S.A.includes(b)||S.B.includes(b)?b:clean}
 function possession(s){let t=(+s.passesHome||0)+(+s.passesAway||0);return t?pct(s.passesHome,t):50}
-function cardCount(m,f,team){let squad=(S.players[realTeamName(team)]||[]).map(p=>parsePlayer(p).name.toLowerCase());
- return String(m[f]||"").split(",").map(x=>x.trim().toLowerCase()).filter(n=>n&&squad.includes(n)).length}
+function cardCount(m,f,team){let real=realTeamName(team),squad=(S.players[real]||[]).map(p=>parsePlayer(p).name.toLowerCase());
+ return String(m[f]||"").split(",").map(x=>x.trim()).filter(x=>x&&(x.includes("("+real+")")||squad.includes(x.replace(/\s*\([^)]*\)/g,"").replace(/\s+\d+'?$/,"").trim().toLowerCase()))).length}
 function statsHTML(m){let s=Object.assign(defaultStats(),m.stats||{}),poss=possession(s);
  let accH=s.passesHome?Math.round(s.passesOkHome/s.passesHome*100):0,accA=s.passesAway?Math.round(s.passesOkAway/s.passesAway*100):0;
  let rows=[["Shots",s.shotsHome,s.shotsAway],["On target",s.targetHome,s.targetAway],
