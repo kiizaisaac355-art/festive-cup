@@ -826,7 +826,7 @@ function scorersHTML(m){
  <button class="${!isLive(m)?"active":""}" onclick="showTab('${id}','timeline',this)">TIMELINE</button>
  <button onclick="showTab('${id}','lineups',this)">LINEUPS</button>
  ${m.status!="Upcoming"?`<button class="${isLive(m)?"active":""}" onclick="showTab('${id}','stats',this)">STATS</button>`:""}</div>
- <div class="tabPane ${isLive(m)?"active":""}" id="${id}-stats">${eventsHTML(m)}</div>
+<div class="tabPane ${!isLive(m)?"active":""}" id="${id}-timeline">${eventsHTML(m)}</div>
  <div class="tabPane" id="${id}-lineups">${(m.lineupReleased||m.status!="Upcoming")?pitchHTML(m):"⏳ Lineups not released yet"}</div>
  ${m.status!="Upcoming"?`<div class="tabPane ${isLive(m)?"active":""}" id="${id}-stats">${statsHTML(m)}</div>`:""}</div>`}
 function posGroup(pos){pos=(pos||"").toLowerCase();
