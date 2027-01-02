@@ -971,9 +971,6 @@ function liveRemove(i,field,encName){let m=S.matches[i],n=decodeURIComponent(enc
  save(i,{[field]:m[field]}).catch(()=>{})}
 function subLabel(m,name,team){let pl=allSquad(m).find(x=>x.name==name&&x.team==team);
  return name+(pl&&pl.pos?" ("+pl.pos+")":"")+" ("+team+")"}
-function fillLiveSub(i){let m=S.matches[i],t=document.getElementById("lteam_sub").value;
- subOut.innerHTML=playerOptions(pitchPlayers(m).filter(p=>p.team==t));
- subIn.innerHTML=playerOptions(benchPlayers(m).filter(p=>p.team==t))}
 function liveSubHTML(i,m,side){let team=side=="a"?realTeamName(m.away):realTeamName(m.home),S=side=="a"?"A":"H";
  let lines=String(m.subs||"").split(NL).filter(l=>l&&findPlayerTeam((l.split("|")[2]||"").trim())==team);
  return `<label>🔄 Substitution</label><div class="subRow">
