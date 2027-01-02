@@ -823,12 +823,12 @@ function scorersHTML(m){
  <p>${esc(pensText(m))}</p>${isLive(m)?`<span class="livePill">🔴 ${clockSpan(m)}</span>`:`<span class="badge">${esc(m.status)}</span>`}</div>
  ${sideHTML(m.away)}</div>${scorersHTML(m)}</div>
  <div class="tabs" style="grid-template-columns:repeat(${m.status=="Upcoming"?2:3},1fr)">
- <button class="${m.status=="Upcoming"?"active":""}" onclick="showTab('${id}','timeline',this)">TIMELINE</button>
+ <button class="${!isLive(m)?"active":""}" onclick="showTab('${id}','timeline',this)">TIMELINE</button>
  <button onclick="showTab('${id}','lineups',this)">LINEUPS</button>
- ${m.status!="Upcoming"?`<button class="active" onclick="showTab('${id}','stats',this)">STATS</button>`:""}</div>
- <div class="tabPane ${m.status=="Upcoming"?"active":""}" id="${id}-timeline">${eventsHTML(m)}</div>
+ ${m.status!="Upcoming"?`<button class="${isLive(m)?"active":""}" onclick="showTab('${id}','stats',this)">STATS</button>`:""}</div>
+ <div class="tabPane ${isLive(m)?"active":""}" id="${id}-stats">${eventsHTML(m)}</div>
  <div class="tabPane" id="${id}-lineups">${(m.lineupReleased||m.status!="Upcoming")?pitchHTML(m):"⏳ Lineups not released yet"}</div>
- ${m.status!="Upcoming"?`<div class="tabPane active" id="${id}-stats">${statsHTML(m)}</div>`:""}</div>`}
+ ${m.status!="Upcoming"?`<div class="tabPane ${isLive(m)?"active":""}" id="${id}-stats">${statsHTML(m)}</div>`:""}</div>`}
 function posGroup(pos){pos=(pos||"").toLowerCase();
  return pos.includes("goal")?"🧤 GOALKEEPERS":pos.includes("defend")?"🛡️ DEFENDERS":pos.includes("mid")?"⚙️ MIDFIELDERS":"⚽ FORWARDS"}
 let slideIdx=0,slideTimer=null,homeIdx=0,homeTimer=null;
@@ -1121,7 +1121,7 @@ function fixturesHTML(){let stages=[...new Set(S.matches.map(m=>m.stage))];
  <td>${teamLink(bracketTeam(m.home))} <b>vs</b> ${teamLink(bracketTeam(m.away))}${m.scorers?`<br><small>⚽ ${nameLinks(m.scorers)}</small>`:""}</td>
  <td class="scoreCell">${m.status=="Upcoming"?"- : -":m.hg+" - "+m.ag+pensText(m)}</td>
  <td>${isLive(m)?`<span class="liveBadge">🔴 ${clockSpan(m)}</span>`:`<span class="badge">${esc(m.status)}</span>`}</td></tr>
-  ${m.status!="Upcoming"?`<tr class="fixStats"><td colspan="4"><b>📊 Match Stats</b>${statsHTML(m)}<b>🕐 Timeline</b><p>${eventsHTML(m)}</p><b>👥 Lineups</b>${pitchHTML(m)}</td></tr>`:""}`).join("")} </table></div></div>`).join("")}
+  ${m.status!="Upcoming"?`<tr class="fixStats"><td colspan="4"><details ${m.status=="Full Time"?"":"open"}><summary><b>📊 Match Stats / Timeline / Lineups</b></summary><b>📊 Match Stats</b>${statsHTML(m)}<b>🕐 Timeline</b><p>${eventsHTML(m)}</p><b>👥 Lineups</b>${pitchHTML(m)}</details></td></tr>`:""}`).join("")} </table></div></div>`).join("")}
 function bracketTeam(name){let A=table(S.A),B=table(S.B);
  return {"Winner A":(A[0]?A[0].name:"Winner A")+" (1st A)","Runner B":(B[1]?B[1].name:"Runner B")+" (2nd B)",
  "Winner B":(B[0]?B[0].name:"Winner B")+" (1st B)","Runner A":(A[1]?A[1].name:"Runner A")+" (2nd A)",
