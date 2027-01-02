@@ -231,6 +231,12 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 .adminFixTable tr.fixRow{cursor:pointer}
 .adminFixTable tr.fixRow:active{background:#eef4ff}
 .adminFixTable tr.fixOpen{background:#eef4ff;font-weight:bold}
+ .teamLive{border:2px solid #1565c0;border-radius:14px;padding:12px;margin:14px 0;background:#f5f9ff}
+.teamLive.away{border-color:#c62828;background:#fff5f5}
+.teamLive>h3{display:flex;justify-content:space-between;margin:0 0 8px}
+.statBtnRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #e3e3e3}
+.statBtnRow button{min-width:46px}
+.statVal{display:inline-block;min-width:34px;text-align:center;font-size:18px}
 </style></head><body>
 <div id="photoModal" onclick="closePhoto(event)"><button id="photoClose">×</button><img id="photoFull"><p id="photoCap"></p></div>
 <div class="topbar"><header>
@@ -643,7 +649,8 @@ function goal(i,side,d){let m=S.matches[i];if(m.status=="Upcoming")return alert(
  if(scorer&&!og&&findPlayerTeam(scorer)==team)m.scorers=(m.scorers?m.scorers+", ":"")+scorer;
  m.events=(m.events?m.events+"\n":"")+matchMinute(m)+"' ⚽ GOAL "+(scorer&&(og||findPlayerTeam(scorer)==team)?scorer+" "+(og?"(OG) ":pen?"(pen.) ":""):"")+"("+team+") "+m.hg+"-"+m.ag}
  save(i,{hg:m.hg,ag:m.ag,scorers:m.scorers||"",events:m.events||""}).then(()=>logAudit("GOAL",m.home+" "+m.hg+"-"+m.ag+" "+m.away)).catch(()=>{})}
-function addSub(i){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
+function addSub(i,side){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
+ let S=side=="a"?"A":"H",subOut=document.getElementById("subOut"+S),subIn=document.getElementById("subIn"+S),subMin=document.getElementById("subMin"+S);
  let min=+subMin.value||matchMinute(m);if(!subOut.value||!subIn.value)return alert("No OUT/IN");
  if(subOut.value==subIn.value)return alert("Same player");
  if(findPlayerTeam(subOut.value)!=findPlayerTeam(subIn.value))return alert("OUT and IN must be same team");
@@ -931,14 +938,14 @@ function formationSelect(i,id,val){return `<select id="${id}${i}">${["4-3-3","4-
 function adminTyping(){let a=document.activeElement;
  return panel.style.display=="block"&&a&&panel.contains(a)&&["INPUT","TEXTAREA","SELECT"].includes(a.tagName)}
 const NL=String.fromCharCode(10);
-function liveChips(i,field,val){let names=String(val||"").split(",").map(x=>x.trim()).filter(Boolean);
+function liveChips(i,field,val,team){let names=String(val||"").split(",").map(x=>x.trim()).filter(n=>n&&(!team||n.includes("("+team+")")));
  return `<div>${names.map(n=>`<span class="chip">${esc(n)}<b onclick="liveRemove(${i},'${field}','${enc(n)}')">×</b></span>`).join("")||"None"}</div>`}
-function liveRow(i,label,id,field,val,m,extra){let home=realTeamName(m.home);
+function liveRow(i,label,id,field,val,m,extra,side){let team=side=="a"?realTeamName(m.away):realTeamName(m.home),uid=id+(side||"h");
  return `<label>${label}</label><div class="${extra?"ctrlRow":"pickRow"}">
- <select id="lteam_${id}" onchange="fillLive(${i},'${id}')"><option value="${esc(home)}">${esc(bracketTeam(m.home))}</option><option value="${esc(realTeamName(m.away))}">${esc(bracketTeam(m.away))}</option></select>
- <select id="lpick_${id}">${playerOptions(pitchPlayers(m).filter(p=>p.team==home))}</select>
- <input id="lmin_${id}" type="number" min="1" max="120" value="${matchMinute(m)||""}" placeholder="Min">${extra||""}
- <button class="btn btn-small" onclick="${id=="sc"?`liveGoal(${i})`:`liveAdd(${i},'${id}','${field}')`}">+ ADD</button></div>${liveChips(i,field,val)}`}
+ <input type="hidden" id="lteam_${uid}" value="${esc(team)}">
+ <select id="lpick_${uid}">${playerOptions(pitchPlayers(m).filter(p=>p.team==team))}</select>
+ <input id="lmin_${uid}" type="number" min="1" max="120" value="${matchMinute(m)||""}" placeholder="Min">${extra||""}
+ <button class="btn btn-small" onclick="${id=="sc"?`liveGoal(${i},'${side||"h"}')`:`liveAdd(${i},'${uid}','${field}')`}">+ ADD</button></div>${liveChips(i,field,val,team)}`}
 function fillLive(i,id){let t=document.getElementById("lteam_"+id).value;
  document.getElementById("lpick_"+id).innerHTML=playerOptions(pitchPlayers(S.matches[i]).filter(p=>p.team==t))}
 function liveEntry(i,id){let m=S.matches[i],team=document.getElementById("lteam_"+id).value,
@@ -951,8 +958,8 @@ function liveAdd(i,id,field){let m=S.matches[i];if(m.status=="Upcoming")return a
  let icon=field=="assists"?"🅰️ Assist":field=="yellow"?"🟨 Yellow":"🟥 Red";
  m.events=(m.events?m.events+NL:"")+e.min+"' "+icon+" "+e.entry;
  save(i,{[field]:m[field],events:m.events}).catch(()=>{})}
-function liveGoal(i){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
- let e=liveEntry(i,"sc");if(!e)return;let type=document.getElementById("goalType").value,og=type=="og",pen=type=="pen";
+function liveGoal(i,side){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
+ let e=liveEntry(i,"sc"+(side||"h"));if(!e)return;let type=document.getElementById("goalType"+(side||"h").toUpperCase()).value,og=type=="og",pen=type=="pen";
  let scoring=og?(e.team==realTeamName(m.home)?realTeamName(m.away):realTeamName(m.home)):e.team;
  if(scoring==realTeamName(m.home))m.hg=(+m.hg||0)+1;else m.ag=(+m.ag||0)+1;
  if(!og)m.scorers=(m.scorers?m.scorers+", ":"")+e.entry;
@@ -967,20 +974,57 @@ function subLabel(m,name,team){let pl=allSquad(m).find(x=>x.name==name&&x.team==
 function fillLiveSub(i){let m=S.matches[i],t=document.getElementById("lteam_sub").value;
  subOut.innerHTML=playerOptions(pitchPlayers(m).filter(p=>p.team==t));
  subIn.innerHTML=playerOptions(benchPlayers(m).filter(p=>p.team==t))}
-function liveSubHTML(i,m){let home=realTeamName(m.home),lines=String(m.subs||"").split(NL).filter(Boolean);
+function liveSubHTML(i,m,side){let team=side=="a"?realTeamName(m.away):realTeamName(m.home),S=side=="a"?"A":"H";
+ let lines=String(m.subs||"").split(NL).filter(l=>l&&findPlayerTeam((l.split("|")[2]||"").trim())==team);
  return `<label>🔄 Substitution</label><div class="subRow">
- <select id="lteam_sub" onchange="fillLiveSub(${i})"><option value="${esc(home)}">${esc(bracketTeam(m.home))}</option><option value="${esc(realTeamName(m.away))}">${esc(bracketTeam(m.away))}</option></select>
- <select id="subOut">${playerOptions(pitchPlayers(m).filter(p=>p.team==home))}</select>
- <select id="subIn">${playerOptions(benchPlayers(m).filter(p=>p.team==home))}</select>
- <input id="subMin" type="number" min="1" max="120" value="${matchMinute(m)||""}" placeholder="Min">
- <button class="btn btn-small" onclick="addSub(${i})">+ ADD</button></div>
- <div>${lines.map(l=>{let p=l.split("|").map(x=>x.trim()),team=findPlayerTeam(p[2]);
+ <select id="subOut${S}">${playerOptions(pitchPlayers(m).filter(p=>p.team==team))}</select>
+ <select id="subIn${S}">${playerOptions(benchPlayers(m).filter(p=>p.team==team))}</select>
+ <input id="subMin${S}" type="number" min="1" max="120" value="${matchMinute(m)||""}" placeholder="Min">
+ <button class="btn btn-small" onclick="addSub(${i},'${side||"h"}')">+ ADD</button></div>
+ <div>${lines.map(l=>{let p=l.split("|").map(x=>x.trim());
  return `<span class="chip">${esc(p[0])}' ${esc(subLabel(m,p[2],team))} ← ${esc(p[1])}<b onclick="liveRemoveSub(${i},'${enc(l)}')">×</b></span>`}).join("")||"None"}</div>`}
 function liveRemoveSub(i,encLine){let m=S.matches[i],l=decodeURIComponent(encLine);
  if(!confirm("Remove sub "+l+"? Timeline not changed."))return;
  m.subs=String(m.subs||"").split(NL).filter(x=>x&&x!=l).join(NL);
  save(i,{subs:m.subs}).catch(()=>{})}
-function renderStatEditor(){if(panel.style.display!="block"||!statMatch.options.length)return;
+function changeStats(i,obj){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
+ for(let k in obj)if(obj[k]<0&&(m.stats[k]||0)+obj[k]<0)return;
+ let f={};for(let k in obj){m.stats[k]=Math.max(0,(m.stats[k]||0)+obj[k]);f["stats."+k]=firebase.firestore.FieldValue.increment(obj[k])}
+ save(i,f).catch(()=>{})}
+function statBtn(i,m,label,key){return `<div class="statBtnRow"><span>${label}</span><span>
+ <button class="btn btn-small" onclick="changeStat(${i},'${key}',-1)">-</button>
+ <b class="statVal">${m.stats[key]||0}</b>
+ <button class="btn btn-small btn-green" onclick="changeStat(${i},'${key}',1)">+</button></span></div>`}
+function teamLiveHTML(i,m,side){let home=side=="h",team=home?m.home:m.away,Suf=home?"Home":"Away",s=m.stats;
+ let acc=s["passes"+Suf]?Math.round(s["passesOk"+Suf]/s["passes"+Suf]*100):0;
+ return `<div class="teamLive ${home?"":"away"}"><h3>${home?"🔵 HOME":"🔴 AWAY"}: ${esc(bracketTeam(team))} <span>${home?m.hg:m.ag}</span></h3>
+ <button class="btn btn-small" onclick="goal(${i},'${home?"h":"a"}',-1)">Undo Goal -1</button>
+ ${liveRow(i,"⚽ Scorers","sc","scorers",m.scorers,m,`<select id="goalType${side.toUpperCase()}"><option value="">Normal</option><option value="pen">Penalty</option><option value="og">Own Goal</option></select>`,side)}
+ ${liveRow(i,"🅰️ Assists","as","assists",m.assists,m,"",side)}
+ ${liveRow(i,"🟨 Yellow Cards","yc","yellow",m.yellow,m,"",side)}
+ ${liveRow(i,"🟥 Red Cards","rc","red",m.red,m,"",side)}
+ ${liveSubHTML(i,m,side)}
+ <h4>📊 ${esc(bracketTeam(team))} Stats</h4>
+ <div class="statBtnRow"><span>🎯 Shots (total)</span><span>
+ <button class="btn btn-small" onclick="changeStat(${i},'shots${Suf}',-1)">-</button>
+ <b class="statVal">${s["shots"+Suf]||0}</b>
+ <button class="btn btn-small btn-green" onclick="changeStat(${i},'shots${Suf}',1)">+ Shot</button></span></div>
+ <div class="statBtnRow"><span>🥅 On Target</span><span>
+ <button class="btn btn-small" onclick="changeStats(${i},{shots${Suf}:-1,target${Suf}:-1})">-</button>
+ <b class="statVal">${s["target"+Suf]||0}</b>
+ <button class="btn btn-small btn-green" onclick="changeStats(${i},{shots${Suf}:1,target${Suf}:1})">+ On Target</button></span></div>
+ ${statBtn(i,m,"🚩 Corners","corners"+Suf)}
+ ${statBtn(i,m,"🦵 Fouls","fouls"+Suf)}
+ ${statBtn(i,m,"🚫 Offsides","offsides"+Suf)}
+ ${statBtn(i,m,"🧤 Saves","saves"+Suf)}
+ <div class="statBtnRow"><span>👟 Passes <b>${s["passes"+Suf]||0}</b> (${acc}% acc.)</span><span>
+ <button class="btn btn-small btn-green" onclick="changeStats(${i},{passes${Suf}:1,passesOk${Suf}:1})">✅ +1</button>
+ <button class="btn btn-small btn-red" onclick="changeStat(${i},'passes${Suf}',1)">❌ +1</button></span></div>
+ <div class="statBtnRow"><span>Undo pass</span><span>
+ <button class="btn btn-small" onclick="changeStats(${i},{passes${Suf}:-1,passesOk${Suf}:-1})">- ✅</button>
+ <button class="btn btn-small" onclick="changeStat(${i},'passes${Suf}',-1)">- ❌</button></span></div>
+ </div>`}
+ function renderStatEditor(){if(panel.style.display!="block"||!statMatch.options.length)return;
  let i=+statMatch.value,m=S.matches[i];if(!m)return;m.stats=Object.assign(defaultStats(),m.stats||{});
  statEditor.innerHTML=`<h3>${esc(m.home)} ${m.hg===""?"-":m.hg}-${m.ag===""?"-":m.ag} ${esc(m.away)}
  ${isLive(m)?`<span class="liveBadge">🔴 ${clockSpan(m)}</span>`:esc(m.status)}</h3>
@@ -993,16 +1037,7 @@ function renderStatEditor(){if(panel.style.display!="block"||!statMatch.options.
   <button class="btn btn-green" onclick="secondHalf(${i})">2ND</button>
   <button class="btn btn-red" onclick="endMatch(${i})">END</button>
   <button class="btn" onclick="resetMatch(${i})">RESET</button></div>
-  ${liveRow(i,"⚽ Scorers","sc","scorers",m.scorers,m,`<select id="goalType"><option value="">Normal</option><option value="pen">Penalty</option><option value="og">Own Goal</option></select>`)}
-  ${liveRow(i,"🅰️ Assists","as","assists",m.assists,m)}
-  ${liveRow(i,"🟨 Yellow Cards","yc","yellow",m.yellow,m)}
-  ${liveRow(i,"🟥 Red Cards","rc","red",m.red,m)}
-  <div class="clockRow"><button class="btn btn-small" onclick="goal(${i},'h',-1)">Undo Home -1</button>
-  <button class="btn btn-small" onclick="goal(${i},'a',-1)">Undo Away -1</button></div>
- ${liveSubHTML(i,m)}`+
- STATS.map(s=>`<div class="statRow"><span>${s[1]}</span><span>
- <button class="btn btn-small" onclick="changeStat(${i},'${s[0]}',-1)">-</button> ${m.stats[s[0]]}
- <button class="btn btn-small" onclick="changeStat(${i},'${s[0]}',1)">+</button></span></div>`).join("")+"</fieldset>"}
+    ${teamLiveHTML(i,m,"h")}${teamLiveHTML(i,m,"a")}</fieldset>`}
 function changeStat(i,k,d){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
  if(d<0&&(m.stats[k]||0)<=0)return;
  m.stats[k]=Math.max(0,(m.stats[k]||0)+d);
