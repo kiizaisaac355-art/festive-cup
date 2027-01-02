@@ -226,6 +226,11 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 .oldNewsTable th,.oldNewsTable td{padding:10px 8px;border-bottom:1px solid #ddd;text-align:left}
 .oldNewsTable tr.oldRow{cursor:pointer}
 .oldNewsTable tr.oldRow:active{background:#eef4ff}
+ .adminFixTable{width:100%;border-collapse:collapse}
+.adminFixTable th,.adminFixTable td{padding:10px 6px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}
+.adminFixTable tr.fixRow{cursor:pointer}
+.adminFixTable tr.fixRow:active{background:#eef4ff}
+.adminFixTable tr.fixOpen{background:#eef4ff;font-weight:bold}
 </style></head><body>
 <div id="photoModal" onclick="closePhoto(event)"><button id="photoClose">×</button><img id="photoFull"><p id="photoCap"></p></div>
 <div class="topbar"><header>
@@ -1285,7 +1290,10 @@ async function loadSponsorDashboard(){
   </table></div>`;
  }catch(e){sponsorDashboard.innerHTML="❌ Dashboard not loaded: "+esc(e.message)+
   "<br>Check analytics Rules published and you logged in as Super Admin."}}
-function renderAdmin(all){
+let openAdminMatch=-1;
+function toggleAdminMatch(i){openAdminMatch=openAdminMatch==i?-1:i;renderAdmin([...S.A,...S.B])}
+function teamOpts(all,val){let o=all.includes(val)?all:[val,...all];return o.map(t=>`<option value="${esc(t)}" ${t==val?"selected":""}>${esc(bracketTeam(t))}</option>`).join("")}
+ function renderAdmin(all){
  if(panel.style.display!="block"||viewingArchive){adminMatches.innerHTML="";statEditor.innerHTML="";return}
  renderStorageMeter();renderSponsorAdmin();if(adminTyping())return;
  let old=pTeam.value,oldFee=feeTeam.value,oldProfile=profilePlayer.value;
@@ -1301,14 +1309,15 @@ function renderAdmin(all){
  let oldS=statMatch.value;
  statMatch.innerHTML=S.matches.map((m,i)=>`<option value="${i}">${esc(bracketTeam(m.home))} vs ${esc(bracketTeam(m.away))}</option>`).join("");
  if(oldS)statMatch.value=oldS;renderStatEditor();
- adminMatches.innerHTML=S.matches.map((m,i)=>`<div class="box"><b>${esc(bracketTeam(m.home))} vs ${esc(bracketTeam(m.away))}
- ${isLive(m)?`<span class="liveBadge">🔴 ${clockSpan(m)} ${m.hg}-${m.ag}</span>`:esc(m.status)}</b><br>
+ adminMatches.innerHTML=`<div class="tableWrap"><table class="adminFixTable"><tr><th>#</th><th>Fixture</th><th>Score</th><th>Status</th></tr>`+S.matches.map((m,i)=>`<tr class="fixRow ${openAdminMatch==i?"fixOpen":""}" onclick="toggleAdminMatch(${i})"><td>${i+1}<br><small>${esc(m.stage)}</small></td><td><b>${esc(bracketTeam(m.home))} vs ${esc(bracketTeam(m.away))}</b><br><small>${esc(m.date||"")} ${esc(m.time||"")}</small></td><td>${m.status=="Upcoming"?"-":m.hg+"-"+m.ag}</td><td>${isLive(m)?`<span class="liveBadge">🔴 ${clockSpan(m)}</span>`:esc(m.status)} ${openAdminMatch==i?"▲":"▼"}</td></tr>`+(openAdminMatch==i?`<tr><td colspan="4"><div class="box">`:"")+(openAdminMatch==i?`
    ${m.status=="Full Time"?`<p><b>${m.unlocked?"🔓 UNLOCKED for correction":"🔒 LOCKED Full Time"}</b>
   <button class="btn btn-small" onclick="unlockMatch(${i})">${m.unlocked?"🔒 LOCK AGAIN":"🔓 UNLOCK"}</button></p>`:""}
   <fieldset ${m.status=="Full Time"&&!m.unlocked?"disabled":""} style="border:0;padding:0;margin:0">
  <button class="btn btn-green" onclick="startMatch(${i})">START</button>
  <button class="btn" onclick="goal(${i},'h',1)">⚽ HOME</button><button class="btn" onclick="goal(${i},'a',1)">⚽ AWAY</button> <button class="btn btn-blue" onclick="halfTime(${i})">HT</button><button class="btn btn-green" onclick="secondHalf(${i})">2ND</button>
  <button class="btn btn-red" onclick="endMatch(${i})">END</button>
+ <label>Home Team</label><select id="ht${i}">${teamOpts(all,m.home)}</select>
+<label>Away Team</label><select id="at${i}">${teamOpts(all,m.away)}</select>
  <label>Match Date</label><input id="date${i}" type="date" value="${m.iso?m.iso.slice(0,10):"2027-12-20"}">
  <label>Match Time</label><input id="time${i}" type="time" value="${m.iso?m.iso.slice(11,16):"14:00"}">
  <label>Home Score</label><input id="hg${i}" type="number" value="${m.hg}">
@@ -1326,7 +1335,7 @@ function renderAdmin(all){
  <label>Away Formation</label>${formationSelect(i,"fa",m.formationAway)}${lineupSelects(i,m.away,m.lineupAway,"la")}
  <label>⭐ Man of the Match</label><select id="mom${i}"><option value="">-- Select MOTM --</option>
  ${allSquad(m).map(p=>`<option value="${esc(p.name)}" ${m.mom==p.name?"selected":""}>#${esc(p.num)} ${esc(p.name)} (${esc(p.team)})</option>`).join("")}</select>
-<button class="btn" onclick="toggleLineup(${i})">${m.lineupReleased?"🙈 HIDE LINEUP":"📢 RELEASE LINEUP"}</button><button class="btn" onclick="upd(${i})">UPDATE MATCH</button></fieldset></div>`).join("")}
+<button class="btn" onclick="toggleLineup(${i})">${m.lineupReleased?"🙈 HIDE LINEUP":"📢 RELEASE LINEUP"}</button><button class="btn" onclick="upd(${i})">UPDATE MATCH</button></fieldset></div></td></tr>`:"")).join("")+`</table></div>`}
 function newsAgeDays(n){
  let t=n.postedAt||Date.parse(n.date||"");
  return isNaN(t)?999:(Date.now()-t)/86400000;
@@ -1389,16 +1398,19 @@ newsBoxSponsors.innerHTML=newsHTMLFor("Sponsor News","sponsor");
  momVote.innerHTML=Object.entries(S.players).flatMap(([t,ps])=>ps.map(p=>`<option value="${esc(parsePlayer(p).name)}">${esc(parsePlayer(p).name)} (${esc(t)})</option>`)).join("");
  if([...momVote.options].some(o=>o.value==oldMom))momVote.value=oldMom;
  renderVotes();renderSponsors();renderAdmin(all);tickClocks();fitTop()}
-async function upd(i){let m=S.matches[i],g=id=>document.getElementById(id+i).value,ns=g("st");
- let lh=Array.from({length:11},(_,n)=>document.getElementById(`lh${i}_${n}`).value).filter(Boolean);
- let la=Array.from({length:11},(_,n)=>document.getElementById(`la${i}_${n}`).value).filter(Boolean);
+async function upd(i){let m=S.matches[i],g=id=>document.getElementById(id+i).value,ns=g("st"),nh=g("ht"),na=g("at");
+ if(nh==na)return alert("Home and Away teams cannot be same");
+ let changed=nh!=m.home||na!=m.away;
+ if(changed&&(m.lineupHome||m.lineupAway||m.scorers||m.assists||m.yellow||m.red||m.mom)&&!confirm("Teams changed. Old lineups, scorers, cards and MOTM for this match will be cleared. Continue?"))return;
+ let lh=changed?[]:Array.from({length:11},(_,n)=>document.getElementById(`lh${i}_${n}`).value).filter(Boolean);
+ let la=changed?[]:Array.from({length:11},(_,n)=>document.getElementById(`la${i}_${n}`).value).filter(Boolean);
  if(new Set(lh).size!=lh.length||new Set(la).size!=la.length)return alert("Duplicate lineup player");
  if(ns=="LIVE"&&m.status!="LIVE")m.startedAt=Date.now();if(ns!="LIVE"&&ns!="Half Time")m.startedAt="";
- Object.assign(m,{home:realTeamName(m.home),away:realTeamName(m.away),iso:g("date")+"T"+g("time"),
+ Object.assign(m,{home:nh,away:na,iso:g("date")+"T"+g("time"),
  date:new Date(g("date")).toDateString(),hg:ns=="Upcoming"?"":g("hg"),ag:ns=="Upcoming"?"":g("ag"),
- hp:g("hp"),ap:g("ap"),status:ns,scorers:g("sc"),assists:g("as"),yellow:g("yc"),red:g("rc"),
- events:g("ev"),subs:g("sb"),formationHome:g("fh"),formationAway:g("fa"),
- lineupHome:lh.join("\n"),lineupAway:la.join("\n"),mom:g("mom")});
+ hp:g("hp"),ap:g("ap"),status:ns,scorers:changed?"":g("sc"),assists:changed?"":g("as"),yellow:changed?"":g("yc"),red:changed?"":g("rc"),
+ events:changed?"":g("ev"),subs:changed?"":g("sb"),formationHome:g("fh"),formationAway:g("fa"),
+ lineupHome:lh.join("\n"),lineupAway:la.join("\n"),mom:changed?"":g("mom")});
  document.activeElement.blur();
  try{let ok=await save(i,{home:m.home,away:m.away,iso:m.iso,date:m.date,hg:m.hg,ag:m.ag,hp:m.hp,ap:m.ap,status:m.status,startedAt:m.startedAt||"",scorers:m.scorers,assists:m.assists,yellow:m.yellow,red:m.red,events:m.events,subs:m.subs,formationHome:m.formationHome,formationAway:m.formationAway,lineupHome:m.lineupHome,lineupAway:m.lineupAway,mom:m.mom});logAudit("UPDATE_MATCH",m.home+" "+m.hg+"-"+m.ag+" "+m.away+" "+ns);
  alert(ok?"✅ Match saved and confirmed by Firebase":"💾 Match saved on phone only, waiting sync")}catch(e){}}
