@@ -1463,7 +1463,7 @@ async function deleteTeamPhoto(i){S.info[pTeam.value].photos.splice(i,1);
 async function addNews(){
  let date=new Date().toLocaleDateString("en-GB",{timeZone:"Africa/Kampala",day:"numeric",month:"short",year:"numeric"});
 let img=await upload(nPhoto.files[0],700,.6);
-S.news.unshift({title:nTitle.value,text:nText.value,cat:nCat.value,img,date});document.activeElement.blur();
+S.news.unshift({title:nTitle.value,text:nText.value,cat:nCat.value,img,date,postedAt:Date.now()});document.activeElement.blur();
  try{let ok=await save();logAudit("NEWS",nTitle.value);
  alert(ok?"📢 News saved and confirmed by Firebase":"💾 News saved on phone only, waiting sync")}catch(e){}}
 async function deleteNews(i){
