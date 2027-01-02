@@ -237,6 +237,13 @@ table:not(.teamTable):not(.fixTable):not(.statTable) td:nth-child(9){display:non
 .statBtnRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #e3e3e3}
 .statBtnRow button{min-width:46px}
 .statVal{display:inline-block;min-width:34px;text-align:center;font-size:18px}
+ .statsTable{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0}
+.statsTable th,.statsTable td{border:1px solid #ddd;padding:6px 4px;text-align:center;vertical-align:middle}
+.statsTable td:first-child{text-align:left;font-weight:700;width:28%}
+.statsTable th:nth-child(2),.statsTable td:nth-child(2){background:#eef5ff;width:36%}
+.statsTable th:nth-child(3),.statsTable td:nth-child(3){background:#fff0f0;width:36%}
+.statsTable button{min-width:38px;min-height:40px;padding:4px 6px}
+.statsTable .statVal{min-width:26px;font-size:16px}
 </style></head><body>
 <div id="photoModal" onclick="closePhoto(event)"><button id="photoClose">×</button><img id="photoFull"><p id="photoCap"></p></div>
 <div class="topbar"><header>
@@ -1001,26 +1008,23 @@ function teamLiveHTML(i,m,side){let home=side=="h",team=home?m.home:m.away,Suf=h
  ${liveRow(i,"🟨 Yellow Cards","yc","yellow",m.yellow,m,"",side)}
  ${liveRow(i,"🟥 Red Cards","rc","red",m.red,m,"",side)}
  ${liveSubHTML(i,m,side)}
- <h4>📊 ${esc(bracketTeam(team))} Stats</h4>
- <div class="statBtnRow"><span>🎯 Shots (total)</span><span>
- <button class="btn btn-small" onclick="changeStat(${i},'shots${Suf}',-1)">-</button>
- <b class="statVal">${s["shots"+Suf]||0}</b>
- <button class="btn btn-small btn-green" onclick="changeStat(${i},'shots${Suf}',1)">+ Shot</button></span></div>
- <div class="statBtnRow"><span>🥅 On Target</span><span>
- <button class="btn btn-small" onclick="changeStats(${i},{shots${Suf}:-1,target${Suf}:-1})">-</button>
- <b class="statVal">${s["target"+Suf]||0}</b>
- <button class="btn btn-small btn-green" onclick="changeStats(${i},{shots${Suf}:1,target${Suf}:1})">+ On Target</button></span></div>
- ${statBtn(i,m,"🚩 Corners","corners"+Suf)}
- ${statBtn(i,m,"🦵 Fouls","fouls"+Suf)}
- ${statBtn(i,m,"🚫 Offsides","offsides"+Suf)}
- ${statBtn(i,m,"🧤 Saves","saves"+Suf)}
- <div class="statBtnRow"><span>👟 Passes <b>${s["passes"+Suf]||0}</b> (${acc}% acc.)</span><span>
- <button class="btn btn-small btn-green" onclick="changeStats(${i},{passes${Suf}:1,passesOk${Suf}:1})">✅ +1</button>
- <button class="btn btn-small btn-red" onclick="changeStat(${i},'passes${Suf}',1)">❌ +1</button></span></div>
- <div class="statBtnRow"><span>Undo pass</span><span>
- <button class="btn btn-small" onclick="changeStats(${i},{passes${Suf}:-1,passesOk${Suf}:-1})">- ✅</button>
- <button class="btn btn-small" onclick="changeStat(${i},'passes${Suf}',-1)">- ❌</button></span></div>
  </div>`}
+ function statCell(i,m,key){return `<button class="btn btn-small" onclick="changeStat(${i},'${key}',-1)">-</button><b class="statVal">${m.stats[key]||0}</b><button class="btn btn-small btn-green" onclick="changeStat(${i},'${key}',1)">+</button>`}
+function targetCell(i,m,Suf){return `<button class="btn btn-small" onclick="changeStats(${i},{shots${Suf}:-1,target${Suf}:-1})">-</button><b class="statVal">${m.stats["target"+Suf]||0}</b><button class="btn btn-small btn-green" onclick="changeStats(${i},{shots${Suf}:1,target${Suf}:1})">+</button>`}
+function passCell(i,m,Suf){let s=m.stats,acc=s["passes"+Suf]?Math.round(s["passesOk"+Suf]/s["passes"+Suf]*100):0;
+ return `<b>${s["passes"+Suf]||0}</b> ${acc}%<br><button class="btn btn-small btn-green" onclick="changeStats(${i},{passes${Suf}:1,passesOk${Suf}:1})">✅</button> <button class="btn btn-small btn-red" onclick="changeStat(${i},'passes${Suf}',1)">❌</button>`}
+function passUndoCell(i,Suf){return `<button class="btn btn-small" onclick="changeStats(${i},{passes${Suf}:-1,passesOk${Suf}:-1})">-✅</button> <button class="btn btn-small" onclick="changeStat(${i},'passes${Suf}',-1)">-❌</button>`}
+function statsTableHTML(i,m){let row=(label,h,a)=>`<tr><td>${label}</td><td>${h}</td><td>${a}</td></tr>`;
+ return `<h3>📊 Live Stats</h3><table class="statsTable"><tr><th>Stat</th><th>🔵 ${esc(bracketTeam(m.home))}</th><th>🔴 ${esc(bracketTeam(m.away))}</th></tr>
+ ${row("🎯 Shots",statCell(i,m,"shotsHome"),statCell(i,m,"shotsAway"))}
+ ${row("🥅 On Target",targetCell(i,m,"Home"),targetCell(i,m,"Away"))}
+ ${row("🚩 Corners",statCell(i,m,"cornersHome"),statCell(i,m,"cornersAway"))}
+ ${row("🦵 Fouls",statCell(i,m,"foulsHome"),statCell(i,m,"foulsAway"))}
+ ${row("🚫 Offsides",statCell(i,m,"offsidesHome"),statCell(i,m,"offsidesAway"))}
+ ${row("🧤 Saves",statCell(i,m,"savesHome"),statCell(i,m,"savesAway"))}
+ ${row("👟 Passes",passCell(i,m,"Home"),passCell(i,m,"Away"))}
+ ${row("Undo pass",passUndoCell(i,"Home"),passUndoCell(i,"Away"))}
+ </table>`}
  function renderStatEditor(){if(panel.style.display!="block"||!statMatch.options.length)return;
  let i=+statMatch.value,m=S.matches[i];if(!m)return;m.stats=Object.assign(defaultStats(),m.stats||{});
  statEditor.innerHTML=`<h3>${esc(m.home)} ${m.hg===""?"-":m.hg}-${m.ag===""?"-":m.ag} ${esc(m.away)}
@@ -1034,7 +1038,7 @@ function teamLiveHTML(i,m,side){let home=side=="h",team=home?m.home:m.away,Suf=h
   <button class="btn btn-green" onclick="secondHalf(${i})">2ND</button>
   <button class="btn btn-red" onclick="endMatch(${i})">END</button>
   <button class="btn" onclick="resetMatch(${i})">RESET</button></div>
-    ${teamLiveHTML(i,m,"h")}${teamLiveHTML(i,m,"a")}</fieldset>`}
+ ${teamLiveHTML(i,m,"h")}${teamLiveHTML(i,m,"a")}${statsTableHTML(i,m)}</fieldset>`}
 function changeStat(i,k,d){let m=S.matches[i];if(m.status=="Upcoming")return alert("START first");
  if(d<0&&(m.stats[k]||0)<=0)return;
  m.stats[k]=Math.max(0,(m.stats[k]||0)+d);
